@@ -10,7 +10,7 @@
       type="button"
       class="flex flex-col gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       [class]="tile.isChosen ? 'border-primary bg-primary/10' : ''"
-      [class.opacity-50]="tile.isEmpty"
+      [class.opacity-50]="tile.isEmpty && !tile.isChosen"
       [attr.aria-pressed]="tile.isChosen"
       data-testid="mini-build-as"
       (click)="nameChosen.emit(tile.name)"
