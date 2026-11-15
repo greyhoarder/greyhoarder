@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAlertDialogFooter {
   constructor() {
-    classes(() => 'grid grid-cols-2 gap-3 px-6 pt-5 pb-6 *:h-11');
+    classes(() => 'grid grid-cols-2 gap-3 px-6 pt-7 pb-6 *:h-11');
   }
 }

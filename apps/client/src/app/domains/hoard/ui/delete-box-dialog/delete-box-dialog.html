@@ -7,11 +7,11 @@
   <hlm-alert-dialog-content *hlmAlertDialogPortal data-testid="box-delete-box-dialog">
     <hlm-alert-dialog-header>
       <hlm-alert-dialog-media class="bg-destructive/15 text-destructive">
-        <ng-icon name="lucideTrash2" size="22" />
+        <ng-icon name="lucideTrash2" size="18" />
       </hlm-alert-dialog-media>
       <h2 hlmAlertDialogTitle>{{ title() }}</h2>
-      <p hlmAlertDialogDescription>{{ text() }}</p>
     </hlm-alert-dialog-header>
+    <p hlmAlertDialogDescription class="px-6 pt-7 text-center">{{ text() }}</p>
     @if (hasFailed()) {
       <p class="px-6 pt-5 text-sm text-destructive" role="alert" data-testid="box-delete-box-error">
         Can't delete right now. Try again in a moment.

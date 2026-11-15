@@ -12,7 +12,7 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 })
 export class DeleteMinisDialog {
   /** The screen the dialog is on, which starts its test IDs. */
-  readonly screen = input.required<'hoard' | 'box'>();
+  readonly screen = input.required<'hoard' | 'box' | 'mini'>();
   readonly isOpen = input.required<boolean>();
   readonly count = input.required<number>();
   /** The minis' names with their counts, e.g. "Boy ×2, Nob". */
