@@ -30,6 +30,8 @@ use case you build or change; how its screens look is in
 | `DELETE` | [Delete minis and boxes](delete-minis-and-boxes.md) | Draft |
 | `ACTIVITY` | [See activity](see-activity.md) | Draft |
 | `OVERVIEW` | [See progress by faction](progress-by-faction.md) | Draft |
+| `PHOTOS` | [Add photos to minis and boxes](add-photos.md) | Approved |
+| `WORKBENCH` | [Work through the workbench](work-on-the-workbench.md) | Approved |
 | `GAME-SYSTEMS` | [Choose the offered game systems](offer-game-systems.md) | Planned |
 | `SET-UP-BASICS` | [Choose the basic settings while setting up](set-up-the-basics.md) | Planned |
 | `LOADOUTS` | [Give minis a loadout](use-loadouts.md) | Planned |

@@ -55,6 +55,16 @@ async function createOwnFaction(page: Page, name: string): Promise<void> {
   await expect(page.getByTestId('mini-faction').filter({ hasText: name })).toHaveCount(1);
 }
 
+/** A photo of 2 × 1 pixels as a phone would hand it over. */
+const PHOTO = {
+  name: 'photo.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGM4MU3DxsYGAAmtAjtwMb0IAAAAAElFTkSuQmCC',
+    'base64',
+  ),
+};
+
 test.describe('Mini', () => {
   test('opens a built mini from a group of the hoard', async ({ page, signedIn }) => {
     await openLootas(page, signedIn.url);
@@ -190,5 +200,32 @@ test.describe('Mini', () => {
     await page.getByTestId('mini-faction-search').fill('crim');
 
     await expect(page.getByTestId('mini-faction-result').first()).toHaveText('Crimson Wolves · Your own');
+  });
+
+  test('adds a photo to a built mini and shows it in the hoard', async ({ page, signedIn }) => {
+    await openLootas(page, signedIn.url);
+
+    await page.getByTestId('mini-photo-add').click();
+    await page.getByTestId('mini-photo-input').setInputFiles(PHOTO);
+    await expect(page.getByTestId('mini-photo-preview')).toBeVisible();
+    await page.getByTestId('mini-photo-save').click();
+
+    const photo = page.getByTestId('mini-photo').locator('img');
+    await expect(photo).toHaveAttribute('src', /\/photo\?v=/);
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await page.getByTestId('mini-back').click();
+    await expect(page.getByTestId('hoard-group-photo')).toBeVisible();
+  });
+
+  test('deletes a mini from its page after asking', async ({ page, signedIn }) => {
+    await openLootas(page, signedIn.url);
+
+    await page.getByTestId('mini-menu').click();
+    await page.getByTestId('mini-delete').click();
+    await expect(page.getByTestId('mini-delete-dialog')).toBeVisible();
+    await page.getByTestId('mini-delete-confirm').click();
+
+    await expect(page.getByTestId('box-name')).toBeVisible();
+    await expect(page.getByTestId('box-group')).toHaveCount(0);
   });
 });

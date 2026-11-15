@@ -2,6 +2,7 @@
 
 - **Route:** `/hoard/boxes/:id`
 - **Domain:** `hoard`
+- **Use cases:** [Add photos to minis and boxes](../use-cases/add-photos.md)
 - **Related:** [Hoard](hoard.md), [Domain: hoard](../domains/hoard.md),
   [Add box](add-box.md), [Mini](mini.md), [Shell](shell.md)
 
@@ -19,8 +20,13 @@ the sidebar, as wide as the hoard, from top to bottom:
 1. A back link "Boxes" with a left chevron, leading to the Boxes tab of the
    hoard.
 2. The header:
-   - left, a 112 × 112 photo placeholder with rounded corners, muted with
-     diagonal stripes and a box icon;
+   - left, the photo tile of [Mini](mini.md#layout), 112 × 112, with a
+     box icon in place of the camera on the placeholder, and the photo
+     picker and photo view of Mini with the box name as its title; test IDs as on Mini
+     with `box-` in place of `mini-`. For a box that shares its photo
+     with the boxes of its kit, both dialogs say so in a small line in
+     `muted-foreground`: the picker below its hint, the photo view
+     between the photo and its buttons;
    - middle, stacked: the box name as the title, followed by the progress
      badge; the kit line in `muted-foreground` with the kind icon of the
      [hoard](hoard.md#behavior) before it, followed by the "Edited"
@@ -63,8 +69,8 @@ the card shows the parts of its first mini.
   without a count stepper. Leaving opens the leave panel of
   [Mini](mini.md#layout) in the card; deleting asks as for selected minis.
 - Opened, below a border, one line per mini of the group: the round
-  check of the [hoard](hoard.md#layout), a small square photo
-  placeholder, the name, the "Workbench" tag when the mini is on
+  check of the [hoard](hoard.md#layout), the mini's photo cut to a small
+  square, or the placeholder, the name, the "Workbench" tag when the mini is on
   the workbench, and on the right a segmented control "Built · Primed ·
   Painted · Done" with the mini's status on the `muted` surface. The
   lines follow the group's order: furthest status first.
@@ -127,6 +133,7 @@ count stepper.
 | Buttons | Take from the sprue |
 | Box menu button (accessible name) | More actions |
 | Box menu | Add a mini to this box · Delete box… |
+| Shared photo line | Photo picker: Shows on all your boxes of this kit. · Photo view: Shown on all your boxes of this kit. |
 | Progress heading | Progress |
 | Progress percentage | {n}% |
 | Status legend | On the sprue / Built / Primed / Painted / Done, each with its count |
@@ -215,6 +222,12 @@ count stepper.
   back to built, then by name; the minis of a group by status the same
   way. The minis on the sprue are sorted by name.
 - Either-or names show a muted "or" as on the [hoard](hoard.md#behavior).
+- **Photo:** as on [Mini](mini.md#behavior). The boxes of a kit share
+  their photo ([PHOTOS](../use-cases/add-photos.md)): saving, changing
+  and removing it here does so for every box of the kit, and a photo
+  chosen on another box of the kit shows here. The shared photo line
+  shows for these boxes only, not for sprues bought without their box
+  and boxes without a kit, whose photo is their own.
 - A click on a group card's header opens or closes it; all are closed at
   first.
 - A click on a mini's line in an open group, outside selection mode, opens [Mini](mini.md)
@@ -299,12 +312,12 @@ count stepper.
 ## Test IDs
 
 `box-back`, `box-changed`, `box-changed-dismiss`, `box-name`, `box-progress-badge`, `box-kit-line`, `box-meta`,
-`box-number`,
+`box-number`, `box-photo-shared`,
 `box-tag`, `box-take`, `box-menu`,
 `box-add-mini`, `box-delete`, `box-percent`, `box-progress`, `box-status`,
 `box-group`, `box-group-toggle`, `box-group-menu`, `box-group-leave`,
 `box-group-delete`, `box-group-panel`, `box-group-progress`, `box-group-mini`,
-`box-group-mini-open`, `box-group-status` (with `data-status`),
+`box-group-mini-open`, `box-group-mini-photo`, `box-group-status` (with `data-status`),
 `box-sprue`, `box-sprue-toggle`, `box-sprue-panel`, `box-sprue-menu`,
 `box-sprue-leave`, `box-sprue-delete`, `box-gone-toggle`, `box-gone`,
 `box-group-mini-check`, `box-gone-check`,
@@ -328,4 +341,3 @@ the test IDs of [Mini](mini.md#test-ids); `box-save-error`, `box-kit`,
   the leave panel of the cards on the sprue.
 - Whether the kit card should say when the catalog has a newer version of
   the kit.
-- Photos in place of the placeholder.

@@ -7,6 +7,7 @@ const DEVELOPMENT_DEFAULTS = {
   REDIS_URL: 'redis://127.0.0.1:6379',
   SESSION_SECRETS: 'insecure-development-secret',
   AVATARS_DIR: fileURLToPath(new URL('../../../../tmp/avatars/', import.meta.url)),
+  PHOTOS_DIR: fileURLToPath(new URL('../../../../tmp/photos/', import.meta.url)),
 };
 
 /** The catalog submodule this release ships with (ADR-0020); the same depth from `src/` and `dist/`. */
@@ -36,6 +37,8 @@ const environmentSchema = z.object({
   WEB_APP_DIR: z.string().min(1).optional(),
   /** The pictures of the users, on a volume so that they outlive the container. */
   AVATARS_DIR: z.string().min(1).default('/var/lib/greyhoarder/avatars'),
+  /** The photos of minis and boxes, on a volume so that they outlive the container. */
+  PHOTOS_DIR: z.string().min(1).default('/var/lib/greyhoarder/photos'),
 });
 
 /** Validated configuration from environment variables; no `.env` files. */
@@ -48,6 +51,7 @@ export class AppConfig {
   readonly sessionMaxLifetimeMs: number;
   readonly webAppDirectory: string | undefined;
   readonly avatarsDirectory: string;
+  readonly photosDirectory: string;
   readonly catalogDirectory = CATALOG_DIRECTORY;
 
   constructor(environment: NodeJS.ProcessEnv, development: boolean) {
@@ -71,5 +75,6 @@ export class AppConfig {
     this.sessionMaxLifetimeMs = env.SESSION_MAX_DAYS * 24 * 60 * 60 * 1000;
     this.webAppDirectory = env.WEB_APP_DIR;
     this.avatarsDirectory = env.AVATARS_DIR;
+    this.photosDirectory = env.PHOTOS_DIR;
   }
 }

@@ -3,11 +3,13 @@ import { Injectable } from '@nestjs/common';
 import type { CatalogKit } from '@greyhoarder/domain/catalog';
 import {
   type Box,
+  boxesSharingPhoto,
   boxKitName,
   type Kit,
   type Mini,
   newBoxes,
   parseTags,
+  type Photo,
   stepsOfDeleted,
   toKit,
 } from '@greyhoarder/domain/hoard';
@@ -18,6 +20,7 @@ import { droppedFactions } from '../../models/dropped-factions.js';
 import { droppedParts } from '../../models/dropped-parts.js';
 import { withoutDeletedRecipients } from '../../models/mini-deletion.js';
 import { HoardRepository } from '../../ports/hoard-repository.js';
+import { PhotoFiles } from '../../ports/photo-files.js';
 import { UnknownBoxError } from './errors/unknown-box.error.js';
 import { UnknownKitError } from '../../models/errors/unknown-kit.error.js';
 
@@ -64,6 +67,18 @@ export interface EditedBox {
   readonly minis: readonly Mini[];
 }
 
+/** A new box with the photo that the boxes of its kit already in the hoard share. */
+function withSharedPhoto(box: Box, existing: readonly Box[]): Box {
+  const photo = boxesSharingPhoto(existing, box).find((sharer) => sharer.photo !== undefined)?.photo;
+
+  return photo === undefined ? box : { ...box, photo };
+}
+
+/** Boxes of a kit name the same photo; its file is deleted once. */
+function uniquePhotos(photos: readonly Photo[]): Photo[] {
+  return [...new Map(photos.map((photo) => [photo.id, photo])).values()];
+}
+
 /**
  * The boxes of the signed-in user's hoard: listing them, adding boxes of a catalog kit, counting the
  * minis on the sprue of a box anew, deleting boxes.
@@ -73,6 +88,7 @@ export class BoxesService {
   constructor(
     private readonly hoard: HoardRepository,
     private readonly catalog: CatalogKitQueries,
+    private readonly photoFiles: PhotoFiles,
   ) {}
 
   async list(ownerId: string): Promise<BoxList> {
@@ -99,8 +115,9 @@ export class BoxesService {
 
     const kit = await this.toKit(found);
     const name = request.name ?? boxKitName(kit);
+    const existing = await this.hoard.findBoxes(ownerId);
 
-    const { boxes, minis } = newBoxes(
+    const added = newBoxes(
       kit,
       {
         boxes: request.boxes,
@@ -112,13 +129,14 @@ export class BoxesService {
       {
         addedOn: request.addedOn,
         newId: randomUUID,
-        firstNumber: nextBoxNumber(await this.hoard.findBoxes(ownerId), name),
+        firstNumber: nextBoxNumber(existing, name),
       },
     );
 
-    await this.hoard.addBoxes(ownerId, boxes, minis);
+    const boxes = added.boxes.map((box) => withSharedPhoto(box, existing));
+    await this.hoard.addBoxes(ownerId, boxes, added.minis);
 
-    return { boxes, minis };
+    return { boxes, minis: added.minis };
   }
 
   private async toKit(found: VersionedEntry<CatalogKit>): Promise<Kit> {
@@ -143,7 +161,8 @@ export class BoxesService {
     options: { readonly keepBuiltMinis?: boolean } = {},
   ): Promise<BoxDeletion> {
     const asked = new Set(boxIds);
-    const boxes = (await this.hoard.findBoxes(ownerId)).filter((box) => asked.has(box.id));
+    const owned = await this.hoard.findBoxes(ownerId);
+    const boxes = owned.filter((box) => asked.has(box.id));
 
     if (boxes.length !== asked.size) {
       throw new UnknownBoxError();
@@ -174,6 +193,18 @@ export class BoxesService {
       droppedPartIds: droppedParts(deleted, []),
       droppedFactionIds: droppedFactions(deleted, []),
     });
+
+    // The records are gone already; then the files of the boxes and of the minis deleted with them,
+    // except a photo that a box left of the same kit still shows.
+    const leftPhotoIds = new Set(owned.filter((box) => !asked.has(box.id)).map((box) => box.photo?.id));
+
+    const photos = uniquePhotos(
+      [...boxes, ...deleted].flatMap(({ photo }) => (photo === undefined ? [] : [photo])),
+    ).filter((photo) => !leftPhotoIds.has(photo.id));
+
+    if (photos.length > 0) {
+      await this.photoFiles.remove(ownerId, photos);
+    }
 
     return { deletedMiniIds, minis: [...kept.filter((mini) => !changedIds.has(mini.id)), ...changed] };
   }

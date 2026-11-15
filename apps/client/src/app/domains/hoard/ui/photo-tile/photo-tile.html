@@ -1,0 +1,64 @@
+<div
+  #tile
+  class="group relative size-28 shrink-0 touch-manipulation overflow-hidden rounded-xl select-none"
+  [attr.data-testid]="testId() + '-photo'"
+  [attr.data-revealed]="isRevealed()"
+  [attr.aria-busy]="isSaving()"
+  appLongPress
+  (longPress)="canHavePhoto() && isRevealed.set(true)"
+  (pointerdown)="pressed($event)"
+>
+  @if (photoUrl(); as url) {
+    <img [src]="url" [alt]="name()" class="size-full object-cover" draggable="false" />
+    <!-- Over the photo while pointed at, focused or pressed long; its halves view and change it. -->
+    <div
+      class="absolute inset-0 flex bg-background/75 text-sm font-medium opacity-0 backdrop-blur-xs transition-opacity group-focus-within:opacity-100 group-pointer-over:opacity-100 motion-reduce:transition-none"
+      [class.opacity-100]="isRevealed()"
+    >
+      <button
+        type="button"
+        class="flex flex-1 flex-col items-center justify-center gap-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+        aria-label="View photo"
+        data-half="view"
+        [attr.data-testid]="testId() + '-photo-view'"
+        (click)="view()"
+      >
+        <ng-icon name="lucideEye" size="18" />
+        View
+      </button>
+      <button
+        type="button"
+        class="flex flex-1 flex-col items-center justify-center gap-1 border-l border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+        aria-label="Change photo"
+        data-half="change"
+        [attr.data-testid]="testId() + '-photo-change'"
+        (click)="changeAsked.emit()"
+      >
+        <ng-icon name="lucideCamera" size="18" />
+        Change
+      </button>
+    </div>
+  } @else if (canHavePhoto()) {
+    <!-- The stripes alone; "Add photo" shows while pointed at, focused or pressed long. -->
+    <button
+      type="button"
+      class="block size-full bg-muted bg-busy-stripes focus-visible:outline-none"
+      aria-label="Add a photo"
+      [attr.data-testid]="testId() + '-photo-add'"
+      (click)="changeAsked.emit()"
+    >
+      <span
+        class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-background/75 text-sm font-medium opacity-0 backdrop-blur-xs transition-opacity group-focus-within:opacity-100 group-pointer-over:opacity-100 motion-reduce:transition-none"
+        [class.opacity-100]="isRevealed()"
+      >
+        <ng-icon [name]="placeholderIcon() === 'box' ? 'lucideBox' : 'lucideCamera'" size="20" />
+        Add photo
+      </span>
+    </button>
+  } @else {
+    <span class="block size-full bg-muted bg-busy-stripes" aria-hidden="true"></span>
+  }
+  @if (isSaving()) {
+    <span class="absolute inset-0 animate-busy-stripes bg-muted/60 bg-busy-stripes" aria-hidden="true"></span>
+  }
+</div>

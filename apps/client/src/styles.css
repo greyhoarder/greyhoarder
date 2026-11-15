@@ -137,3 +137,8 @@
     cursor: pointer;
   }
 }
+
+/* A dragged card leaves a faded copy where it goes (docs/screens/workbench.md, Dragging). */
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}

@@ -43,15 +43,40 @@
   </div>
 } @else if (editor.mini(); as mini) {
   <header class="flex flex-wrap items-start gap-5">
-    <!-- Photos come later; until then every mini shows the same placeholder. -->
-    <button
-      type="button"
-      class="flex size-28 shrink-0 flex-col items-center justify-center gap-1 rounded-xl bg-muted bg-busy-stripes text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      aria-label="Add a photo"
-    >
-      <ng-icon name="lucideCamera" size="20" />
-      Add photo
-    </button>
+    <div class="flex w-28 shrink-0 flex-col gap-2">
+      <app-photo-tile
+        testId="mini"
+        [name]="mini.name"
+        [photoUrl]="photoUrl()"
+        [canHavePhoto]="!editor.isOnSprue()"
+        [isSaving]="photo.isSaving()"
+        (viewed)="isPhotoOpen.set(true)"
+        (changeAsked)="isPhotoPickerOpen.set(true)"
+      />
+      @if (!isPhotoPickerOpen() && photoMessage(); as message) {
+        <p class="text-sm text-destructive" role="alert" data-testid="mini-photo-error">{{ message }}</p>
+      }
+    </div>
+    <app-photo-view
+      testId="mini"
+      [isOpen]="isPhotoOpen()"
+      [name]="mini.name"
+      [photoUrl]="photoUrl()"
+      (changeAsked)="isPhotoPickerOpen.set(true)"
+      (removed)="photo.remove()"
+      (closed)="isPhotoOpen.set(false)"
+    />
+    <app-photo-picker
+      testId="mini"
+      [isOpen]="isPhotoPickerOpen()"
+      [hasPhoto]="photoUrl() !== undefined"
+      [canHavePhoto]="!editor.isOnSprue()"
+      [isSaving]="photo.isSaving()"
+      [message]="photoMessage()"
+      (saved)="savePhoto($event)"
+      (closed)="isPhotoPickerOpen.set(false)"
+      (pastedOnPage)="isPhotoPickerOpen.set(true)"
+    />
 
     <div class="flex min-w-0 flex-1 basis-64 flex-col gap-3">
       <div class="flex flex-wrap items-center gap-3">
@@ -156,9 +181,17 @@
       (left)="leave($event)"
       (closed)="closePanel()"
     />
-  } @else if (openPanel() === 'delete') {
-    <app-delete-panel [isDeleting]="isDeleting()" (deleted)="delete()" (closed)="closePanel()" />
   }
+  <app-delete-minis-dialog
+    screen="mini"
+    [isOpen]="openPanel() === 'delete'"
+    [count]="1"
+    [names]="mini.name"
+    [isDeleting]="isDeleting()"
+    [hasFailed]="hasDeleteFailed()"
+    (confirmed)="delete()"
+    (closed)="closePanel()"
+  />
 
   @if (departureText(); as departure) {
     <div

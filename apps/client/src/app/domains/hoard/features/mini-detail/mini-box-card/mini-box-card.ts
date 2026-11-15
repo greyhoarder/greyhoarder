@@ -5,6 +5,7 @@ import { type Box, type BoxKitReference, type Kit, kitName } from '@greyhoarder/
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { kitParts } from '../../../models/mini-build';
+import { boxPhotoUrl } from '../../../models/photo-url';
 import { EitherOrName } from '../../../ui/either-or-name/either-or-name';
 import { formatDate } from '../../../util/format-date';
 import { kitMeta } from '../../../util/kit-labels';
@@ -34,6 +35,12 @@ export class MiniBoxCard {
   readonly percent = input<number>();
   /** What the minis are built as; maybe none yet. */
   readonly name = input.required<string>();
+
+  protected readonly photoUrl = computed(() => {
+    const box = this.box();
+
+    return box === undefined ? undefined : boxPhotoUrl(box.id, box.photo);
+  });
 
   /** The kit's name, e.g. "Lootas / Burna Boyz"; without a kit the box's name. */
   protected readonly title = computed(() => {

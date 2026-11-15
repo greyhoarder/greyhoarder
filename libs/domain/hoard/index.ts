@@ -1,4 +1,5 @@
 export type { Box, BoxKitReference } from './box.js';
+export { boxesSharingPhoto, sharesKitPhoto } from './box-photo.js';
 export { type ChangesToMinis, haveSameName, withChanges } from './changes-to-minis.js';
 export { EmptyBoxError } from './errors/empty-box.error.js';
 export { isoDay, type MiniStep, type StepChange, stepChange, stepsOfDeleted, type StepStatus } from './mini-steps.js';
@@ -33,5 +34,6 @@ export {
 } from './new-box.js';
 export { factionKey, findOwnFaction, isOwnFaction, type OwnFaction, ownFactionId } from './own-faction.js';
 export { findPart, type Part, partKey } from './part.js';
+export { PHOTO_EDGE, PHOTO_MAX_BYTES, type Photo, type PhotoType, photoTypes } from './photo.js';
 export { type SprueMinis, sprueMinis } from './sprue-minis.js';
 export { parseTags } from './tag.js';

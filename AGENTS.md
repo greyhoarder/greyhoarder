@@ -72,8 +72,10 @@ A feature goes through these steps; each starts only after the user
 approved the one before:
 
 1. **Use case:** write or update its spec in `docs/use-cases/`.
-2. **UI design:** write or update the screen specs in `docs/screens/`.
-   Design work ends here: it changes no code and runs no checks.
+2. **UI design:** write or update the screen specs in `docs/screens/`,
+   and build only the look in the client (templates, styles, sample
+   data), so the user can see it in the dev server. Design work ends
+   here: no behavior, no tests.
 3. **Tests:** propose test cases for the use case's scenarios
    (`write-tests` skill).
 4. **Implementation:** write the approved tests, see them fail, then the

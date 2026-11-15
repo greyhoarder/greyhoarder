@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { PhotoDbo, PhotoSchema } from './mongo-photo-schema.js';
 
 /** The catalog kit a box or a mini without a box was added from, as it was then. */
 @Schema({ _id: false })
@@ -52,6 +53,10 @@ export class BoxDbo {
   /** Missing on boxes that are not sprues bought without their box. */
   @Prop({ type: Boolean })
   areSprues?: boolean;
+
+  /** Missing on boxes without a photo. */
+  @Prop({ type: PhotoSchema })
+  photo?: PhotoDbo;
 }
 
 export const BoxSchema = SchemaFactory.createForClass(BoxDbo);

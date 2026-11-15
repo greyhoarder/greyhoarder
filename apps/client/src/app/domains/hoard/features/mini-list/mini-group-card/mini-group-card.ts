@@ -1,13 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
-import type { HoardGroup } from '../../../application/minis/hoard-group';
+import { type HoardGroup, originLabel } from '../../../application/minis/hoard-group';
 import type { MiniRow } from '../../../application/minis/mini-row';
 import { EitherOrName } from '../../../ui/either-or-name/either-or-name';
 import { LongPress } from '../../../ui/long-press/long-press';
 import { PROGRESS_STATUSES, ProgressBar } from '../../../ui/progress-bar/progress-bar';
 import { STATUS_COLORS } from '../../../util/status-colors';
-import { eitherOrText } from '../../../util/either-or';
 import { minisLabel } from '../../../util/kit-labels';
 import { STATUS_LABELS } from '../../../util/status-labels';
 import { MiniCard } from '../mini-card/mini-card';
@@ -52,21 +51,7 @@ export class MiniGroupCard {
 
     return [factions.join(', '), this.from()].filter((text) => text !== '').join(' · ');
   });
-  /** One box or kit by its name; several counted, e.g. "2 boxes", "2 kits" or "1 box, 1 kit". */
-  private readonly from = computed(() => {
-    const { boxes, kits } = this.group();
-    const origins = [...boxes, ...kits];
-
-    if (origins.length > 1) {
-      return [countOf(boxes.length, 'box', 'boxes'), countOf(kits.length, 'kit', 'kits')]
-        .filter((text) => text !== '')
-        .join(', ');
-    }
-
-    const [origin] = origins;
-
-    return origin === undefined ? 'Without box' : eitherOrText(origin);
-  });
+  private readonly from = computed(() => originLabel(this.group().boxes, this.group().kits));
   /** The statuses the group has, in pipeline order, with their counts. */
   protected readonly legend = computed(() =>
     PROGRESS_STATUSES.flatMap((status) => {
@@ -75,9 +60,4 @@ export class MiniGroupCard {
       return count > 0 ? [{ status, count, label: STATUS_LABELS[status] }] : [];
     }),
   );
-}
-
-/** E.g. "1 box", "2 boxes"; nothing for none. */
-function countOf(count: number, one: string, many: string): string {
-  return count === 0 ? '' : `${count} ${count === 1 ? one : many}`;
 }

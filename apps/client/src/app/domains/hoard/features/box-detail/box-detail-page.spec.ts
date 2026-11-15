@@ -8,6 +8,7 @@ import { HttpBoxesAdapter } from '../../infrastructure/http-boxes-adapter';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { HttpPartsAdapter } from '../../infrastructure/http-parts-adapter';
 import { MinisChangedNotice } from '../../application/minis/minis-changed-notice';
+import { PhotoImage } from '../../util/photo-image';
 import { BoxDetailPage } from './box-detail-page';
 
 const ORKS = 'warhammer-40000/orks';
@@ -46,6 +47,9 @@ const LOOSE: Box = {
 /** Its minis on the sprue were counted by the user. */
 const EDITED: Box = { ...BOYZ, id: 'b3', isEdited: true };
 
+/** Sprues of Boyz bought without their box. */
+const SPRUES: Box = { ...BOYZ, id: 'b4', areSprues: true };
+
 const BOYZ_KIT = {
   id: 'games-workshop/orks/boyz-2026',
   version: 1,
@@ -76,11 +80,16 @@ describe('Box page', () => {
   /** What the server answers when minis or a box are deleted. */
   let deleteMinis = vi.fn<HttpMinisAdapter['delete']>();
   let deleteBox = vi.fn<HttpBoxesAdapter['delete']>();
+  let setBoxPhoto = vi.fn<HttpBoxesAdapter['setPhoto']>();
 
   /** A fresh page for the box with this id, whose hoard holds what `loadMinis` answers. */
   function showBox(id: string, loadMinis: () => Promise<readonly Mini[]> = () => Promise.resolve(MINIS)): void {
     deleteMinis = vi.fn(async () => ({ emptiedBoxIds: [BOYZ.id], minis: [] }));
     deleteBox = vi.fn(async () => ({ deletedMiniIds: [], minis: [] }));
+    setBoxPhoto = vi.fn(async () => ({
+      ...BOYZ,
+      photo: { id: 'p1', type: 'jpeg', addedAt: '2026-11-09T10:00:00.000Z' },
+    }));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'hoard/minis', component: MinisTab }]),
@@ -88,12 +97,15 @@ describe('Box page', () => {
           provide: HttpBoxesAdapter,
           useValue: {
             list: vi.fn(async () => ({
-              boxes: [BOYZ, LOOSE, EDITED],
+              boxes: [BOYZ, LOOSE, EDITED, SPRUES],
               factionNames: new Map([[ORKS, 'Orks']]),
             })),
             delete: deleteBox,
+            setPhoto: setBoxPhoto,
           },
         },
+        // Browsers make photos smaller with a canvas, which the tests have not.
+        { provide: PhotoImage, useValue: { resize: vi.fn(async (file: Blob) => file) } },
         { provide: HttpKitsAdapter, useValue: { find: findKit } },
         { provide: HttpCatalogPartsAdapter, useValue: { rangeParts: vi.fn(async () => []) } },
         { provide: HttpPartsAdapter, useValue: { list: vi.fn(async () => []) } },
@@ -122,6 +134,30 @@ describe('Box page', () => {
 
   const groupTexts = (): string[] =>
     all('box-group-toggle').map((toggle) => toggle.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+
+  it('saves a chosen photo for the box and shows it', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    URL.revokeObjectURL = vi.fn();
+    showBox(BOYZ.id);
+    await fixture.whenStable();
+    const file = new File(['jpeg'], 'boyz.jpg', { type: 'image/jpeg' });
+
+    all('box-photo-add')[0]?.click();
+    await fixture.whenStable();
+    const input = document.querySelector<HTMLInputElement>('[data-testid="box-photo-input"]');
+
+    if (input) {
+      Object.defineProperty(input, 'files', { value: [file] });
+      input.dispatchEvent(new Event('change'));
+    }
+
+    await fixture.whenStable();
+    document.querySelector<HTMLElement>('[data-testid="box-photo-save"]')?.click();
+    await fixture.whenStable();
+
+    expect(setBoxPhoto).toHaveBeenCalledWith(BOYZ.id, file);
+    expect(all('box-photo')[0]?.querySelector('img')?.getAttribute('src')).toBe('/api/hoard/boxes/b1/photo?v=p1');
+  });
 
   it('says the name of the box as the title', async () => {
     showBox(BOYZ.id);
@@ -534,5 +570,28 @@ describe('Box page', () => {
     await click(document.querySelector<HTMLElement>('[data-testid="box-delete-confirm"]'));
 
     expect(textOf('box-selection-count')).toBe('1 mini selected');
+  });
+
+  it('says that the photo shows on all boxes of the kit when choosing one for a box of a kit', async () => {
+    showBox(BOYZ.id);
+    await fixture.whenStable();
+
+    all('box-photo-add')[0]?.click();
+    await fixture.whenStable();
+
+    expect(document.querySelector('[data-testid="box-photo-shared"]')?.textContent?.trim()).toBe(
+      'Shows on all your boxes of this kit.',
+    );
+  });
+
+  it('says nothing about other boxes when choosing a photo for sprues bought without their box', async () => {
+    showBox(SPRUES.id);
+    await fixture.whenStable();
+
+    all('box-photo-add')[0]?.click();
+    await fixture.whenStable();
+
+    expect(document.querySelector('[data-testid="box-photo-picker"]')).not.toBeNull();
+    expect(document.querySelector('[data-testid="box-photo-shared"]')).toBeNull();
   });
 });

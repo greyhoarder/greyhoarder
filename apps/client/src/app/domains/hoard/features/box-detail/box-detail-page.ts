@@ -13,9 +13,9 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
-import { type HobbyStatus, hobbyStatuses, isGone, withStatus } from '@greyhoarder/domain/hoard';
+import { type HobbyStatus, hobbyStatuses, isGone, sharesKitPhoto, withStatus } from '@greyhoarder/domain/hoard';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBox, lucideChevronDown, lucideChevronLeft, lucideEllipsisVertical } from '@ng-icons/lucide';
+import { lucideChevronDown, lucideChevronLeft, lucideEllipsisVertical } from '@ng-icons/lucide';
 import { provideBrnPopoverDefaultOptions } from '@spartan-ng/brain/popover';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -60,6 +60,10 @@ import { BoxSprueCard, type SpruePanel } from './box-sprue-card/box-sprue-card';
 import { EitherOrName } from '../../ui/either-or-name/either-or-name';
 import { LongPress } from '../../ui/long-press/long-press';
 import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
+import { photoFailureText, PhotoUpload } from '../../application/photo-upload';
+import { PhotoPicker } from '../../ui/photo-picker/photo-picker';
+import { PhotoTile } from '../../ui/photo-tile/photo-tile';
+import { PhotoView } from '../../ui/photo-view/photo-view';
 
 /** Everything about one box of the hoard; specified in docs/screens/box.md. */
 @Component({
@@ -89,10 +93,12 @@ import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
     BoxKind,
     EditedBadge,
     AddedBar,
+    PhotoPicker,
+    PhotoTile,
+    PhotoView,
   ],
   providers: [
     provideIcons({
-      lucideBox,
       lucideChevronDown,
       lucideChevronLeft,
       lucideEllipsisVertical,
@@ -128,6 +134,18 @@ export class BoxDetailPage {
 
   protected readonly storedBox = computed(() => this.boxes.boxes().find((box) => box.id === this.id()));
   /** Undefined while loading and for a box that isn't in the hoard. */
+  protected readonly photo = new PhotoUpload('box', () => this.id());
+  protected readonly isPhotoOpen = signal(false);
+  protected readonly isPhotoPickerOpen = signal(false);
+  protected readonly photoMessage = computed(() => photoFailureText(this.photo.failure()));
+  protected readonly photoUrl = computed(() => this.box()?.photoUrl);
+  /** The photo is the one of all boxes of the kit, which the photo dialogs say. */
+  protected readonly sharesPhoto = computed(() => {
+    const box = this.storedBox();
+
+    return box !== undefined && sharesKitPhoto(box);
+  });
+
   protected readonly box = computed(() => {
     const box = this.storedBox();
 
@@ -394,5 +412,14 @@ export class BoxDetailPage {
         this.title.setTitle(`${eitherOrText(box.name)} · Greyhoarder`);
       }
     });
+  }
+
+  /** Closes the picker once the photo is saved; failing, it stays open with the message. */
+  protected async savePhoto(image: Blob): Promise<void> {
+    await this.photo.choose(image);
+
+    if (this.photo.failure() === undefined) {
+      this.isPhotoPickerOpen.set(false);
+    }
   }
 }

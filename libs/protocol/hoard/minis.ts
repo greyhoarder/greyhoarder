@@ -1,6 +1,6 @@
 import { departureReasons, hobbyStatuses } from '@greyhoarder/domain/hoard';
 import { z } from 'zod';
-import { isoDateSchema, kitReferenceSchema } from './boxes.js';
+import { isoDateSchema, kitReferenceSchema, photoSchema } from './boxes.js';
 
 /** A part on a mini as `MiniPart` describes it. */
 const miniPartSchema = z.object({
@@ -28,6 +28,7 @@ export const miniSchema = z.object({
   kit: kitReferenceSchema.optional(),
   isOnWorkbench: z.boolean(),
   departure: departureSchema.optional(),
+  photo: photoSchema.optional(),
 });
 
 /** Every mini of the signed-in user's hoard. */

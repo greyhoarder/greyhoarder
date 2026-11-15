@@ -115,8 +115,11 @@
         (longPress)="selectedChange.emit({ miniId: mini.id, isSelected: true })"
       >
         <div class="group/check relative z-10 shrink-0">
-          <!-- Photos come later; until then every mini shows the same placeholder. -->
-          <div class="size-10 rounded-md bg-muted bg-busy-stripes" aria-hidden="true"></div>
+          @if (mini.photoUrl; as url) {
+            <img [src]="url" alt="" class="size-10 rounded-md object-cover" data-testid="box-group-mini-photo" />
+          } @else {
+            <div class="size-10 rounded-md bg-muted bg-busy-stripes" aria-hidden="true"></div>
+          }
           <app-row-check
             class="absolute -top-1.5 -left-1.5"
             testId="box-group-mini-check"

@@ -10,6 +10,7 @@ import {
   type StepStatus,
   type Part,
   partKey,
+  type Photo,
 } from '@greyhoarder/domain/hoard';
 import { type ClientSession, type Connection, type Model, mongo } from 'mongoose';
 import { z } from 'zod';
@@ -21,6 +22,7 @@ import { MiniDbo } from './schemas/mongo-mini-schema.js';
 import { MiniStepDbo } from './schemas/mongo-mini-step-schema.js';
 import { OwnFactionDbo } from './schemas/mongo-own-faction-schema.js';
 import { PartDbo } from './schemas/mongo-part-schema.js';
+import type { PhotoDbo } from './schemas/mongo-photo-schema.js';
 
 /** What `distinct` finds in id fields, parsed at the boundary. */
 const distinctIdsSchema = z.array(z.string());
@@ -42,7 +44,13 @@ function toBox(stored: BoxDbo, number: number): Box {
     number,
     ...(stored.isEdited === true ? { isEdited: true } : {}),
     ...(stored.areSprues === true ? { areSprues: true } : {}),
+    ...(stored.photo === undefined ? {} : { photo: toPhoto(stored.photo) }),
   };
+}
+
+/** Copies only the fields of `Photo`. */
+function toPhoto({ id, type, addedAt }: PhotoDbo): Photo {
+  return { id, type, addedAt };
 }
 
 function toBoxDbo(ownerId: string, box: Box): BoxDbo {
@@ -62,6 +70,7 @@ function toBoxDbo(ownerId: string, box: Box): BoxDbo {
     number: box.number,
     ...(box.isEdited === true ? { isEdited: true } : {}),
     ...(box.areSprues === true ? { areSprues: true } : {}),
+    ...(box.photo === undefined ? {} : { photo: toPhoto(box.photo) }),
   };
 }
 
@@ -87,6 +96,7 @@ function toMini(stored: MiniDbo): Mini {
       on: stored.departure.on,
       recipientMiniIds: stored.departure.recipientMiniIds,
     },
+    ...(stored.photo === undefined ? {} : { photo: toPhoto(stored.photo) }),
   };
 }
 
@@ -113,6 +123,7 @@ function toMiniDbo(ownerId: string, mini: Mini): MiniDbo {
       on: mini.departure.on,
       recipientMiniIds: mini.departure.recipientMiniIds && [...mini.departure.recipientMiniIds],
     },
+    ...(mini.photo === undefined ? {} : { photo: toPhoto(mini.photo) }),
   };
 }
 

@@ -38,6 +38,11 @@ export default [
     loadComponent: async () => (await import('./features/box-detail/box-detail-page')).BoxDetailPage,
   },
   {
+    path: 'workbench',
+    title: 'Workbench · Greyhoarder',
+    loadComponent: async () => (await import('./features/workbench/workbench-page')).WorkbenchPage,
+  },
+  {
     path: 'hoard',
     title: 'Hoard · Greyhoarder',
     loadComponent: async () => (await import('./features/overview/hoard-layout')).HoardLayout,

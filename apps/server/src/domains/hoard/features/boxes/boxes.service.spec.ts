@@ -2,6 +2,8 @@ import type { CatalogKit } from '@greyhoarder/domain/catalog';
 import type { Box, Mini } from '@greyhoarder/domain/hoard';
 import type { CatalogKitQueries } from '../../../catalog/api/index.js';
 import type { HoardRepository } from '../../ports/hoard-repository.js';
+import type { PhotoFiles } from '../../ports/photo-files.js';
+import { partialFake } from '../../../../shared/testing/partial-fake.js';
 import { BoxesService } from './boxes.service.js';
 import { UnknownBoxError } from './errors/unknown-box.error.js';
 
@@ -331,5 +333,58 @@ describe('Boxes', () => {
     expect(deleteBoxes.mock.calls[0]?.[2].steps?.undone).toEqual([
       { miniId: 'boy', statuses: ['built', 'primed', 'painted', 'done'] },
     ]);
+  });
+
+  it('deletes the photos of a deleted box and of its minis', async () => {
+    const boxPhoto = { id: 'box-photo', type: 'png', addedAt: '2026-11-01T10:00:00.000Z' } as const;
+    const miniPhoto = { id: 'boy-photo', type: 'jpeg', addedAt: '2026-11-02T10:00:00.000Z' } as const;
+    const box: Box = { ...BOX, photo: boxPhoto };
+    const mini: Mini = { ...miniOf('boyz', 'boy', 'built'), photo: miniPhoto };
+
+    const hoard = hoardOf(
+      [box],
+      [mini],
+      vi.fn(() => Promise.resolve(['boy'])),
+    );
+
+    const remove = vi.fn<PhotoFiles['remove']>(() => Promise.resolve());
+    const service = new BoxesService(hoard, fakeCatalog(BOYZ, 3), partialFake<PhotoFiles>({ remove }));
+
+    await service.delete('owner', ['boyz']);
+
+    expect(remove).toHaveBeenCalledWith('owner', [boxPhoto, miniPhoto]);
+  });
+
+  it('gives a new box the photo of the boxes of its kit', async () => {
+    const photo = { id: 'boyz-photo', type: 'png', addedAt: '2026-11-01T10:00:00.000Z' } as const;
+    const kit = { id: BOYZ.id, version: 2, name: 'Boyz (2026)' };
+    const hoard = hoardOf([{ ...BOX, kit, photo }], [], vi.fn());
+    const service = new BoxesService(hoard, fakeCatalog(BOYZ, 3), partialFake<PhotoFiles>({}));
+
+    const { boxes } = await service.add('owner', { kitId: BOYZ.id, boxes: 1, tags: [], addedOn: '2026-11-10' });
+
+    expect(boxes.map((box) => box.photo)).toEqual([photo]);
+    expect(hoard.addBoxes).toHaveBeenCalledWith('owner', boxes, expect.anything());
+  });
+
+  it('keeps the photo of a deleted box while another box of its kit is left', async () => {
+    const photo = { id: 'boyz-photo', type: 'png', addedAt: '2026-11-01T10:00:00.000Z' } as const;
+    const kit = { id: BOYZ.id, version: 3, name: 'Boyz (2026)' };
+
+    const hoard = hoardOf(
+      [
+        { ...BOX, kit, photo },
+        { ...BOX, id: 'more-boyz', number: 2, kit, photo },
+      ],
+      [],
+      vi.fn(() => Promise.resolve([])),
+    );
+
+    const remove = vi.fn<PhotoFiles['remove']>(() => Promise.resolve());
+    const service = new BoxesService(hoard, fakeCatalog(BOYZ, 3), partialFake<PhotoFiles>({ remove }));
+
+    await service.delete('owner', ['boyz']);
+
+    expect(remove).not.toHaveBeenCalled();
   });
 });

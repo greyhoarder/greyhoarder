@@ -6,8 +6,16 @@
   data-testid="hoard-group-toggle"
   (click)="toggled.emit()"
 >
-  <!-- Photos come later; until then every group shows the same placeholder. -->
-  <span aria-hidden="true" class="size-12 shrink-0 rounded-lg bg-muted bg-busy-stripes sm:size-14"></span>
+  @if (group().photoUrl; as url) {
+    <img
+      [src]="url"
+      alt=""
+      class="size-12 shrink-0 rounded-lg object-cover sm:size-14"
+      data-testid="hoard-group-photo"
+    />
+  } @else {
+    <span aria-hidden="true" class="size-12 shrink-0 rounded-lg bg-muted bg-busy-stripes sm:size-14"></span>
+  }
   <span class="flex min-w-0 flex-1 flex-col gap-1">
     <span class="truncate font-semibold"><app-either-or-name [name]="group().name" /></span>
     <span class="truncate text-sm text-muted-foreground">{{ origin() }}</span>

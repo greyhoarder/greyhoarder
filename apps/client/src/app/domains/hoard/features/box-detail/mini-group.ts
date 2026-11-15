@@ -1,6 +1,7 @@
 import type { HobbyStatus, Mini } from '@greyhoarder/domain/hoard';
 import { builtGroups, groupKey } from '../../models/mini-groups';
 import { factionNamesOf } from '../../util/kit-labels';
+import { miniPhotoUrl } from '../../models/photo-url';
 
 /** Built minis of a box with the same name, parts and factions, as one card (docs/screens/box.md). */
 export interface MiniGroup {
@@ -10,7 +11,9 @@ export interface MiniGroup {
   readonly factions: readonly string[];
   /** The names of the parts. */
   readonly parts: readonly string[];
-  readonly minis: readonly Pick<Mini, 'id' | 'name' | 'status' | 'isOnWorkbench'>[];
+  readonly minis: readonly (Pick<Mini, 'id' | 'name' | 'status' | 'isOnWorkbench'> & {
+    readonly photoUrl?: string;
+  })[];
   /** How many of the group's minis stand at each status. */
   readonly counts: Readonly<Partial<Record<HobbyStatus, number>>>;
 }
@@ -38,11 +41,12 @@ export function toMiniGroups(
       name: first.name,
       factions: factionNamesOf(first.factionIds, factionNames),
       parts: first.parts.flatMap((part) => partNames.get(part.partId) ?? []),
-      minis: group.map(({ id, name, status, isOnWorkbench }) => ({
+      minis: group.map(({ id, name, status, isOnWorkbench, photo }) => ({
         id,
         name,
         status,
         isOnWorkbench,
+        photoUrl: miniPhotoUrl(id, photo),
       })),
       counts,
     };

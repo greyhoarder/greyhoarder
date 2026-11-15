@@ -1,0 +1,93 @@
+<div class="flex items-stretch gap-2 pr-3">
+  <span
+    class="flex w-8 shrink-0 cursor-grab items-center justify-center rounded-l-xl text-muted-foreground"
+    role="img"
+    [attr.aria-label]="'Move ' + card().name"
+    data-testid="workbench-card-handle"
+  >
+    <ng-icon name="lucideGripVertical" size="16" />
+  </span>
+  @if (card().photoUrl; as url) {
+    <img [src]="url" alt="" class="my-3 size-10 shrink-0 rounded-md object-cover" data-testid="workbench-card-photo" />
+  } @else {
+    <span
+      aria-hidden="true"
+      class="my-3 size-10 shrink-0 rounded-md bg-muted bg-busy-stripes"
+      data-testid="workbench-card-no-photo"
+    ></span>
+  }
+  <span class="flex min-w-0 flex-1 flex-col items-start justify-center py-3">
+    <button
+      type="button"
+      class="max-w-full truncate rounded-sm text-left font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="workbench-card-name"
+      (click)="nameClicked()"
+    >
+      <app-either-or-name [name]="card().name" />
+    </button>
+    <span class="max-w-full truncate text-sm text-muted-foreground" data-testid="workbench-card-box">{{
+      card().box
+    }}</span>
+  </span>
+  @if (isGroup()) {
+    <button
+      type="button"
+      class="flex h-8 shrink-0 items-center gap-1 self-center rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="listId"
+      [attr.aria-label]="card().name + ', ' + card().minis.length + ' minis'"
+      data-testid="workbench-card-toggle"
+      (click)="isOpen.set(!isOpen())"
+    >
+      <span data-testid="workbench-card-count">×{{ card().minis.length }}</span>
+      <ng-icon
+        name="lucideChevronDown"
+        size="16"
+        class="transition-transform motion-reduce:transition-none"
+        [class.rotate-180]="isOpen()"
+      />
+    </button>
+  }
+</div>
+
+@if (isOpen()) {
+  <ul class="flex flex-col border-t p-1" [id]="listId">
+    @for (mini of card().minis; track mini.id) {
+      <li
+        cdkDrag
+        [cdkDragData]="[mini.id]"
+        [cdkDragStartDelay]="dragStartDelay"
+        class="flex items-stretch gap-2 rounded-lg bg-card pr-2"
+        data-testid="workbench-mini"
+        (cdkDragStarted)="lineDragged.emit(true)"
+        (cdkDragEnded)="lineDragged.emit(false)"
+      >
+        <span
+          class="flex w-7 shrink-0 cursor-grab items-center justify-center rounded-l-lg text-muted-foreground"
+          role="img"
+          [attr.aria-label]="'Move ' + mini.name"
+        >
+          <ng-icon name="lucideGripVertical" size="16" />
+        </span>
+        @if (mini.photoUrl; as url) {
+          <img [src]="url" alt="" class="my-2 size-8 shrink-0 rounded-md object-cover" />
+        } @else {
+          <span aria-hidden="true" class="my-2 size-8 shrink-0 rounded-md bg-muted bg-busy-stripes"></span>
+        }
+        <span class="flex min-w-0 flex-1 flex-col items-start justify-center py-2">
+          <button
+            type="button"
+            class="max-w-full truncate rounded-sm text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-testid="workbench-mini-name"
+            (click)="opened.emit(mini.id)"
+          >
+            <app-either-or-name [name]="mini.name" />
+          </button>
+          <span class="max-w-full truncate text-xs text-muted-foreground">{{ mini.box }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+}
+
+<!-- The recipe footer comes here, below a border (docs/screens/workbench.md, Recipe footer). -->

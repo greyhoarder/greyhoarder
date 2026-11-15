@@ -2,6 +2,7 @@
 
 - **Route:** `/hoard/minis/:id`
 - **Domain:** `hoard`
+- **Use cases:** [Add photos to minis and boxes](../use-cases/add-photos.md)
 - **Related:** [Hoard](hoard.md), [Box](box.md),
   [Domain: hoard](../domains/hoard.md),
   [ADR-0019](../adr/0019-hobby-data-model.md), [Shell](shell.md)
@@ -25,8 +26,8 @@ on the right; on narrow content widths the box card moves below them.
    chevron; on the right of the same line
    the save note in small `muted-foreground` text.
 2. The header:
-   - left, a 112 × 112 photo placeholder with rounded corners, muted with
-     diagonal stripes, a camera icon and "Add photo";
+   - left, the photo tile, 112 × 112 with rounded corners (see
+     "Photo tile" below);
    - middle, stacked: the name as the title, followed by the status
      badge; below it the factions as chips (an own faction followed by a
      muted "· own") and a dashed chip "+ Faction";
@@ -36,6 +37,35 @@ on the right; on narrow content widths the box card moves below them.
    On narrow screens the middle column wraps below the photo and the
    buttons move below it.
 
+   **Photo tile.** Without a photo, the placeholder muted with diagonal
+   stripes; pointing at it, or focusing it, shows a camera icon and "Add
+   photo" over a veil of the `background` color. On the sprue the
+   stripes alone, and nothing happens on them. With a photo, the photo
+   cut to the square; pointing at it, or focusing it, splits it into two
+   halves over the same veil: on the left "View" with an eye icon, on the
+   right "Change" with a camera icon. On touch screens a long press shows
+   "Add photo" or the halves, and they stay until the user taps one of
+   them or somewhere else; a short tap on a photo opens the photo view.
+   While a photo is saved, the tile shows the busy stripes.
+
+   **Photo picker**, a dialog like the other dialogs (icon at the left
+   edge of the header, the title in the middle, "×" at the right): an
+   image icon on the `primary` tint and the title "Add photo", or "Change
+   photo" when there is one. Below the header the hint "Paste an image,
+   drop one here or choose one from your device." and the sources as
+   large dashed tiles side by side, each with an icon above its name,
+   like "Add a part": "Paste image" and "From device", on touch screens
+   also "Take photo". A chosen, pasted or dropped image replaces them as
+   the preview, in its own aspect ratio, with "Choose another" below it.
+   An image dragged over the content gives it a `primary` ring. The
+   footer has "Cancel" and "Save photo" (primary), which waits for a
+   preview.
+
+   **Photo view**, a dialog like the picker: the mini's name as its title;
+   below the header the photo whole, in its own aspect ratio, as large as
+   the window allows; then "Remove photo" (ghost, `destructive` text) and
+   "Change photo" (outline).
+
    While the leave panel is open, it unfolds below the header, on the card
    surface with a border, like the part picker: the heading "Leave the
    hoard"; the reasons as a row of toggle tiles "Sold · Given away ·
@@ -44,8 +74,9 @@ on the right; on narrow content widths the box card moves below them.
    the minis of the hoard and the chosen minis as chips with "×"; at the
    end "Cancel" (ghost) and "Leave the hoard" (primary).
 
-   While the delete panel is open, it unfolds at the same place: the text
-   "Delete this mini for good?", then "Cancel" (ghost) and "Delete"
+   "Delete mini…" opens the delete dialog of the [hoard](hoard.md#layout)
+   for this one mini: "Delete this mini for good?", "This can't be
+   undone.", the mini's name, then "Cancel" and "Delete mini"
    (`destructive`).
 
    For gone minis, a bar below the header on the `muted` surface: the
@@ -95,8 +126,8 @@ on the right; on narrow content widths the box card moves below them.
 
    Parts, Build as and Notes have no card of their own.
 6. In the side column, the box card (card surface, border): the label
-   "From the box"; the box's photo placeholder (48 × 48, muted with
-   stripes) with the kit's name and year and below it the manufacturer and
+   "From the box"; the box's photo, cut to a square, or its placeholder
+   (48 × 48, muted with stripes) with the kit's name and year and below it the manufacturer and
    product code, the whole line a link with a right chevron; below it
    "Added {date} · box #{number} at {percent}%". After a border, "The kit suggests
    for a {name}" with the parts the kit's slots for the name to build
@@ -132,6 +163,10 @@ muted line, the "or" is plain.
 | Back link | Hoard; opened from a box: Box |
 | Save note | On the sprue: Nothing is saved until you build it · otherwise: Saving… / All changes saved |
 | Photo placeholder | Add photo |
+| Photo halves | View · Change |
+| Photo picker | Title: Add photo · Change photo; hint: Paste an image, drop one here or choose one from your device.; sources: Paste image · From device · Take photo; Choose another; buttons: Cancel · Save photo, while saving: Saving… |
+| Photo view | Title: {name}; buttons: Remove photo · Change photo; close (accessible name): Close |
+| Photo hints | Choose an image. · Can't save the photo right now. Try again in a moment. · There is no image to paste. · Press Ctrl+V or ⌘V to paste. (where the page may not read the clipboard) |
 | Title | The name; on the sprue the chosen suggestion or the typed own name, and the mini's name until one is chosen |
 | Status badge | On the sprue / Built / Primed / Painted / Done |
 | Faction chip | {faction}; own factions: {faction} · own |
@@ -144,7 +179,7 @@ muted line, the "or" is plain.
 | Date field | Day; today at first |
 | Recipients field | Parts went to; placeholder: Search your minis |
 | Leave buttons | Cancel · Leave the hoard |
-| Delete panel | Delete this mini for good? |
+| Delete dialog | Delete this mini for good? · This can't be undone. · {name} · Cancel · Delete mini |
 | Delete buttons | Cancel · Delete |
 | Gone bar | Sold on {date} · Given away on {date} · Stripped for parts on {date} · Lost or broken on {date} |
 | Recipients line | Parts went to {names} |
@@ -197,9 +232,13 @@ muted line, the "or" is plain.
 | Load failed | The server does not answer | The load-failed message in `destructive` below the back link, announced to screen readers |
 | Save failed | A change or the build is not saved | The save-failed message in `destructive` in place of the save note, announced to screen readers; what was entered stays |
 | Leaving | "Leave the hoard…" chosen in the mini menu | The leave panel; "Leave the hoard" disabled until a reason is chosen |
-| Deleting | "Delete mini…" chosen in the mini menu | The delete panel |
+| Deleting | "Delete mini…" chosen in the mini menu | The delete dialog |
 | Gone | The mini is gone | The gone bar; no workbench toggle; on the sprue no build bar; everything else as for minis on the sprue or past it, saved at once |
 | Parts from | Stripped minis name this mini as a recipient | The "Parts from" card |
+| Picking a photo | "Add photo" or "Change" pressed, or an image pasted on the page | The photo picker; with a pasted image, that image as its preview |
+| Saving the photo | "Save photo" pressed | "Saving…" and the busy stripes on the photo tile until the server answers; then the picker closes and the tile shows the new photo |
+| Photo refused | The chosen file is no JPEG, PNG or WebP image | "Choose an image." in `destructive` in the picker, announced; the photo stays |
+| Photo not saved | The server does not save the photo | "Can't save the photo right now…" in `destructive` in the picker, announced, or below the tile when removing failed; the photo stays as it was |
 
 ## Behavior
 
@@ -228,8 +267,8 @@ muted line, the "or" is plain.
   as it, and those built under an own name that had it on the sprue. A mini
   built from a slot of either-or names uses up each of them: building a Loota
   leaves one Burna Boy fewer as well. With none
-  left, the line reads "None left in this box" and the tile is greyed out;
-  it can still be chosen. Nothing is blocked: kits only suggest.
+  left, the line reads "None left in this box" and the tile is greyed out
+  unless it is the chosen one; it can still be chosen. Nothing is blocked: kits only suggest.
   A mini without a box added from a catalog kit is offered the names of
   the kit's slots that offer its sprue name ("Suggested by {kit name}"), without
   a line below them: there is no box to count in.
@@ -295,7 +334,7 @@ muted line, the "or" is plain.
 - **Gone minis** are edited like the others, saved at once. "Back to
   hoard" removes the mini's departure; its recipients no longer show it as
   a source of parts.
-- **Deleting:** "Delete mini…" opens the delete panel; the leave panel and
+- **Deleting:** "Delete mini…" opens the delete dialog; the leave panel and
   the part picker close. "Delete" deletes the mini for good and leads to
   its [box](box.md), or to the Minis tab of the hoard when it has none;
   the box stays ([domain](../domains/hoard.md#boxes-and-kits)). When the
@@ -304,7 +343,19 @@ muted line, the "or" is plain.
   Deleted minis disappear from the recipients and sources of others.
 - A source in the "Parts from" card and a name in "Parts went to" open
   this screen for that mini.
-- "Add photo" and "Change origin box…" have no function yet.
+- **Photo:** "Add photo", "Change" and "Change photo" of the photo view
+  open the photo picker. "Paste image" reads an image from the clipboard
+  where the browser allows it (HTTPS or `localhost`); Ctrl+V or ⌘V
+  pastes one everywhere while the picker is open, and on the page while
+  no text field has the focus, which opens the picker with it. "From
+  device" opens the file chooser, "Take photo" the camera. JPEG, PNG and
+  WebP images are taken; "Save photo" makes the image 1600 px on its
+  longer side in the browser, keeping its aspect ratio and its format,
+  and saves it,
+  replacing the old photo. "View" opens the photo view; "Remove photo"
+  deletes the photo at once and closes the view. Minis on the sprue have
+  no photo ([PHOTOS](../use-cases/add-photos.md)).
+- "Change origin box…" has no function yet.
 - The screen has no field for "counts as"; the data model keeps it.
 
 ## Accessibility
@@ -320,18 +371,27 @@ muted line, the "or" is plain.
   the closed picker is hidden from screen readers.
 - The mini menu button has `aria-haspopup="menu"` and `aria-expanded`.
 - The reason tiles are toggle buttons with `aria-pressed` in a group
-  labelled "Reason"; the leave and delete panels are regions labelled by
-  their heading or text, and focus moves into them when they open and
-  back to the menu button when they close.
+  labelled "Reason"; the leave panel is a region labelled by its
+  heading, and focus moves into it when it opens and back to the menu
+  button when it or the delete dialog closes. The dialogs start with the
+  focus on "Cancel".
 - The gone bar is announced when the mini becomes gone.
 - The save note is a live region; the not-found, load-failed
   and save-failed messages are announced.
-- The photo placeholder is a button named "Add a photo"; the text area is
-  labelled by "Notes".
+- The photo placeholder is a button named "Add a photo"; with a photo,
+  the halves are buttons named "View photo" and "Change photo". The photo
+  view is a modal dialog labelled by its title; focus returns to the tile
+  when it closes. The photo has the mini's name as its alternative text.
+- The text area is labelled by "Notes".
 
 ## Test IDs
 
-`mini-back`, `mini-save-note`, `mini-name`, `mini-status-badge`,
+`mini-back`, `mini-save-note`, `mini-photo`, `mini-photo-add`,
+`mini-photo-view`, `mini-photo-change`, `mini-photo-picker`, `mini-photo-drop`,
+`mini-photo-paste`, `mini-photo-device`, `mini-photo-take`, `mini-photo-input`,
+`mini-photo-camera`, `mini-photo-preview`, `mini-photo-again`, `mini-photo-cancel`,
+`mini-photo-save`, `mini-photo-dialog`, `mini-photo-dialog-change`, `mini-photo-remove`,
+`mini-photo-error`, `mini-box-photo`, `mini-name`, `mini-status-badge`,
 `mini-status`,
 `mini-faction`, `mini-add-faction`, `mini-faction-search`,
 `mini-faction-result`, `mini-faction-create`, `mini-workbench`,
@@ -340,7 +400,7 @@ muted line, the "or" is plain.
 `given-away`, `stripped` or `lost`), `mini-leave-date`, `mini-leave-less`,
 `mini-leave-count`, `mini-leave-more` (count stepper, only on [Box](box.md)), `mini-leave-recipients`,
 `mini-leave-recipient-option`, `mini-leave-recipient`, `mini-leave-cancel`,
-`mini-leave-confirm`, `mini-delete-panel`, `mini-delete-less`,
+`mini-leave-confirm`, `mini-delete-dialog`, `mini-delete-panel` (only on [Box](box.md)), `mini-delete-less`,
 `mini-delete-count`, `mini-delete-more` (only on [Box](box.md)),
 `mini-delete-cancel`, `mini-delete-confirm`, `mini-gone`,
 `mini-gone-recipient`, `mini-back-to-hoard`, `mini-parts-from`,
@@ -360,7 +420,6 @@ muted line, the "or" is plain.
 
 ## Open questions
 
-- Photos: how many per mini, and where files are stored.
 - How a mini is set back on the sprue from this screen.
 - Minis on the sprue will soon be handled apart from built minis in the
   data model ([domain](../domains/hoard.md#open-questions)); building on

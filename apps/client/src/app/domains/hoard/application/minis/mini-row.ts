@@ -1,6 +1,7 @@
-import type { Box, Departure, HobbyStatus, Mini } from '@greyhoarder/domain/hoard';
+import type { Box, Departure, HobbyStatus, Mini, Photo } from '@greyhoarder/domain/hoard';
 import { alikeKey } from '../../models/mini-alikeness';
 import { groupKey } from '../../models/mini-groups';
+import { miniPhotoUrl } from '../../models/photo-url';
 import { factionNamesOf } from '../../util/kit-labels';
 
 /** One mini, or alike minis (same name, factions, status, parts and notes) bundled, as a row of a list. */
@@ -28,6 +29,10 @@ export interface MiniRow {
   readonly isOnWorkbench: boolean;
   /** Set for gone minis. */
   readonly departure?: Departure;
+  /** The photo of its first mini; a group shows the one added last. */
+  readonly photo?: Photo;
+  /** Where that photo is; none without one. */
+  readonly photoUrl?: string;
   readonly count: number;
 }
 
@@ -83,6 +88,8 @@ function rowOf(
     status: mini.status,
     isOnWorkbench: mini.isOnWorkbench,
     departure: mini.departure,
+    photoUrl: miniPhotoUrl(mini.id, mini.photo),
+    photo: mini.photo,
     count: 1,
   });
 }

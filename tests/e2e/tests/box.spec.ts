@@ -40,6 +40,16 @@ async function buildThroughApi(
   expect(built.ok()).toBe(true);
 }
 
+/** A photo of 2 × 1 pixels as a phone would hand it over. */
+const PHOTO = {
+  name: 'photo.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGM4MU3DxsYGAAmtAjtwMb0IAAAAAElFTkSuQmCC',
+    'base64',
+  ),
+};
+
 test.describe('Box', () => {
   test('opens a box from the Boxes tab with its minis and its kit', async ({ page, signedIn }) => {
     await openBoyz(page, signedIn.url);
@@ -183,6 +193,47 @@ test.describe('Box', () => {
 
     await expect(page.getByTestId('box-group')).toHaveCount(0);
     await expect(page.getByTestId('box-name')).toBeVisible();
+  });
+
+  test('adds a photo to a box and shows it on its card', async ({ page, signedIn }) => {
+    await openBoyz(page, signedIn.url);
+
+    await page.getByTestId('box-photo-add').click();
+    await page.getByTestId('box-photo-input').setInputFiles(PHOTO);
+    await expect(page.getByTestId('box-photo-preview')).toBeVisible();
+    await page.getByTestId('box-photo-save').click();
+
+    const photo = page.getByTestId('box-photo').locator('img');
+    await expect(photo).toHaveAttribute('src', /\/photo\?v=/);
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await page.getByTestId('box-back').click();
+    await expect(page.getByTestId('hoard-box-photo')).toBeVisible();
+  });
+
+  test('shows a photo chosen for a box on the other boxes of its kit', async ({ page, signedIn }) => {
+    const response = await page.request.post(`${signedIn.url}/api/hoard/boxes`, {
+      data: {
+        kitId: 'games-workshop/warhammer-40000/orks/boyz-2026',
+        boxes: 2,
+        tags: [],
+        addedOn: '2026-10-25',
+      },
+      headers: { Origin: signedIn.url },
+    });
+    expect(response.ok()).toBe(true);
+    await page.goto(`${signedIn.url}/hoard/boxes`);
+    await page.getByTestId('hoard-box').first().click();
+
+    await page.getByTestId('box-photo-add').click();
+    await page.getByTestId('box-photo-input').setInputFiles(PHOTO);
+    await page.getByTestId('box-photo-save').click();
+    await expect(page.getByTestId('box-photo').locator('img')).toHaveAttribute('src', /\/photo\?v=/);
+    await page.getByTestId('box-back').click();
+
+    await expect(page.getByTestId('hoard-box-photo')).toHaveCount(2);
+    await page.getByTestId('hoard-box').last().click();
+    const photo = page.getByTestId('box-photo').locator('img');
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   });
 });
 

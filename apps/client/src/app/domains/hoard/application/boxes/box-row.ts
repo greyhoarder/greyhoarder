@@ -1,6 +1,7 @@
 import { type BoxProgress, boxProgress, progressPercent } from '../../models/box-progress';
 import { type Box, hasReached, type HobbyStatus, hobbyStatuses, isGone, type Mini } from '@greyhoarder/domain/hoard';
 import { factionNamesOf } from '../../util/kit-labels';
+import { boxPhotoUrl } from '../../models/photo-url';
 
 export interface BoxKit {
   /** The kit's name with its edition, e.g. "Boyz (2026)". */
@@ -29,6 +30,8 @@ export interface BoxRow {
   readonly isEdited?: boolean;
   /** Sprues bought without their box. */
   readonly areSprues?: boolean;
+  /** Where the box's photo is; none without one. */
+  readonly photoUrl?: string;
 }
 
 /** One row per box, counting the minis that came out of it; factions without a known name are left out. */
@@ -67,6 +70,7 @@ export function toBoxRows(
     number: box.number,
     isEdited: box.isEdited === true,
     areSprues: box.areSprues === true,
+    ...(box.photo === undefined ? {} : { photoUrl: boxPhotoUrl(box.id, box.photo) }),
   }));
 }
 

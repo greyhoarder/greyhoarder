@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type DepartureReason, departureReasons, type HobbyStatus, hobbyStatuses } from '@greyhoarder/domain/hoard';
 import { BoxKitDbo } from './mongo-box-schema.js';
+import { PhotoDbo, PhotoSchema } from './mongo-photo-schema.js';
 
 /** Stored form of a `MiniPart`. */
 @Schema({ _id: false })
@@ -68,6 +69,10 @@ export class MiniDbo {
 
   @Prop({ type: DepartureSchema })
   departure?: DepartureDbo;
+
+  /** Missing on minis without a photo. */
+  @Prop({ type: PhotoSchema })
+  photo?: PhotoDbo;
 }
 
 export const MiniSchema = SchemaFactory.createForClass(MiniDbo);

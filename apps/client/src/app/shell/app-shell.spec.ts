@@ -99,15 +99,22 @@ describe('Shell', () => {
     expect(settings?.getAttribute('href')).toBe('/settings');
   });
 
+  it('offers the workbench as a link', () => {
+    const workbench = shell.querySelector<HTMLElement>('[data-testid="shell-nav-workbench"]');
+
+    expect(workbench?.tagName).toBe('A');
+    expect(workbench?.getAttribute('href')).toBe('/workbench');
+  });
+
   it('marks entries whose screen does not exist yet as not available', () => {
-    const [workbench, hoard] = ['shell-nav-workbench', 'shell-nav-hoard'].map((testId) =>
+    const [paints, hoard] = ['shell-nav-paints', 'shell-nav-hoard'].map((testId) =>
       shell.querySelector<HTMLElement>(`[data-testid="${testId}"]`),
     );
 
-    expect(workbench?.tagName).not.toBe('A');
-    expect(workbench?.getAttribute('aria-disabled')).toBe('true');
-    expect(workbench?.textContent).toContain('not available yet');
-    expect(workbench?.querySelector('[data-testid="shell-nav-lock"]')).not.toBeNull();
+    expect(paints?.tagName).not.toBe('A');
+    expect(paints?.getAttribute('aria-disabled')).toBe('true');
+    expect(paints?.textContent).toContain('not available yet');
+    expect(paints?.querySelector('[data-testid="shell-nav-lock"]')).not.toBeNull();
     expect(hoard?.tagName).toBe('A');
     expect(hoard?.querySelector('[data-testid="shell-nav-lock"]')).toBeNull();
   });

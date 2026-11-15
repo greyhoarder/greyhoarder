@@ -7,6 +7,7 @@ import type {
   ChangeMinisRequest,
   DeleteMinisRequest,
   DeleteMinisResponse,
+  MiniPhotoResponse,
   MinisResponse,
   UpdateMinisRequest,
   UpdateMinisResponse,
@@ -39,6 +40,25 @@ export class HttpMinisAdapter {
       systemNames: new Map(Object.entries(response.systemNames)),
       partOf: new Map(Object.entries(response.partOf)),
     };
+  }
+
+  /** Replaces the mini's photo with the image, sent as it is. */
+  async setPhoto(id: string, image: Blob): Promise<Mini> {
+    const response = await firstValueFrom(
+      this.http.put<MiniPhotoResponse>(`/api/hoard/minis/${encodeURIComponent(id)}/photo`, image, {
+        headers: { 'Content-Type': image.type },
+      }),
+    );
+
+    return response.mini;
+  }
+
+  async removePhoto(id: string): Promise<Mini> {
+    const response = await firstValueFrom(
+      this.http.delete<MiniPhotoResponse>(`/api/hoard/minis/${encodeURIComponent(id)}/photo`),
+    );
+
+    return response.mini;
   }
 
   /** Adds alike minis without a box; part names the vocabulary lacks are added to it. */

@@ -22,6 +22,14 @@ describe('Box card', () => {
     return fixture.nativeElement;
   };
 
+  it('shows the photo of the box', async () => {
+    const card = await render({ ...BOYZ, photoUrl: '/api/hoard/boxes/1/photo?v=p1' });
+
+    expect(card.querySelector('[data-testid="hoard-box-photo"]')?.getAttribute('src')).toBe(
+      '/api/hoard/boxes/1/photo?v=p1',
+    );
+  });
+
   it('shows how far the box has come as a percentage', async () => {
     const card = await render(BOYZ);
 

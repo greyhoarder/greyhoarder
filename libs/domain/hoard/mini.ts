@@ -3,6 +3,7 @@ import { LooseMiniOnSprueError } from './errors/loose-mini-on-sprue.error.js';
 import type { BoxKitReference } from './box.js';
 import type { HobbyStatus } from './hobby-status.js';
 import type { Departure } from './mini-departure.js';
+import type { Photo } from './photo.js';
 
 /** A part on a mini: one of the user's vocabulary, glued or swappable (magnetised). */
 export interface MiniPart {
@@ -36,6 +37,8 @@ export interface Mini {
   readonly isOnWorkbench: boolean;
   /** Set once the mini left the hoard while its record stays; deleted minis are gone for good. */
   readonly departure?: Departure;
+  /** Only past the sprue; a mini on the sprue shows its box. */
+  readonly photo?: Photo;
 }
 
 /**

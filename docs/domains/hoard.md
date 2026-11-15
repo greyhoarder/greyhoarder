@@ -182,6 +182,27 @@ exactly one user, and users see only their own hoard.
   same name, ignoring case; the others count as parts of the catalog,
   also when the user typed them.
 
+### Photos
+
+- A mini past the sprue and a box can each have one photo of the real
+  thing. A mini on the sprue has none; its box stands for it.
+- The boxes of a kit in one hoard share their photo: it is chosen,
+  replaced and removed for all of them at once, edited and renamed boxes
+  and boxes added later included, and never differs between them.
+  Sprues bought without their box and boxes without a kit have a photo
+  of their own.
+- A photo is a JPEG, PNG or WebP image, made at most 1600 px on its
+  longer side and kept in its own aspect ratio and format.
+- A new photo replaces the old one, which is deleted for good. A photo
+  is deleted with its mini or box, the photo that the boxes of a kit
+  share with the last of them, and all photos with the account; a
+  mini that departs keeps its photo.
+- Only the owner of the hoard sees and changes its photos. They are files
+  beside the database, one folder per owner.
+- A group of minis shows the photo of its mini whose photo was added
+  last; minis without a photo show a placeholder, never their box's
+  photo.
+
 ### Workbench
 
 - A mini is on the workbench only because the user put it there. Built,
@@ -284,7 +305,7 @@ Filtering by faction depends on what the list is for:
 - Whether minis can be grouped (a mob, a squad); left out for now.
 - Whether `painted` should already take a mini off the workbench for users
   who do not base separately.
-- Photos: how many per mini, and where files are stored.
+- What happens to the photo of a mini that is set back on the sprue.
 - Whether statuses stay a fixed list or become configurable per user.
 - What happens to minis when an own faction they use is deleted.
 - The data model will change later for names of either-or kits: boxes,

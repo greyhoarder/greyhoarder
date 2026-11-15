@@ -1,3 +1,4 @@
+import { photoTypes } from '@greyhoarder/domain/hoard';
 import { z } from 'zod';
 
 /** ISO date, e.g. "2026-10-12". */
@@ -11,6 +12,13 @@ export const kitReferenceSchema = z.object({
   sku: z.string().optional(),
 });
 
+/** A photo as `Photo` describes it. */
+export const photoSchema = z.object({
+  id: z.string(),
+  type: z.enum(photoTypes),
+  addedAt: z.iso.datetime(),
+});
+
 /** A box as `Box` describes it. */
 export const boxSchema = z.object({
   id: z.string(),
@@ -22,6 +30,7 @@ export const boxSchema = z.object({
   number: z.number().int().min(1),
   isEdited: z.boolean().optional(),
   areSprues: z.boolean().optional(),
+  photo: photoSchema.optional(),
 });
 
 /** Every box of the signed-in user's hoard. */

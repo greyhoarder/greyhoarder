@@ -65,6 +65,16 @@ describe('Mini box card', () => {
   const suggestedParts = (card: HTMLElement): string[] =>
     [...card.querySelectorAll('[data-testid="mini-box-part"]')].map(textOf);
 
+  it('shows the photo of the box', async () => {
+    const card = await render({
+      box: { ...BOX, photo: { id: 'p1', type: 'webp', addedAt: '2026-11-09T10:00:00.000Z' } },
+    });
+
+    expect(card.querySelector('[data-testid="mini-box-photo"]')?.getAttribute('src')).toBe(
+      '/api/hoard/boxes/b1/photo?v=p1',
+    );
+  });
+
   it("shows the kit's names and year with its manufacturer, linking to the box", async () => {
     const card = await render();
 

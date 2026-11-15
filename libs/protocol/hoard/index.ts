@@ -7,6 +7,12 @@ export {
 export { type ActivityResponse, activityResponseSchema } from './activity.js';
 export { type BoxesResponse, boxesResponseSchema } from './boxes.js';
 export {
+  type BoxPhotoResponse,
+  boxPhotoResponseSchema,
+  type MiniPhotoResponse,
+  miniPhotoResponseSchema,
+} from './photos.js';
+export {
   type DeleteBoxesRequest,
   deleteBoxesRequestSchema,
   type DeleteBoxesResponse,

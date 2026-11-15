@@ -1,5 +1,7 @@
 import { type HobbyStatus, hobbyStatuses, isGone } from '@greyhoarder/domain/hoard';
+import { latestPhoto } from '../../models/group-photo';
 import { boxLabel } from '../../util/box-labels';
+import { eitherOrText } from '../../util/either-or';
 import type { MiniRow } from './mini-row';
 import { byBox } from './mini-sort';
 
@@ -24,6 +26,8 @@ export interface HoardGroup {
   readonly rows: readonly MiniRow[];
   /** How many of the minis that are not gone stand at each status. */
   readonly counts: Readonly<Partial<Record<HobbyStatus, number>>>;
+  /** The photo of its mini whose photo was added last; none while none has one. */
+  readonly photoUrl?: string;
 }
 
 /** The rows as groups, in the order their first row comes. */
@@ -66,6 +70,7 @@ export function toHoardGroups(rows: readonly MiniRow[]): HoardGroup[] {
       kits: [...new Set(members.flatMap((row) => row.kit ?? []))],
       rows: [...members].sort(byFurthestStatus),
       counts,
+      photoUrl: latestPhoto(members)?.photoUrl,
     };
   });
 }
@@ -76,4 +81,24 @@ function byFurthestStatus(a: MiniRow, b: MiniRow): number {
     hobbyStatuses.indexOf(b.status) - hobbyStatuses.indexOf(a.status) ||
     byBox(a, b)
   );
+}
+
+/** Where minis come from: one box or kit by its name; several counted, e.g. "2 boxes", "2 kits" or "1 box, 1 kit". */
+export function originLabel(boxes: readonly (string | undefined)[], kits: readonly string[]): string {
+  const origins = [...boxes, ...kits];
+
+  if (origins.length > 1) {
+    return [countOf(boxes.length, 'box', 'boxes'), countOf(kits.length, 'kit', 'kits')]
+      .filter((text) => text !== '')
+      .join(', ');
+  }
+
+  const [origin] = origins;
+
+  return origin === undefined ? 'Without box' : eitherOrText(origin);
+}
+
+/** E.g. "1 box", "2 boxes"; nothing for none. */
+function countOf(count: number, one: string, many: string): string {
+  return count === 0 ? '' : `${count} ${count === 1 ? one : many}`;
 }

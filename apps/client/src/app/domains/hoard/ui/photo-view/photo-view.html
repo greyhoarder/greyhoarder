@@ -1,0 +1,47 @@
+<hlm-alert-dialog [state]="isOpen() ? 'open' : 'closed'" (closed)="closed.emit()">
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal
+    class="data-[size=default]:sm:w-auto data-[size=default]:sm:max-w-3xl"
+    [attr.data-testid]="testId() + '-photo-dialog'"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle class="truncate">{{ name() }}</h2>
+    </hlm-alert-dialog-header>
+    <div class="flex justify-center px-6 pt-7">
+      <img [src]="photoUrl()" [alt]="name()" class="max-w-full rounded-lg object-contain" [style.maxHeight]="'70vh'" />
+    </div>
+    @if (isShared()) {
+      <p class="px-6 pt-3 text-center text-xs text-muted-foreground" [attr.data-testid]="testId() + '-photo-shared'">
+        Shown on all your boxes of this kit.
+      </p>
+    }
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogAction
+        variant="ghost"
+        class="text-destructive"
+        [attr.data-testid]="testId() + '-photo-remove'"
+        (click)="remove()"
+      >
+        Remove photo
+      </button>
+      <button
+        hlmAlertDialogAction
+        variant="outline"
+        [attr.data-testid]="testId() + '-photo-dialog-change'"
+        (click)="change()"
+      >
+        Change photo
+      </button>
+    </hlm-alert-dialog-footer>
+    <button
+      hlmAlertDialogCancel
+      variant="ghost"
+      size="icon"
+      class="absolute top-3 right-3 size-9 border-0 text-muted-foreground pointer-over:text-foreground"
+      aria-label="Close"
+    >
+      <ng-icon name="lucideX" size="18" />
+    </button>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

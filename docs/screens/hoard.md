@@ -3,6 +3,7 @@
 - **Route:** `/hoard/minis` and `/hoard/boxes`, one per tab; `/hoard` leads
   to `/hoard/minis`
 - **Domain:** `hoard`
+- **Use cases:** [Add photos to minis and boxes](../use-cases/add-photos.md)
 - **Related:** [Domain: hoard](../domains/hoard.md),
   [ADR-0019](../adr/0019-hobby-data-model.md), [Shell](shell.md),
   [Box](box.md), [Mini](mini.md)
@@ -49,15 +50,17 @@ the sidebar, from top to bottom:
 **Cards** (the default view): one card per group, stacked with a small
 gap, built like the group cards of [Box](box.md#layout):
 
-- Closed, a card shows a square photo placeholder with diagonal stripes;
+- Closed, a card shows the photo of the group: of its mini whose photo
+  was added last, cut to a square, or a placeholder with diagonal stripes
+  while none has one;
   the name, below it a line with the factions and the box, or for minis
   without a box the kit they were added from (several counted: "{n}
   boxes", "{n} kits" or "{n} boxes, {n} kits"), and below that the parts as small
   muted chips (none if there are none); on the right a small progress bar
   of the group's minis with a legend of the statuses the group has, each a
   colored dot, the count and the status; then "×{count}" and a chevron.
-- Opened, below a border, one line per mini: the round check, a small
-  square photo placeholder, the name followed by the "Workbench" tag when
+- Opened, below a border, one line per mini: the round check, the mini's
+  photo cut to a small square, or the placeholder, the name followed by the "Workbench" tag when
   the mini is on the workbench, below it in muted text its box; on the
   right the status badge.
 
@@ -83,7 +86,7 @@ line (table).
 
 **Cards**: a grid whose columns follow the width of the content, so it
 changes when the sidebar collapses: four columns from 1280 px, three from
-1024 px, two from 672 px, one below; newest box first. A card holds a striped photo placeholder
+1024 px, two from 672 px, one below; newest box first. A card holds the box's photo, cut to the card's width, or a striped placeholder
 with the round check on its top left and the progress badge on its top right; below it the box name with the kit line under it,
 the kind icon before the line,
 followed by the "Edited" badge for edited boxes,
@@ -337,7 +340,8 @@ summary line.
 `hoard-view-cards`, `hoard-view-table`, `hoard-search`,
 `hoard-filter-faction`, `hoard-filter-status`, `hoard-filter-box`, `hoard-filter-option`, `hoard-filter-reset`,
 `hoard-table`, `hoard-sort-<column>`, `hoard-group`, `hoard-group-toggle`,
-`hoard-group-progress`, `hoard-row` (a mini's line in a group card or the
+`hoard-group-progress`, `hoard-group-photo`, `hoard-row-photo`, `hoard-box-photo`,
+`hoard-row` (a mini's line in a group card or the
 table), `hoard-row-check`, `hoard-row-open`, `hoard-status`, `hoard-gone`, `hoard-selection-bar`,
 `hoard-selection-count`, `hoard-selection-edit`, `hoard-selection-leave`,
 `hoard-selection-delete`, `hoard-selection-menu`, `hoard-select-all`,
@@ -370,7 +374,6 @@ table), `hoard-row-check`, `hoard-row-open`, `hoard-status`, `hoard-gone`, `hoar
   with room to tell which minis got the parts of stripped ones; it
   replaces the leave panels of [Mini](mini.md) and [Box](box.md).
 - Whether the box list should count "x of y" on its tab like the minis.
-- Photos in place of the placeholder.
 - Whether sorting by faction should follow the hierarchy of factions
   instead of the alphabet.
 - Whether the chosen view should be remembered.

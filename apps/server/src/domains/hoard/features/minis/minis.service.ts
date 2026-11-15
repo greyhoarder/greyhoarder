@@ -33,6 +33,7 @@ import { UnknownKitError } from '../../models/errors/unknown-kit.error.js';
 import { type PartChange, resolveParts } from '../../models/part-changes.js';
 import type { HoardChange } from '../../models/hoard-change.js';
 import { HoardRepository } from '../../ports/hoard-repository.js';
+import { PhotoFiles } from '../../ports/photo-files.js';
 import { UnknownMinisError } from './errors/unknown-minis.error.js';
 import { UnknownFactionError } from './errors/unknown-faction.error.js';
 
@@ -102,6 +103,7 @@ export class MinisService {
   constructor(
     private readonly hoard: HoardRepository,
     private readonly catalog: CatalogKitQueries,
+    private readonly photoFiles: PhotoFiles,
   ) {}
 
   async list(ownerId: string): Promise<MiniList> {
@@ -313,8 +315,18 @@ export class MinisService {
       droppedPartIds: droppedParts(minis, []),
       droppedFactionIds: droppedFactions(minis, []),
     });
+    await this.removePhotos(ownerId, minis);
 
     return { emptiedBoxIds: emptiedBoxIds(minis, staying), minis: changed };
+  }
+
+  /** Deletes the photo files of deleted minis; their records are gone already. */
+  private async removePhotos(ownerId: string, minis: readonly Mini[]): Promise<void> {
+    const photos = minis.flatMap(({ photo }) => (photo === undefined ? [] : [photo]));
+
+    if (photos.length > 0) {
+      await this.photoFiles.remove(ownerId, photos);
+    }
   }
 
   /**

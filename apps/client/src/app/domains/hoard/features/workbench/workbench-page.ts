@@ -1,0 +1,201 @@
+import { CdkDrag, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import type { HobbyStatus } from '@greyhoarder/domain/hoard';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideArrowDownToLine, lucideSearch, lucideX } from '@ng-icons/lucide';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { HoardChanges } from '../../application/hoard-changes';
+import { MinisList } from '../../application/minis/minis-list';
+import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
+import type { ChangesToSelectedMinis } from '../../models/selected-minis';
+import { FilterChip, type FilterOption } from '../../ui/filter-chip/filter-chip';
+import { STATUS_COLORS } from '../../util/status-colors';
+import { STATUS_LABELS } from '../../util/status-labels';
+import {
+  matchesWorkbenchSearch,
+  onWorkbench,
+  toWorkbenchColumns,
+  type WorkbenchCard as WorkbenchCardView,
+  workbenchCounts,
+} from './workbench-board';
+import { DRAG_START_DELAY, WorkbenchCard } from './workbench-card/workbench-card';
+
+const OFF = 'off';
+
+/** Where a card is dropped: a column, or the place that takes minis off the workbench. */
+type DropTarget = HobbyStatus | typeof OFF;
+
+/** What a drop tells: the ids of the dragged minis and where they landed. */
+interface Dropped {
+  readonly item: { readonly data: readonly string[] };
+  readonly container: { readonly data: DropTarget };
+}
+
+/**
+ * The minis the user is working on as a board with a column per status; dragging a card to another
+ * column sets the status of its minis; a place shown while dragging takes them off the workbench
+ * (docs/screens/workbench.md).
+ */
+@Component({
+  selector: 'app-workbench-page',
+  imports: [
+    CdkDrag,
+    CdkDropList,
+    CdkDropListGroup,
+    RouterLink,
+    NgIcon,
+    HlmButton,
+    HlmInputGroupImports,
+    HlmSkeleton,
+    FilterChip,
+    WorkbenchCard,
+  ],
+  providers: [provideIcons({ lucideArrowDownToLine, lucideSearch, lucideX })],
+  templateUrl: './workbench-page.html',
+  host: { class: 'flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8 lg:p-10' },
+})
+export class WorkbenchPage {
+  private readonly list = inject(MinisList);
+  private readonly adapter = inject(HttpMinisAdapter);
+  private readonly hoardChanges = inject(HoardChanges);
+  private readonly router = inject(Router);
+
+  protected readonly statusColor = STATUS_COLORS;
+  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly dragStartDelay = DRAG_START_DELAY;
+  protected readonly isLoading = this.list.isLoading;
+  protected readonly hasFailed = this.list.hasFailed;
+
+  protected readonly query = signal('');
+  protected readonly factionFilter = signal<ReadonlySet<string>>(new Set());
+  protected readonly isNarrowed = computed(() => this.query().trim() !== '' || this.factionFilter().size > 0);
+  protected readonly hasSaveFailed = signal(false);
+  /** What was moved last, for screen readers. */
+  protected readonly announcement = signal('');
+  /** Where a dragged card is over. */
+  protected readonly dropTarget = signal<DropTarget | undefined>(undefined);
+  /** The place that takes minis off the workbench shows only meanwhile. */
+  protected readonly isDragging = signal(false);
+  protected readonly off: DropTarget = OFF;
+  protected readonly isOverOff = computed(() => this.dropTarget() === OFF);
+
+  /** Minis moved to Done on this visit stay on the board until the user leaves it. */
+  private readonly keptDoneIds = signal<ReadonlySet<string>>(new Set());
+
+  private readonly rows = computed(() => onWorkbench(this.list.rows(), this.keptDoneIds()));
+  protected readonly counts = computed(() => workbenchCounts(this.rows(), this.keptDoneIds()));
+  private readonly visibleRows = computed(() =>
+    this.rows().filter(
+      (row) =>
+        matchesWorkbenchSearch(row, this.query()) &&
+        (this.factionFilter().size === 0 ||
+          this.list.factionLineageOf(row).some((faction) => this.factionFilter().has(faction))),
+    ),
+  );
+  protected readonly hasResults = computed(() => this.visibleRows().length > 0);
+  protected readonly columns = computed(() => toWorkbenchColumns(this.visibleRows(), this.keptDoneIds()));
+
+  /** The factions of the minis on the workbench and those they are part of, by name. */
+  protected readonly factionOptions = computed<FilterOption[]>(() => {
+    const lineages = this.rows().map((row) => this.list.factionLineageOf(row));
+
+    return [...new Set(lineages.flat())]
+      .map((faction) => ({
+        value: faction,
+        label: faction,
+        count: lineages.filter((lineage) => lineage.includes(faction)).length,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  });
+
+  /** Lets the columns and the take-off place share one type of drop target. */
+  protected targetOf(status: HobbyStatus): DropTarget {
+    return status;
+  }
+
+  protected cardIds(card: WorkbenchCardView): readonly string[] {
+    return card.minis.map((mini) => mini.id);
+  }
+
+  protected search(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.query.set(event.target.value);
+    }
+  }
+
+  protected reset(): void {
+    this.query.set('');
+    this.factionFilter.set(new Set());
+  }
+
+  /** A card or a line was dropped on a column or on the place that takes minis off the workbench. */
+  protected dropped(drop: Dropped): void {
+    const ids = drop.item.data;
+    const target = drop.container.data;
+
+    this.dropTarget.set(undefined);
+    this.isDragging.set(false);
+
+    if (target === OFF) {
+      void this.takeOff(ids);
+    } else {
+      void this.move(ids, target);
+    }
+  }
+
+  /** Sets the minis to the status; out of Done they are on the workbench again, which done took them off. */
+  private async move(ids: readonly string[], status: HobbyStatus): Promise<void> {
+    const moved = this.rows().filter((row) => ids.includes(row.id) && row.status !== status);
+    const [first] = moved;
+
+    if (first === undefined) {
+      return;
+    }
+
+    const comeBack = status !== 'done' && moved.some((row) => row.status === 'done');
+
+    const hasSaved = await this.save(
+      moved.map((row) => row.id),
+      { status, ...(comeBack ? { workbench: 'put-on' as const } : {}) },
+      status === 'done',
+    );
+
+    if (hasSaved) {
+      this.announcement.set(`${first.name} moved to ${STATUS_LABELS[status]}`);
+    }
+  }
+
+  private async takeOff(ids: readonly string[]): Promise<void> {
+    if (await this.save(ids, { workbench: 'take-off' }, false)) {
+      this.keptDoneIds.update((kept) => new Set([...kept].filter((id) => !ids.includes(id))));
+    }
+  }
+
+  protected open(id: string): void {
+    void this.router.navigate(['/hoard/minis', id], { queryParams: { from: 'workbench' } });
+  }
+
+  /** Whether the server stored the changes; `areKept` keeps the minis on the board once done. */
+  private async save(ids: readonly string[], changes: ChangesToSelectedMinis, areKept: boolean): Promise<boolean> {
+    this.hasSaveFailed.set(false);
+
+    try {
+      const changed = await this.adapter.change(ids, changes);
+
+      if (areKept) {
+        this.keptDoneIds.update((kept) => new Set([...kept, ...ids]));
+      }
+
+      this.hoardChanges.changed(changed);
+
+      return true;
+    } catch {
+      this.hasSaveFailed.set(true);
+
+      return false;
+    }
+  }
+}

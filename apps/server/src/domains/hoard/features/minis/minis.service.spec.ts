@@ -13,6 +13,7 @@ import { NameTakenMeanwhileError } from '../../models/errors/name-taken-meanwhil
 import { UnknownPartError } from '../../models/errors/unknown-part.error.js';
 import { MinisService } from './minis.service.js';
 import { partialFake } from '../../../../shared/testing/partial-fake.js';
+import type { PhotoFiles } from '../../ports/photo-files.js';
 
 const BOY: Mini = {
   id: 'boy',
@@ -352,6 +353,29 @@ describe('Minis service', () => {
 
     expect(deleteMinis).toHaveBeenCalledWith('owner', ['boy'], expect.objectContaining({ changed: [] }));
     expect(emptiedBoxIds).toEqual(['boyz']);
+  });
+
+  it('deletes the photos of deleted minis', async () => {
+    const photo = { id: 'boy-photo', type: 'jpeg', addedAt: '2026-11-01T10:00:00.000Z' } as const;
+    const { hoard } = fakeHoard([{ ...BOY, status: 'built', photo }]);
+    const remove = vi.fn<PhotoFiles['remove']>(() => Promise.resolve());
+    const service = new MinisService(hoard, CATALOG, partialFake<PhotoFiles>({ remove }));
+
+    await service.delete('owner', ['boy']);
+
+    expect(remove).toHaveBeenCalledWith('owner', [photo]);
+  });
+
+  it('keeps the photo of a mini that leaves the hoard', async () => {
+    const photo = { id: 'boy-photo', type: 'jpeg', addedAt: '2026-11-01T10:00:00.000Z' } as const;
+    const { hoard } = fakeHoard([{ ...BOY, status: 'built', photo }]);
+    const remove = vi.fn<PhotoFiles['remove']>(() => Promise.resolve());
+    const service = new MinisService(hoard, CATALOG, partialFake<PhotoFiles>({ remove }));
+
+    const { minis } = await service.update('owner', ['boy'], { departure: { reason: 'sold', on: '2026-11-09' } });
+
+    expect(minis[0]?.photo).toEqual(photo);
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it('records the catalog kit the minis are added from', async () => {

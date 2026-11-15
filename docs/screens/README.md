@@ -20,6 +20,7 @@ below.
 | [Add box](add-box.md) | `/hoard/add/box`, `/hoard/add/sprues` | `hoard` |
 | [Add minis](add-minis.md) | `/hoard/add/minis` | `hoard` |
 | [Add custom](add-custom.md) | `/hoard/add/custom` | `hoard` |
+| [Workbench](workbench.md) | `/workbench` | `hoard` |
 | [Profile](profile.md) | `/profile`, `/profile/password` | `auth` |
 | [Settings](settings.md) | `/settings/general`, `/settings/users`, `/settings/users/add` | app level |
 | [Shell](shell.md) | every route behind the login | app level |

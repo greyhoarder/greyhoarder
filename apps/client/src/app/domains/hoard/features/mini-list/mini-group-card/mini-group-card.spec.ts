@@ -51,6 +51,14 @@ describe('Group card of the hoard', () => {
     await fixture.whenStable();
   };
 
+  it('shows the photo of the group', async () => {
+    const card = await render({ ...ONE_BOX, photoUrl: '/api/hoard/minis/m2/photo?v=p1' });
+
+    expect(card.querySelector('[data-testid="hoard-group-photo"]')?.getAttribute('src')).toBe(
+      '/api/hoard/minis/m2/photo?v=p1',
+    );
+  });
+
   it('shows the name, the factions and the box of the group', async () => {
     const card = await render(ONE_BOX);
 

@@ -86,6 +86,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
           SESSION_SECRETS: randomBytes(32).toString('hex'),
           WEB_APP_DIR,
           AVATARS_DIR: join(tmpdir(), `greyhoarder-e2e-avatars-${index}`),
+          PHOTOS_DIR: join(tmpdir(), `greyhoarder-e2e-photos-${index}`),
         },
         stdio: ['ignore', 'ignore', 'inherit'],
       });

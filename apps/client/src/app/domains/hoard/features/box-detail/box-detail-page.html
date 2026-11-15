@@ -28,13 +28,41 @@
   </div>
 } @else if (box(); as box) {
   <header class="flex flex-wrap items-start gap-5">
-    <!-- Photos come later; until then every box shows the same placeholder. -->
-    <span
-      class="flex size-28 shrink-0 items-center justify-center rounded-xl bg-muted bg-busy-stripes text-muted-foreground"
-      aria-hidden="true"
-    >
-      <ng-icon name="lucideBox" size="32" />
-    </span>
+    <div class="flex w-28 shrink-0 flex-col gap-2">
+      <app-photo-tile
+        testId="box"
+        placeholderIcon="box"
+        [name]="box.name"
+        [photoUrl]="photoUrl()"
+        [isSaving]="photo.isSaving()"
+        (viewed)="isPhotoOpen.set(true)"
+        (changeAsked)="isPhotoPickerOpen.set(true)"
+      />
+      @if (!isPhotoPickerOpen() && photoMessage(); as message) {
+        <p class="text-sm text-destructive" role="alert" data-testid="box-photo-error">{{ message }}</p>
+      }
+    </div>
+    <app-photo-view
+      testId="box"
+      [isOpen]="isPhotoOpen()"
+      [name]="box.name"
+      [photoUrl]="photoUrl()"
+      [isShared]="sharesPhoto()"
+      (changeAsked)="isPhotoPickerOpen.set(true)"
+      (removed)="photo.remove()"
+      (closed)="isPhotoOpen.set(false)"
+    />
+    <app-photo-picker
+      testId="box"
+      [isOpen]="isPhotoPickerOpen()"
+      [hasPhoto]="photoUrl() !== undefined"
+      [isSaving]="photo.isSaving()"
+      [isShared]="sharesPhoto()"
+      [message]="photoMessage()"
+      (saved)="savePhoto($event)"
+      (closed)="isPhotoPickerOpen.set(false)"
+      (pastedOnPage)="isPhotoPickerOpen.set(true)"
+    />
     <div class="flex min-w-0 flex-1 basis-64 flex-col gap-1.5">
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="text-2xl font-semibold" data-testid="box-name">

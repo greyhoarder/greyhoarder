@@ -1,0 +1,180 @@
+<header class="flex flex-col gap-1">
+  <h1 class="text-2xl font-semibold">Workbench</h1>
+  @if (isLoading()) {
+    <hlm-skeleton class="h-5 w-48" />
+  } @else if (!hasFailed()) {
+    <p class="text-muted-foreground" data-testid="workbench-summary">
+      {{ counts().minis }} {{ counts().minis === 1 ? 'mini' : 'minis' }} from {{ counts().boxes }}
+      {{ counts().boxes === 1 ? 'box' : 'boxes' }}
+    </p>
+  }
+</header>
+
+@if (isLoading()) {
+  <div
+    class="flex gap-4 overflow-hidden"
+    aria-busy="true"
+    aria-label="Loading the workbench"
+    data-testid="workbench-loading"
+  >
+    @for (column of [1, 2, 3, 4]; track column) {
+      <div class="flex w-72 shrink-0 flex-col gap-2 lg:w-auto lg:min-w-64 lg:flex-1">
+        <hlm-skeleton class="h-5 w-24" />
+        @for (card of [1, 2]; track card) {
+          <div class="flex items-center gap-2 rounded-xl border bg-card p-3">
+            <hlm-skeleton class="size-10" />
+            <div class="flex flex-1 flex-col gap-2">
+              <hlm-skeleton class="h-4 w-2/3" />
+              <hlm-skeleton class="h-3 w-1/2" />
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+} @else if (hasFailed()) {
+  <p class="text-destructive" role="alert" data-testid="workbench-error">
+    Can't load your workbench right now. Try again in a moment.
+  </p>
+} @else if (counts().minis === 0) {
+  <p class="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="workbench-empty">
+    Nothing on your workbench. Put built minis here from the hoard.
+    <a
+      routerLink="/hoard"
+      class="ml-1 rounded-sm font-medium text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >Go to the hoard</a
+    >
+  </p>
+} @else {
+  <div class="flex flex-wrap items-center gap-3">
+    <div hlmInputGroup class="h-10 w-full sm:w-80">
+      <div hlmInputGroupAddon>
+        <ng-icon name="lucideSearch" size="18" />
+      </div>
+      <input
+        hlmInputGroupInput
+        type="search"
+        placeholder="Search name or box"
+        aria-label="Search the workbench"
+        data-testid="workbench-search"
+        [value]="query()"
+        (input)="search($event)"
+      />
+    </div>
+    <app-filter-chip
+      label="Faction"
+      testIdPrefix="workbench-filter"
+      [options]="factionOptions()"
+      [selected]="factionFilter()"
+      (selectedChange)="factionFilter.set($event)"
+    />
+    @if (isNarrowed()) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        class="h-10 px-3 text-sm text-muted-foreground"
+        data-testid="workbench-filter-reset"
+        (click)="reset()"
+      >
+        Reset
+        <ng-icon name="lucideX" size="16" />
+      </button>
+    }
+  </div>
+
+  @if (hasSaveFailed()) {
+    <p class="text-destructive" role="alert" data-testid="workbench-save-error">
+      Can't save right now. Try again in a moment.
+    </p>
+  }
+  <p class="sr-only" role="status">{{ announcement() }}</p>
+
+  @if (!hasResults()) {
+    <p class="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="workbench-no-results">
+      @if (query().trim()) {
+        No minis match "{{ query() }}".
+      } @else {
+        No minis match the filter.
+      }
+    </p>
+  } @else {
+    <!-- Scrolls sideways on its own when the columns don't fit; the page never does. -->
+    <div cdkDropListGroup class="flex min-w-0 flex-col gap-4">
+      <div
+        class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
+      >
+        @for (column of columns(); track column.status) {
+          <section
+            class="flex w-72 shrink-0 snap-start flex-col gap-3 lg:w-auto lg:min-w-64 lg:flex-1"
+            [attr.aria-label]="
+              statusLabels[column.status] + ', ' + column.count + (column.count === 1 ? ' mini' : ' minis')
+            "
+            [attr.data-status]="column.status"
+            data-testid="workbench-column"
+          >
+            <h2 class="flex items-center gap-2 border-b pb-2 text-sm">
+              <span aria-hidden="true" class="size-2.5 rounded-xs" [class]="statusColor[column.status]"></span>
+              <span class="flex-1 text-muted-foreground">{{ statusLabels[column.status] }}</span>
+              <span class="font-semibold tabular-nums" data-testid="workbench-column-count">{{ column.count }}</span>
+            </h2>
+            <div
+              cdkDropList
+              cdkDropListSortingDisabled
+              [cdkDropListData]="targetOf(column.status)"
+              class="flex min-h-24 flex-1 flex-col gap-2 rounded-xl border border-dashed border-transparent transition-colors"
+              [class.border-primary]="dropTarget() === column.status"
+              [class.bg-primary/5]="dropTarget() === column.status"
+              data-testid="workbench-column-cards"
+              (cdkDropListEntered)="dropTarget.set(column.status)"
+              (cdkDropListExited)="dropTarget.set(undefined)"
+              (cdkDropListDropped)="dropped($event)"
+            >
+              @for (card of column.cards; track card.id) {
+                <app-workbench-card
+                  cdkDrag
+                  [cdkDragData]="cardIds(card)"
+                  [cdkDragStartDelay]="dragStartDelay"
+                  [card]="card"
+                  (cdkDragStarted)="isDragging.set(true)"
+                  (cdkDragEnded)="isDragging.set(false)"
+                  (lineDragged)="isDragging.set($event)"
+                  (opened)="open($event)"
+                />
+              } @empty {
+                <p
+                  class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
+                  data-testid="workbench-column-empty"
+                >
+                  @if (column.status === 'done') {
+                    Drag finished minis here. They leave the workbench.
+                  } @else {
+                    Nothing here.
+                  }
+                </p>
+              }
+            </div>
+          </section>
+        }
+      </div>
+      <!-- Always there, so a drag that starts knows it; shown only while dragging. -->
+      <div
+        cdkDropList
+        cdkDropListSortingDisabled
+        [cdkDropListData]="off"
+        class="sticky bottom-4 flex items-center justify-center gap-2 rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground transition-colors"
+        [class.border-primary]="isOverOff()"
+        [class.text-primary]="isOverOff()"
+        [style.visibility]="isDragging() ? 'visible' : 'hidden'"
+        [attr.aria-hidden]="!isDragging()"
+        data-testid="workbench-take-off"
+        (cdkDropListEntered)="dropTarget.set(off)"
+        (cdkDropListExited)="dropTarget.set(undefined)"
+        (cdkDropListDropped)="dropped($event)"
+      >
+        <ng-icon name="lucideArrowDownToLine" size="16" />
+        Take off the workbench
+      </div>
+    </div>
+  }
+}

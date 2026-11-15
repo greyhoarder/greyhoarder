@@ -5,6 +5,7 @@ import type {
   AddBoxesRequest,
   AddBoxesResponse,
   BoxesResponse,
+  BoxPhotoResponse,
   DeleteBoxesRequest,
   DeleteBoxesResponse,
 } from '@greyhoarder/protocol/hoard';
@@ -38,6 +39,25 @@ export class HttpBoxesAdapter {
     const body: AddBoxesRequest = { kitId, ...boxesToAdd, addedOn };
 
     return firstValueFrom(this.http.post<AddBoxesResponse>('/api/hoard/boxes', body));
+  }
+
+  /** Replaces the box's photo with the image, sent as it is. */
+  async setPhoto(id: string, image: Blob): Promise<Box> {
+    const response = await firstValueFrom(
+      this.http.put<BoxPhotoResponse>(`/api/hoard/boxes/${encodeURIComponent(id)}/photo`, image, {
+        headers: { 'Content-Type': image.type },
+      }),
+    );
+
+    return response.box;
+  }
+
+  async removePhoto(id: string): Promise<Box> {
+    const response = await firstValueFrom(
+      this.http.delete<BoxPhotoResponse>(`/api/hoard/boxes/${encodeURIComponent(id)}/photo`),
+    );
+
+    return response.box;
   }
 
   /**

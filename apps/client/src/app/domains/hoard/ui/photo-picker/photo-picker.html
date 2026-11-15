@@ -1,0 +1,136 @@
+<hlm-alert-dialog
+  [state]="isOpen() ? 'open' : 'closed'"
+  [disableClose]="isSaving()"
+  autoFocus="[data-slot=alert-dialog-cancel]"
+  (closed)="closed.emit()"
+>
+  <hlm-alert-dialog-content *hlmAlertDialogPortal [attr.data-testid]="testId() + '-photo-picker'">
+    <hlm-alert-dialog-header>
+      <hlm-alert-dialog-media class="bg-primary/15 text-primary">
+        <ng-icon name="lucideImagePlus" size="18" />
+      </hlm-alert-dialog-media>
+      <h2 hlmAlertDialogTitle>{{ title() }}</h2>
+    </hlm-alert-dialog-header>
+
+    <div class="flex flex-col gap-2 px-6 pt-7">
+      <!-- Pasting works while the dialog is open; dropping onto the content as well. -->
+      <div
+        class="flex min-w-0 flex-1 flex-col gap-2 rounded-xl"
+        [class.ring-2]="isDraggedOver()"
+        [class.ring-primary]="isDraggedOver()"
+        [attr.data-testid]="testId() + '-photo-drop'"
+        (dragover)="draggedOver($event)"
+        (dragleave)="isDraggedOver.set(false)"
+        (drop)="dropped($event)"
+      >
+        @if (previewUrl(); as url) {
+          <div class="flex h-56 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+            <img
+              [src]="url"
+              alt="The new photo"
+              class="size-full object-contain"
+              [attr.data-testid]="testId() + '-photo-preview'"
+            />
+          </div>
+          <button
+            type="button"
+            class="w-fit self-center rounded-sm text-sm text-muted-foreground underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-over:text-foreground pointer-over:underline"
+            [attr.data-testid]="testId() + '-photo-again'"
+            (click)="show(undefined)"
+          >
+            Choose another
+          </button>
+        } @else {
+          <p class="text-center text-sm text-muted-foreground">
+            Paste an image, drop one here or choose one from your device.
+          </p>
+          <div class="grid gap-2" [class.grid-cols-2]="!hasCamera" [class.grid-cols-3]="hasCamera">
+            <button
+              type="button"
+              class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-over:bg-muted"
+              [attr.data-testid]="testId() + '-photo-paste'"
+              (click)="pasteFromClipboard()"
+            >
+              <ng-icon name="lucideClipboardPaste" size="16" />
+              Paste image
+            </button>
+            <button
+              type="button"
+              class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-over:bg-muted"
+              [attr.data-testid]="testId() + '-photo-device'"
+              (click)="chooseFile()"
+            >
+              <ng-icon name="lucideFolderOpen" size="16" />
+              From device
+            </button>
+            @if (hasCamera) {
+              <button
+                type="button"
+                class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-over:bg-muted"
+                [attr.data-testid]="testId() + '-photo-take'"
+                (click)="takePhoto()"
+              >
+                <ng-icon name="lucideCamera" size="16" />
+                Take photo
+              </button>
+            }
+          </div>
+        }
+        @if (isShared()) {
+          <p class="text-center text-xs text-muted-foreground" [attr.data-testid]="testId() + '-photo-shared'">
+            Shows on all your boxes of this kit.
+          </p>
+        }
+        @if (shownMessage(); as text) {
+          <p class="text-sm text-destructive" role="alert" [attr.data-testid]="testId() + '-photo-error'">{{ text }}</p>
+        }
+      </div>
+    </div>
+
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel [disabled]="isSaving()" [attr.data-testid]="testId() + '-photo-cancel'">
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        class="font-semibold"
+        [disabled]="previewUrl() === undefined || isSaving()"
+        [attr.aria-busy]="isSaving()"
+        [attr.data-testid]="testId() + '-photo-save'"
+        (click)="save()"
+      >
+        {{ isSaving() ? 'Saving…' : 'Save photo' }}
+      </button>
+    </hlm-alert-dialog-footer>
+
+    <input
+      #file
+      type="file"
+      class="hidden"
+      accept="image/jpeg,image/png,image/webp"
+      tabindex="-1"
+      [attr.data-testid]="testId() + '-photo-input'"
+      (change)="picked($event)"
+    />
+    <input
+      #camera
+      type="file"
+      class="hidden"
+      accept="image/jpeg,image/png,image/webp"
+      capture="environment"
+      tabindex="-1"
+      [attr.data-testid]="testId() + '-photo-camera'"
+      (change)="picked($event)"
+    />
+    <button
+      hlmAlertDialogCancel
+      variant="ghost"
+      size="icon"
+      class="absolute top-3 right-3 size-9 border-0 text-muted-foreground pointer-over:text-foreground"
+      aria-label="Close"
+      [disabled]="isSaving()"
+    >
+      <ng-icon name="lucideX" size="18" />
+    </button>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

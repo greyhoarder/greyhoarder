@@ -1,3 +1,5 @@
+import type { Photo } from './photo.js';
+
 /** The kit a box was added from, as it was then; a new version of the kit never changes it. */
 export interface BoxKitReference {
   readonly id: string;
@@ -28,4 +30,5 @@ export interface Box {
   readonly isEdited?: boolean;
   /** Sprues bought without their box; such a box is never an edited box. */
   readonly areSprues?: boolean;
+  readonly photo?: Photo;
 }

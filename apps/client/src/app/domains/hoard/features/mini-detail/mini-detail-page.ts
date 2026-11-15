@@ -3,17 +3,22 @@ import { Title } from '@angular/platform-browser';
 import { type HobbyStatus, isGone } from '@greyhoarder/domain/hoard';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBrush, lucideCamera, lucideChevronLeft, lucideEllipsisVertical, lucideX } from '@ng-icons/lucide';
+import { lucideBrush, lucideChevronLeft, lucideEllipsisVertical, lucideX } from '@ng-icons/lucide';
 import { provideBrnPopoverDefaultOptions } from '@spartan-ng/brain/popover';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { FactionSearch } from '../../application/faction-search';
 import { MiniEditor } from '../../application/minis/mini-editor';
+import { photoFailureText, PhotoUpload } from '../../application/photo-upload';
+import { miniPhotoUrl } from '../../models/photo-url';
+import { PhotoPicker } from '../../ui/photo-picker/photo-picker';
+import { PhotoTile } from '../../ui/photo-tile/photo-tile';
+import { PhotoView } from '../../ui/photo-view/photo-view';
 import { AddFaction } from '../../ui/add-faction/add-faction';
 import { BuildAs } from '../../ui/build-as/build-as';
 import { BuildBar } from '../../ui/build-bar/build-bar';
-import { DeletePanel } from '../../ui/delete-panel/delete-panel';
+import { DeleteMinisDialog } from '../../ui/delete-minis-dialog/delete-minis-dialog';
 import { type Leaving, LeavePanel } from '../../ui/leave-panel/leave-panel';
 import { PartTiles } from '../../ui/part-tiles/part-tiles';
 import { StatusBadge } from '../../ui/status-badge/status-badge';
@@ -50,14 +55,16 @@ import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
     BuildBar,
     MiniBoxCard,
     LeavePanel,
-    DeletePanel,
+    DeleteMinisDialog,
+    PhotoPicker,
+    PhotoTile,
+    PhotoView,
   ],
   providers: [
     MiniEditor,
     FactionSearch,
     provideIcons({
       lucideBrush,
-      lucideCamera,
       lucideChevronLeft,
       lucideEllipsisVertical,
       lucideX,
@@ -71,7 +78,7 @@ import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
 export class MiniDetailPage {
   /** From the route. */
   readonly id = input.required<string>();
-  /** From the query: `box` when opened from the mini's box, which the back link then leads to. */
+  /** From the query: `box` or `workbench` when opened from there, which the back link then leads to. */
   readonly from = input<string>();
 
   protected readonly editor = inject(MiniEditor);
@@ -80,13 +87,28 @@ export class MiniDetailPage {
   private readonly router = inject(Router);
   private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLElement> });
 
-  /** Back to the box the screen was opened from, else to the hoard. */
+  /** Back to the box or the workbench the screen was opened from, else to the hoard. */
   protected readonly back = computed(() => {
     const boxId = this.editor.box()?.id;
+
+    if (this.from() === 'workbench') {
+      return { link: ['/workbench'], label: 'Workbench' };
+    }
 
     return this.from() === 'box' && boxId !== undefined
       ? { link: ['/hoard/boxes', boxId], label: 'Box' }
       : { link: ['/hoard/minis'], label: 'Hoard' };
+  });
+
+  protected readonly photo = new PhotoUpload('mini', () => this.id());
+  protected readonly isPhotoOpen = signal(false);
+  protected readonly isPhotoPickerOpen = signal(false);
+  protected readonly photoMessage = computed(() => photoFailureText(this.photo.failure()));
+  /** Minis on the sprue show none; their box stands for them. */
+  protected readonly photoUrl = computed(() => {
+    const mini = this.editor.mini();
+
+    return mini === undefined || this.editor.isOnSprue() ? undefined : miniPhotoUrl(mini.id, mini.photo);
   });
 
   protected readonly factions = computed(() =>
@@ -130,6 +152,7 @@ export class MiniDetailPage {
   protected readonly isPickerOpen = signal(false);
   protected readonly isLeaving = signal(false);
   protected readonly isDeleting = signal(false);
+  protected readonly hasDeleteFailed = signal(false);
   /** The leave or the delete panel; at most one is open. */
   protected readonly openPanel = signal<'leave' | 'delete' | undefined>(undefined);
 
@@ -183,6 +206,7 @@ export class MiniDetailPage {
   /** Back to the menu button. */
   protected closePanel(): void {
     this.openPanel.set(undefined);
+    this.hasDeleteFailed.set(false);
     this.menuButton()?.nativeElement.focus();
   }
 
@@ -202,6 +226,7 @@ export class MiniDetailPage {
     this.isDeleting.set(true);
     const { isDeleted, emptiedBoxIds } = await this.editor.delete(1);
     this.isDeleting.set(false);
+    this.hasDeleteFailed.set(!isDeleted);
 
     if (isDeleted) {
       this.openPanel.set(undefined);
@@ -223,6 +248,15 @@ export class MiniDetailPage {
   protected typeNotes(event: Event): void {
     if (event.target instanceof HTMLTextAreaElement) {
       this.editor.notes.set(event.target.value);
+    }
+  }
+
+  /** Closes the picker once the photo is saved; failing, it stays open with the message. */
+  protected async savePhoto(image: Blob): Promise<void> {
+    await this.photo.choose(image);
+
+    if (this.photo.failure() === undefined) {
+      this.isPhotoPickerOpen.set(false);
     }
   }
 }

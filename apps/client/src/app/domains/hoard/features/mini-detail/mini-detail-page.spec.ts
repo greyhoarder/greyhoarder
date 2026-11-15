@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
-import type { Box, Mini, Part } from '@greyhoarder/domain/hoard';
+import { provideRouter, Router } from '@angular/router';
+import type { Box, Mini, Part, Photo } from '@greyhoarder/domain/hoard';
 import { HttpCatalogFactionsAdapter, HttpCatalogPartsAdapter, HttpKitsAdapter } from '../../../catalog/api';
 import { HttpBoxesAdapter } from '../../infrastructure/http-boxes-adapter';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { HttpPartsAdapter } from '../../infrastructure/http-parts-adapter';
 import type { ChangedMinis } from '../../models/changed-minis';
+import { PhotoImage } from '../../util/photo-image';
 import { MiniDetailPage } from './mini-detail-page';
 
 const ORKS = 'warhammer-40000/orks';
@@ -77,14 +78,25 @@ describe('Mini page', () => {
   let update: ReturnType<typeof vi.fn>;
   let list: ReturnType<typeof vi.fn>;
   let listParts: ReturnType<typeof vi.fn>;
+  let setPhoto: ReturnType<typeof vi.fn>;
+  let deleteMinis: ReturnType<typeof vi.fn>;
+
+  // jsdom has no object URLs; the photo picker shows its preview through one.
+  beforeEach(() => {
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    URL.revokeObjectURL = vi.fn();
+  });
 
   /** A fresh page for the mini with this id, whose hoard holds what `loadMinis` answers. */
   function showMini(
     id: string,
     loadMinis: () => Promise<readonly Mini[]> = () => Promise.resolve(ON_THE_SPRUE),
     saves: () => Promise<ChangedMinis> = () => Promise.resolve({ minis: [], ownFactionNames: new Map() }),
+    savesPhoto: () => Promise<Mini> = () => Promise.reject(new Error('No photo expected.')),
   ): void {
     update = vi.fn(saves);
+    setPhoto = vi.fn(savesPhoto);
+    deleteMinis = vi.fn(async () => ({ emptiedBoxIds: [], minis: [] }));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -101,8 +113,12 @@ describe('Mini page', () => {
               systemNames: new Map(),
             }))),
             update,
+            setPhoto,
+            delete: deleteMinis,
           },
         },
+        // Browsers make photos smaller with a canvas, which the tests have not.
+        { provide: PhotoImage, useValue: { resize: vi.fn(async (file: Blob) => file) } },
         { provide: HttpPartsAdapter, useValue: { list: (listParts = vi.fn(async () => PARTS)) } },
         {
           provide: HttpKitsAdapter,
@@ -170,6 +186,119 @@ describe('Mini page', () => {
 
   const statusChip = (status: string): HTMLElement | undefined =>
     all('mini-status').find((chip) => chip.dataset['status'] === status);
+
+  /** In the overlay of a dialog or popover, outside the page. */
+  const inDocument = (testId: string): HTMLElement | undefined =>
+    document.querySelector<HTMLElement>(`[data-testid="${testId}"]`) ?? undefined;
+
+  const textsInDocument = (testId: string): string[] =>
+    [...document.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`)].map(
+      (element) => element.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    );
+
+  /** Opens the photo picker from the tile, chooses the file from the device and saves it. */
+  async function choosePhoto(file: File): Promise<void> {
+    await click(all('mini-photo-add')[0] ?? all('mini-photo-change')[0]);
+    const input = inDocument('mini-photo-input') as HTMLInputElement | undefined;
+
+    if (input) {
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      input.dispatchEvent(new Event('change'));
+    }
+
+    await fixture.whenStable();
+    await click(inDocument('mini-photo-save'));
+  }
+
+  /** An image pasted onto the element, as Ctrl+V does. */
+  function paste(target: EventTarget, file: File): void {
+    const event = new Event('paste', { bubbles: true });
+    Object.defineProperty(event, 'clipboardData', { value: { files: [file] } });
+    target.dispatchEvent(event);
+  }
+
+  const photoSource = (): string | null | undefined => all('mini-photo')[0]?.querySelector('img')?.getAttribute('src');
+
+  const PHOTO: Photo = { id: 'p1', type: 'png', addedAt: '2026-11-09T10:00:00.000Z' };
+
+  it('saves a chosen photo and shows it', async () => {
+    const [loota] = BUILT;
+    showMini(
+      'm1',
+      () => Promise.resolve(BUILT),
+      undefined,
+      async () => ({ ...(loota as Mini), photo: PHOTO }),
+    );
+    await fixture.whenStable();
+    const file = new File(['png'], 'loota.png', { type: 'image/png' });
+
+    await choosePhoto(file);
+
+    expect(setPhoto).toHaveBeenCalledWith('m1', file);
+    expect(photoSource()).toBe('/api/hoard/minis/m1/photo?v=p1');
+  });
+
+  it('says "Choose an image." for a file that is no JPEG, PNG or WebP image', async () => {
+    showMini('m1', () => Promise.resolve(BUILT));
+    await fixture.whenStable();
+
+    await choosePhoto(new File(['gif'], 'loota.gif', { type: 'image/gif' }));
+
+    expect(textsInDocument('mini-photo-error')).toEqual(['Choose an image.']);
+    expect(setPhoto).not.toHaveBeenCalled();
+  });
+
+  it("says that the photo can't be saved right now and keeps the one it had", async () => {
+    const withPhoto = BUILT.map((built) => ({ ...built, photo: PHOTO }));
+    showMini(
+      'm1',
+      () => Promise.resolve(withPhoto),
+      undefined,
+      () => Promise.reject(new Error('offline')),
+    );
+    await fixture.whenStable();
+
+    await choosePhoto(new File(['jpeg'], 'loota.jpg', { type: 'image/jpeg' }));
+
+    expect(textsInDocument('mini-photo-error')).toEqual(["Can't save the photo right now. Try again in a moment."]);
+    expect(photoSource()).toBe('/api/hoard/minis/m1/photo?v=p1');
+  });
+
+  it('opens the photo picker with an image pasted on the page', async () => {
+    showMini('m1', () => Promise.resolve(BUILT));
+    await fixture.whenStable();
+
+    paste(document.body, new File(['png'], 'pasted.png', { type: 'image/png' }));
+    await fixture.whenStable();
+
+    expect(inDocument('mini-photo-picker')).toBeDefined();
+    expect(inDocument('mini-photo-preview')).toBeDefined();
+  });
+
+  it('keeps the photo picker closed for an image pasted into a text field', async () => {
+    showMini('m1', () => Promise.resolve(BUILT));
+    await fixture.whenStable();
+    const notes = (fixture.nativeElement as HTMLElement).querySelector('textarea');
+
+    paste(notes ?? document.body, new File(['png'], 'pasted.png', { type: 'image/png' }));
+    await fixture.whenStable();
+
+    expect(notes).not.toBeNull();
+    expect(inDocument('mini-photo-picker')).toBeUndefined();
+  });
+
+  it('deletes the mini after asking in a dialog', async () => {
+    showMini('m1', () => Promise.resolve(BUILT));
+    await fixture.whenStable();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    await click(all('mini-menu')[0]);
+    await click(inDocument('mini-delete'));
+    await click(inDocument('mini-delete-confirm'));
+
+    expect(deleteMinis).toHaveBeenCalledWith(['m1']);
+    expect(navigate).toHaveBeenCalledWith(['/hoard/boxes', LOOTAS_BOX.id], expect.anything());
+  });
 
   it('changes the status of a built mini at once', async () => {
     showMini(
@@ -486,6 +615,16 @@ describe('Mini page', () => {
 
     const back = all('mini-back')[0];
     expect([back?.textContent?.trim(), back?.getAttribute('href')]).toEqual(['Box', '/hoard/boxes/b1']);
+  });
+
+  it('leads back to the workbench when opened from it', async () => {
+    showMini('m1', () => Promise.resolve(BUILT));
+    fixture.componentRef.setInput('from', 'workbench');
+
+    await fixture.whenStable();
+
+    const back = all('mini-back')[0];
+    expect([back?.textContent?.trim(), back?.getAttribute('href')]).toEqual(['Workbench', '/workbench']);
   });
 
   it('leads back to the hoard when opened from anywhere else', async () => {

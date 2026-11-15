@@ -1,15 +1,22 @@
 import { UserDeleting } from '../../../../../shared/events/user-deleting.event.js';
-import type { HoardRepository } from '../../../ports/hoard-repository.js';
-import { UserDeletingListener } from './user-deleting.listener.js';
 import { partialFake } from '../../../../../shared/testing/partial-fake.js';
+import type { HoardRepository } from '../../../ports/hoard-repository.js';
+import type { PhotoFiles } from '../../../ports/photo-files.js';
+import { UserDeletingListener } from './user-deleting.listener.js';
 
-describe('Hoards of deleted users', () => {
-  it('deletes the hoard of a deleted user only', async () => {
-    const deleteHoard = vi.fn(async () => undefined);
-    const listener = new UserDeletingListener(partialFake<HoardRepository>({ deleteHoard }));
+describe('Deleting an account', () => {
+  it('deletes the photos of the account with its hoard', async () => {
+    const deleteHoard = vi.fn<HoardRepository['deleteHoard']>(() => Promise.resolve());
+    const removeAll = vi.fn<PhotoFiles['removeAll']>(() => Promise.resolve());
 
-    await listener.handle(new UserDeleting('ben'));
+    const listener = new UserDeletingListener(
+      partialFake<HoardRepository>({ deleteHoard }),
+      partialFake<PhotoFiles>({ removeAll }),
+    );
 
-    expect(deleteHoard).toHaveBeenCalledExactlyOnceWith('ben');
+    await listener.handle(new UserDeleting('mira'));
+
+    expect(deleteHoard).toHaveBeenCalledWith('mira');
+    expect(removeAll).toHaveBeenCalledWith('mira');
   });
 });
