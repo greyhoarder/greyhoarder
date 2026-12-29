@@ -26,8 +26,8 @@ export class RedisLoginAttempts extends LoginAttempts {
   }
 
   async lock(subject: string, durationMs: number): Promise<void> {
-    await this.redis.set(lockKey(subject), '1');
-    await this.redis.pExpire(lockKey(subject), durationMs);
+    // One command, so the server can't stop between setting the lock and its end.
+    await this.redis.set(lockKey(subject), '1', { expiration: { type: 'PX', value: durationMs } });
   }
 
   async reset(subject: string): Promise<void> {
