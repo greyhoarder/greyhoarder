@@ -1,0 +1,79 @@
+# A Greyhoarder instance on the home network. This file is all you need, no clone:
+# Docker fetches the source including the catalog from GitHub and builds the image.
+#
+# Set these in the environment or in a file `.env` beside this one:
+#   SESSION_SECRETS      required, at least 16 random characters
+#   GREYHOARDER_VERSION  branch or tag to build, `main` by default
+#   GREYHOARDER_PORT     3000 by default
+#
+# Plain HTTP without a reverse proxy: don't make the port reachable from the internet.
+name: greyhoarder
+
+services:
+  server:
+    image: greyhoarder:${GREYHOARDER_VERSION:-main}
+    build: https://github.com/greyhoarder/greyhoarder.git#${GREYHOARDER_VERSION:-main}
+    # Built here, never pulled from a registry.
+    pull_policy: build
+    init: true
+    restart: unless-stopped
+    ports:
+      - '${GREYHOARDER_PORT:-3000}:3000'
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/greyhoarder?directConnection=true
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRETS: ${SESSION_SECRETS:?set SESSION_SECRETS to a long random value}
+    volumes:
+      # Profile pictures and photos.
+      - files:/var/lib/greyhoarder
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    # Single-node replica set, so multi-document transactions work.
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] }).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 5s
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  files:
+  mongo-data:
+  redis-data:
