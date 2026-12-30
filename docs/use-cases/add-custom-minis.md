@@ -100,6 +100,17 @@ can be added again in another state.
 - **When** the user chooses the status Painted and adds 1 more
 - **Then** the hoard has 2 built and 1 painted of them more than before
 
+### Requirement: Cancel adding
+
+The system SHALL let the user leave without adding any mini, and MUST NOT
+keep what they entered.
+
+#### Scenario: Changed their mind (ADD-CUSTOM-10)
+
+- **Given** the user named the minis "Tankbusta Rokkiteer"
+- **When** the user cancels
+- **Then** the user is back at the minis of the hoard, and none is added
+
 ### Requirement: Nothing is added on failure
 
 The system MUST NOT add any mini when adding fails, and SHALL keep what the
