@@ -38,8 +38,9 @@ has none, "Users" has "Add user".
     disabled, with the last-administrator note below.
 - **Add user** (`users/add`): a back link "Users", the heading, the fields
   "Username", "Role" (segmented, "Member" chosen at first) and "First
-  password" with the strength meter, then "Cancel" (ghost) and "Add user"
-  (primary).
+  password" with the strength meter, at most 448 px wide and without a card,
+  then the [bottom bar](../design-system.md#forms) with "Cancel" and "Add
+  user" (primary).
 
 ## Content
 

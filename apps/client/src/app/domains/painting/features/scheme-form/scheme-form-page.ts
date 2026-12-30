@@ -26,6 +26,7 @@ import { SchemesStore } from '../../data/schemes-store';
 import { HttpSchemesAdapter } from '../../infrastructure/http-schemes-adapter';
 import type { AreaWithRecipe } from '../../application/schemes/scheme-with-recipes';
 import type { AsksBeforeLeaving } from '../../../../shared/routing/ask-before-leaving';
+import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { SchemeDeletedError } from '../../util/scheme-deleted.error';
 import { SchemeNameTakenError } from '../../util/scheme-name-taken.error';
 import { AreaRow } from './area-row/area-row';
@@ -46,11 +47,11 @@ interface FormContent {
 /** Putting together a new scheme, copying one or changing one (docs/screens/scheme-form.md). */
 @Component({
   selector: 'app-scheme-form-page',
-  imports: [RouterLink, NgIcon, HlmAlertDialogImports, HlmButton, AreaRow],
+  imports: [RouterLink, NgIcon, HlmAlertDialogImports, HlmButton, BottomBar, AreaRow],
   providers: [provideIcons({ lucideChevronLeft, lucidePlus, lucideTriangleAlert })],
   templateUrl: './scheme-form-page.html',
   host: {
-    class: 'flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8 lg:p-10',
+    class: 'flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10',
     '(window:beforeunload)': 'unsaved.askBeforeUnload($event)',
   },
 })

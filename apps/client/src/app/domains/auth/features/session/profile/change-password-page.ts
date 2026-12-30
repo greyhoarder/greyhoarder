@@ -5,6 +5,7 @@ import { lucideChevronLeft } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { BottomBar } from '../../../../../shared/ui/bottom-bar/bottom-bar';
 import { HttpSessionAdapter } from '../../../infrastructure/http-session-adapter';
 import { PasswordStrengthMeter } from '../../../ui/password-strength/password-strength';
 import { TooManyLoginAttemptsError } from '../../../util/too-many-login-attempts.error';
@@ -13,10 +14,10 @@ import { WrongPasswordError } from '../../../util/wrong-password.error';
 /** Replaces the password of the signed-in user (docs/use-cases/change-password.md). */
 @Component({
   selector: 'app-change-password-page',
-  imports: [HlmButton, HlmFieldImports, HlmInput, NgIcon, PasswordStrengthMeter, RouterLink],
+  imports: [BottomBar, HlmButton, HlmFieldImports, HlmInput, NgIcon, PasswordStrengthMeter, RouterLink],
   providers: [provideIcons({ lucideChevronLeft })],
   templateUrl: './change-password-page.html',
-  host: { class: 'flex w-full max-w-md flex-col gap-5 p-4 sm:p-8 lg:p-10' },
+  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10' },
 })
 export class ChangePasswordPage {
   private readonly sessions = inject(HttpSessionAdapter);

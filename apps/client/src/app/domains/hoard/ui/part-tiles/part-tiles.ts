@@ -22,10 +22,17 @@ export interface PartTile {
   imports: [NgIcon, PartPicker],
   providers: [provideIcons({ lucideDroplet, lucideMagnet, lucidePlus, lucideX })],
   templateUrl: './part-tiles.html',
-  host: { class: 'flex flex-col gap-4', role: 'group', '[attr.aria-labelledby]': 'headingId' },
+  host: {
+    class: 'flex flex-col',
+    '[class]': "isField() ? 'gap-2' : 'gap-4'",
+    role: 'group',
+    '[attr.aria-labelledby]': 'headingId',
+  },
 })
 export class PartTiles {
   readonly parts = input.required<readonly PartTile[]>();
+  /** One field of a form among others: the heading is as small as their labels. */
+  readonly isField = input(false);
   /** Muted, on the right of the heading. */
   readonly hint = input('');
   readonly isPickerOpen = input(false);

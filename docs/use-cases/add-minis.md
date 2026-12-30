@@ -85,6 +85,18 @@ added again in another state.
 - **When** the user chooses the status Painted and adds 1 more
 - **Then** the hoard has 2 built and 1 painted Nob more than before
 
+### Requirement: Cancel adding
+
+The system SHALL let the user close an opened mini without adding any, and
+MUST NOT keep what they chose for it.
+
+#### Scenario: Changed their mind (ADD-MINIS-09)
+
+- **Given** the user opened "Nob" and chose the status Painted and 3 minis
+- **When** the user cancels
+- **Then** the mini closes and none is added; opened again, it starts with
+  1 mini and the status Built
+
 ### Requirement: Nothing is added on failure
 
 The system MUST NOT add any mini when adding fails, and SHALL keep what the

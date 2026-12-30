@@ -56,8 +56,8 @@ border:
    the part picker below the tiles with the groups "From the kit" (the
    parts the catalog suggests for it), "Your parts" and the range of its
    faction, as on [Mini](mini.md).
-3. The last row: the mini stepper, and pushed to the right the primary
-   button. Both are `h-10`.
+3. A border, then the last row: the mini stepper, and pushed to the right
+   "Cancel" (ghost) and the primary button. All are `h-10`.
 
 ## Content
 
@@ -82,6 +82,7 @@ border:
 | Vocabulary group | Your parts |
 | Range group | {faction} range, e.g. Orks range |
 | Mini stepper | − {n} minis +, "1 mini"; buttons: One mini less, One mini more |
+| Cancel | Cancel |
 | Add button | Add {n} minis, "Add 1 mini" |
 | Status bar | Added {n} × {name} ({status}) to your hoard. · Show minis · Dismiss (accessible name) |
 | No results | No minis match "{query}". |
@@ -112,8 +113,8 @@ border:
   "Boy · Boyz · 2008"); its suggested parts are those of all its slots
   with that name, each once, in the order they first come.
 - Only one card is open at a time; opening one closes the other, and
-  opening it again closes it. A newly opened card starts with one mini,
-  the status "Built" and no parts.
+  opening it again or "Cancel" closes it. A newly opened card starts with
+  one mini, the status "Built" and no parts.
 - The name and the faction come from the catalog and can't be changed
   here; a mini with another name is added on [Add custom](add-custom.md),
   and every mini can be renamed later on [Mini](mini.md).
@@ -134,6 +135,7 @@ border:
 
 - Each card header is a button with `aria-expanded` that controls its
   form.
+- "Cancel" in a card moves the focus to the card's header.
 - The status control is a radio group named "Status".
 - The status bar and the mini count are live regions.
 
@@ -143,7 +145,7 @@ border:
 `add-minis-mini-name`, `add-minis-mini-draft`, `add-minis-mini-faction`,
 `add-minis-mini-kits`, `add-minis-mini-owned`, `add-minis-status`,
 `add-minis-add-part`, `add-minis-less`, `add-minis-count`,
-`add-minis-more`, `add-minis-submit`, `add-minis-added`,
+`add-minis-more`, `add-minis-cancel`, `add-minis-submit`, `add-minis-added`,
 `add-minis-added-show`, `add-minis-added-dismiss`, `add-minis-no-results`,
 `add-minis-error`, `add-minis-add-error` (ADR-0013).
 

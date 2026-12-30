@@ -21,7 +21,7 @@
       type="text"
       maxlength="100"
       placeholder="The army or unit, e.g. Goffs"
-      class="h-10 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       data-testid="scheme-form-name"
       [value]="name()"
       [attr.aria-invalid]="isNameMissing() || isNameTaken()"
@@ -101,9 +101,7 @@
     </div>
   </section>
 
-  <div
-    class="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background p-4 sm:-mx-8 sm:-mb-8 sm:px-8 lg:-mx-10 lg:-mb-10 lg:px-10"
-  >
+  <div appBottomBar>
     @if (hasSaveFailed()) {
       <p class="w-full text-sm text-destructive" role="alert" data-testid="scheme-form-save-error">
         Can't save the scheme right now. Try again in a moment.

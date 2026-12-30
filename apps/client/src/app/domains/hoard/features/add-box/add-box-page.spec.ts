@@ -212,4 +212,23 @@ describe('Add box page', () => {
     expect(byTestId('add-box-add-error')).not.toBeNull();
     expect(allText('add-box-slot-count')).toEqual(['2']);
   });
+
+  it('closes the card and adds nothing when the user cancels', async () => {
+    await openBoyz();
+
+    await click('add-box-cancel');
+
+    expect(byTestId('add-box-kit')?.getAttribute('aria-expanded')).toBe('false');
+    expect(byTestId('add-box-submit')).toBeNull();
+    expect(addBoxes).not.toHaveBeenCalled();
+  });
+
+  it('moves the focus to the header of the card when the user cancels', async () => {
+    await openBoyz();
+    (byTestId('add-box-cancel') as HTMLElement).focus();
+
+    await click('add-box-cancel');
+
+    expect(document.activeElement).toBe(byTestId('add-box-kit'));
+  });
 });

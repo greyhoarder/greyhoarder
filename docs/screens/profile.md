@@ -32,7 +32,9 @@ that they stack, at most 672 px wide.
 
 `/profile/password` has a back link "Profile", the title, the fields
 "Current password", "New password" with the strength meter and "Repeat
-new password", and "Cancel" (ghost) and "Change password" (primary).
+new password", at most 448 px wide and without a card, and the
+[bottom bar](../design-system.md#forms) with "Cancel" and "Change password"
+(primary).
 
 ## Content
 

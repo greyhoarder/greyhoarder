@@ -1,5 +1,5 @@
 <div class="flex min-w-48 flex-1 flex-col gap-2">
-  <label class="text-sm font-medium" [for]="id + '-name'">Name</label>
+  <label class="text-sm font-semibold" [for]="id + '-name'">Name</label>
   <input
     #nameField
     type="text"
@@ -14,10 +14,10 @@
   />
 </div>
 <div class="flex flex-col gap-2">
-  <label class="text-sm font-medium" [for]="id + '-kind'">Kind</label>
+  <label class="text-sm font-semibold" [for]="id + '-kind'">Kind</label>
   <select
     #kindField
-    class="h-10 rounded-lg border border-input bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    class="h-10 rounded-lg border border-input bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     data-testid="own-paint-kind"
     [id]="id + '-kind'"
     (change)="chooseKind(kindField.selectedIndex)"
@@ -30,7 +30,7 @@
   </select>
 </div>
 <div class="flex flex-col gap-2">
-  <label class="text-sm font-medium" [for]="id + '-color'">Color</label>
+  <label class="text-sm font-semibold" [for]="id + '-color'">Color</label>
   <input
     #colorField
     type="color"

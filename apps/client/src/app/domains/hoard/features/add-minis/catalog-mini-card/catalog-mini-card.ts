@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUser } from '@ng-icons/lucide';
 import { HlmBadge } from '@spartan-ng/helm/badge';
@@ -14,6 +14,7 @@ import type { CatalogMini } from '../../../../catalog/api';
   providers: [provideIcons({ lucideUser })],
   template: `
     <button
+      #header
       type="button"
       class="flex w-full items-center gap-4 rounded-xl p-3 text-left transition-colors not-aria-expanded:hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:pr-5"
       data-testid="add-minis-mini"
@@ -73,6 +74,13 @@ export class CatalogMiniCard {
   readonly formId = input.required<string>();
   readonly toggled = output();
 
+  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
+
   /** Not checked while its kit is a draft. */
   protected readonly isDraft = computed(() => this.mini().kit.isDraft);
+
+  /** Puts the focus on the header, e.g. when the form with the focus closes. */
+  focus(): void {
+    this.header().nativeElement.focus();
+  }
 }

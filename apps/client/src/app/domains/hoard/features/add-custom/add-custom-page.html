@@ -10,12 +10,6 @@
   <h1 class="text-2xl font-semibold">Add custom minis</h1>
 </header>
 
-@if (addition.hasAddFailed()) {
-  <p class="text-sm text-destructive" role="alert" data-testid="add-custom-add-error">
-    Can't add the minis right now. Try again in a moment.
-  </p>
-}
-
 <!-- Sticks to the top, so what was added stays in sight while scrolling. -->
 <div role="status" class="sticky top-0 z-20 -my-2 bg-background py-2 empty:hidden">
   @if (addition.added(); as message) {
@@ -29,7 +23,7 @@
   }
 </div>
 
-<div class="@container/main flex flex-col gap-6 rounded-xl border bg-card p-4 sm:p-5">
+<div class="@container/main flex flex-col gap-6">
   <app-name-field
     [value]="addition.name()"
     [ownNames]="ownNames()"
@@ -59,6 +53,7 @@
   />
 
   <app-part-tiles
+    [isField]="true"
     [parts]="addition.parts()"
     [isPickerOpen]="addition.isPickerOpen()"
     [source]="addition.partSource()"
@@ -81,13 +76,28 @@
       (input)="changeNotes($event)"
     ></textarea>
   </div>
+</div>
 
-  <div class="flex flex-wrap items-center gap-3 border-t pt-4">
-    <app-minis-stepper testId="add-custom" [count]="addition.count()" (changed)="addition.changeCount($event)" />
+<div appBottomBar>
+  @if (addition.hasAddFailed()) {
+    <p class="w-full text-sm text-destructive" role="alert" data-testid="add-custom-add-error">
+      Can't add the minis right now. Try again in a moment.
+    </p>
+  }
+  <app-minis-stepper
+    class="mr-auto"
+    testId="add-custom"
+    [count]="addition.count()"
+    (changed)="addition.changeCount($event)"
+  />
+  <div class="ml-auto flex items-center gap-3">
+    <a hlmBtn variant="ghost" class="h-10 px-4 text-sm" routerLink="/hoard/minis" data-testid="add-custom-cancel"
+      >Cancel</a
+    >
     <button
       hlmBtn
       type="button"
-      class="ml-auto h-10 text-sm font-semibold"
+      class="h-10 px-4 text-sm font-semibold"
       data-testid="add-custom-submit"
       [disabled]="addition.isAdding()"
       (click)="add()"

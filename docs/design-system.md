@@ -53,8 +53,11 @@ _(derived from [ADR-0011](adr/0011-ui-components-with-spartan-and-tailwind.md))_
 - **Case:** sentence case for headings, labels and buttons ("Sign in", not
   "Sign In"). Only the wordmark is uppercase.
 - **Hierarchy on a card:** title semibold at `text-2xl`; description
-  `text-base` in `muted-foreground`; field labels medium weight; hints and
-  helper text `text-sm` in `muted-foreground`.
+  `text-base` in `muted-foreground`; hints and helper text `text-sm` in
+  `muted-foreground`.
+- **Field labels** are `text-sm font-semibold`, also above controls that are
+  no text field (status, factions, parts). The login and setup cards use
+  `text-base` in medium weight.
 - Use Tailwind's type scale; no arbitrary font sizes.
 
 ## Spacing and layout
@@ -71,6 +74,28 @@ _(derived from [ADR-0011](adr/0011-ui-components-with-spartan-and-tailwind.md))_
 - Layouts of individual screens are specified in
   [screens/](screens/README.md).
 
+## Forms
+
+For every screen that adds or edits something. The login and setup are cards
+of their own.
+
+- **No card by default:** the fields stand directly on the page background,
+  24 px (`gap-6`) apart, each label 8 px (`gap-2`) above its field.
+- **A card only where it carries meaning:** something that unfolds (a search
+  result with its form, a step of a recipe, an area of a scheme), or a side
+  card with information beside the form.
+- **Bottom bar** (`appBottomBar` in `shared/ui/bottom-bar/`): the actions of
+  the form stand in one bar over the full width of the page: page background,
+  a border above it, no card. It sticks to the bottom of the window while
+  scrolling and on wide windows sits there also when the page is short; on
+  phones it follows a short form. "Cancel" (`ghost`) and the primary button
+  are on the right, in this order; a summary or a stepper is on the left.
+- **In an unfolding card** the same row ends the card, with a border above
+  it, and does not stick.
+- **"Cancel"** is part of every form that saves with a button. It leads to
+  where the back link leads; in an unfolding card it closes the card. Pages
+  that save every change at once have none.
+
 ## Shape and elevation
 
 - Corner radii come from the `--radius` token: cards one step rounder than
@@ -83,17 +108,20 @@ _(derived from [ADR-0011](adr/0011-ui-components-with-spartan-and-tailwind.md))_
 
 - Build on the Spartan components in `shared/ui/helm/`. Change a variant
   there instead of overriding it at each use.
-- **Buttons:** one primary (gold, filled) action per view; in forms it is
-  full width. Secondary actions use the `outline` or `ghost` variant.
+- **Buttons:** one primary (gold, filled) action per view; on the login and
+  setup cards it is full width. Secondary actions use the `outline` or
+  `ghost` variant.
 - **Control size:** inputs, search fields, buttons and filter chips are
   `h-10` with `text-sm` text; icon-only buttons next to them are `size-10`.
   Small buttons inside a bar or a card may be smaller; a screen spec names
   any other exception.
-- **Inputs:** filled with a subtle `input` border. Focus shows the gold
-  `ring`. Errors appear below the field in `destructive` and mark the field.
+- **Inputs:** a subtle `input` border and no fill of their own. Focus shows
+  the gold `ring`. Errors appear below the field in `destructive` and mark
+  the field.
 - **Form errors** that belong to no single field (wrong credentials, server
   not reachable) appear in `destructive` directly above the form's primary
-  button and are announced to screen readers.
+  button, in a bottom bar as its first line, and are announced to screen
+  readers.
 - **Password fields** have a show/hide toggle with an accessible label.
 - **Cards** have a header with title and optional description.
 

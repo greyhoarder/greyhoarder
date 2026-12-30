@@ -24,26 +24,24 @@ the sidebar, as wide as the hoard, from top to bottom:
 2. The header: the title, and below it in `muted-foreground` the minis
    with their counts, e.g. "Boy ×3, Nob ×2", followed by "· {n} gone"
    when gone minis are among them. Texts are cut off with an ellipsis.
-3. The "Status" section: the label "Status" in small `muted-foreground`
-   text; below it the status control "Built" to "Done" of
-   [Mini](mini.md#layout), with a dot in its color on each segment and
-   the chosen one filled with it.
+3. The "Status" section: the label "Status"; below it the status control
+   "Built" to "Done" of [Mini](mini.md#layout), with a dot in its color on
+   each segment and the chosen one filled with it.
    While the minis share a status, it is chosen; while they don't, none
    is, and a muted line says how they are mixed. A changed status shows a
    ghost button "Keep as it is" beside the control.
 4. The "Workbench" section: the label "Workbench" and a segmented control
-   "Keep · Put on · Take off" on the `muted` surface, "Keep" chosen at
-   first; below it a muted line with how many are on the workbench now,
-   and, while "Put on" is chosen and some minis can't go there, a line
-   saying how many.
-5. The "Factions" section: the heading "Factions"; below it one chip per
+   "Keep · Put on · Take off", "Keep" chosen at first; below it a muted
+   line with how many are on the workbench now, and, while "Put on" is
+   chosen and some minis can't go there, a line saying how many.
+5. The "Factions" section: the label "Factions"; below it one chip per
    faction any of the minis carries, as on [Mini](mini.md#layout), with
    "{k} of {n}" in muted text after the name unless all carry it, and a
    "×" to remove it; the dashed chip "+ Faction", which opens the faction
    search of [Mini](mini.md#layout). A faction to be removed shows its
    chip dashed and struck through, with "Undo" in place of the "×"; one to
    be added shows a muted "· added" and a "×" that takes it back.
-6. The "Parts" section: the heading "Parts"; while the minis have
+6. The "Parts" section: the label "Parts"; while the minis have
    different names, only a muted note below it. Otherwise, below it one
    tile per part any of the minis carries, built like the part tiles of
    [Mini](mini.md#layout), with "{k} of {n}" below the name unless all
@@ -52,13 +50,10 @@ the sidebar, as wide as the hoard, from top to bottom:
    and struck through, with "Undo"; one to be added shows "added". The
    last tile is "Add a part", which opens the part picker of
    [Mini](mini.md#layout) without the group "From the kit".
-7. The apply bar, sticking to the bottom of the screen while scrolling,
-   built like the build bar of [Mini](mini.md#layout): the summary of the
-   changes on the left; on the right "Cancel" (ghost) and the primary
-   button.
+7. The apply bar, a [bottom bar](../design-system.md#forms): the summary of
+   the changes on the left; on the right "Cancel" and the primary button.
 
-Sections have no card of their own and are separated by space, as on
-[Mini](mini.md#layout).
+Sections have no card of their own and are separated by space.
 
 ## Content
 

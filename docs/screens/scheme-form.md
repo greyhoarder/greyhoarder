@@ -16,7 +16,7 @@ Inside the [shell](shell.md), one content column over the full width beside
 the sidebar, from top to bottom:
 
 1. A back link with a left chevron; below it the title.
-2. The name: a text field.
+2. The name: a text field over the full width.
 3. "Areas": one bordered card per area in one line: the name as a text
    field, the recipe as a field with its color bands, name and a chevron,
    and icon buttons to move the area up and down and to remove it. On
@@ -26,7 +26,7 @@ the sidebar, from top to bottom:
    "Leave without a recipe".
 4. "Add an area", and beside it dashed chips with common areas the scheme
    does not have yet.
-5. A bar that stays at the bottom of the window: "Cancel" and the primary
+5. The [bottom bar](../design-system.md#forms): "Cancel" and the primary
    button "Save scheme", on the right.
 
 ## Content
@@ -72,7 +72,7 @@ the sidebar, from top to bottom:
 | Name taken | The user has another scheme of that name | After "Save scheme", the name-taken message below the name; nothing is saved |
 | Leaving | The form is left with something changed | The leave dialog, as on the [recipe form](recipe-form.md) |
 | Saving | "Save scheme" pressed | The button shows the busy stripes |
-| Save failed | The server does not save | The save-failed message in `destructive` above the bar; everything entered stays |
+| Save failed | The server does not save | The save-failed message in `destructive` in the bar; everything entered stays |
 
 ## Behavior
 

@@ -336,7 +336,7 @@
 
   @if (editor.isOnSprue()) {
     <app-build-bar
-      class="sticky bottom-4 z-10 rounded-xl border bg-card p-4"
+      appBottomBar
       [name]="editor.buildName()"
       [parts]="editor.parts()"
       [isOnWorkbench]="editor.isOnWorkbench()"

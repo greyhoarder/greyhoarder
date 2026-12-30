@@ -1,5 +1,5 @@
 <div class="flex flex-wrap items-baseline justify-between gap-2">
-  <h2 class="font-semibold" [id]="headingId">
+  <h2 class="font-semibold" [class.text-sm]="isField()" [id]="headingId">
     Parts
     <span class="font-normal text-muted-foreground">{{ parts().length }}</span>
   </h2>

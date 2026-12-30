@@ -91,11 +91,11 @@ border:
    back to "Whole box".
 3. Not for sprues, while a row differs from the kit: a muted note that the
    box will be marked as edited, and a ghost button to reset the rows.
-4. A border, then the tags: the tags typed in this card as toggle chips
-   (fully rounded, `h-8`; on = gold border and light gold background), and
-   a small dashed input for a new tag.
-5. The last row: the box stepper, not for sprues, and pushed to the right
-   the primary button. Both are `h-10`.
+4. The tags: the tags typed in this card as toggle chips (fully rounded,
+   `h-8`; on = gold border and light gold background), and a small dashed
+   input for a new tag.
+5. A border, then the last row: the box stepper, not for sprues, and pushed
+   to the right "Cancel" (ghost) and the primary button. All are `h-10`.
 
 ## Content
 
@@ -127,6 +127,7 @@ border:
 | Reset button | Reset to the kit |
 | New tag (placeholder; accessible name) | + Tag; New tag |
 | Box stepper | − {n} boxes +, "1 box"; buttons: One box less, One box more |
+| Cancel | Cancel |
 | Add button | Add {n} minis, "Add 1 mini" |
 | Status bar | Added {n} boxes of {box name} with {m} minis to your hoard. — Sprues: Added {box name} with {m} minis to your hoard. · Show boxes · Dismiss (accessible name) |
 | No results | No kits match "{query}". |
@@ -156,7 +157,8 @@ border:
 - Only one card is open at a time; opening one closes the other, and
   opening it again closes it. A newly opened card starts with one box, no
   tags, its name and its rows as the kit describes them; for sprues with
-  every row at 0. Closing a card forgets what was changed in it.
+  every row at 0. "Cancel" closes the card too. Closing a card forgets what
+  was changed in it.
 - Either-or variants of the same size count once: Gorkanaut / Morkanaut
   yields "1 mini".
 - Kits marked as draft in the catalog are offered like any other, marked
@@ -210,6 +212,7 @@ border:
 
 - Each card header is a button with `aria-expanded` that controls its
   form.
+- "Cancel" in a card moves the focus to the card's header.
 - The tags are toggle buttons with
   `aria-pressed`.
 - The new-tag input has a label for screen readers.
@@ -229,7 +232,7 @@ border:
 `add-box-slot-less`, `add-box-slot-more`, `add-box-slot-kit-count`,
 `add-box-edited-note`, `add-box-reset`,
 `add-box-tag`, `add-box-new-tag`, `add-box-less`, `add-box-count`,
-`add-box-more`, `add-box-submit`,
+`add-box-more`, `add-box-cancel`, `add-box-submit`,
 `add-box-added`, `add-box-added-show`, `add-box-added-dismiss`,
 `add-box-no-results`, `add-box-error`, `add-box-add-error` (ADR-0013).
 

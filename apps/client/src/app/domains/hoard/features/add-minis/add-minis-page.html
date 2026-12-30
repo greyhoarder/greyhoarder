@@ -59,6 +59,7 @@
       @for (offer of offers(); track offer.key) {
         <li>
           <app-catalog-mini-card
+            #card
             [mini]="offer.mini"
             [faction]="offer.faction"
             [kit]="offer.kit"
@@ -68,7 +69,7 @@
             (toggled)="toggle(offer)"
           >
             @if (openKey() === offer.key) {
-              <app-add-minis-form [id]="formId" [kit]="offer.kit" />
+              <app-add-minis-form [id]="formId" [kit]="offer.kit" (cancelled)="toggle(offer); card.focus()" />
             }
           </app-catalog-mini-card>
         </li>

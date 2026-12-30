@@ -31,6 +31,7 @@ import { formatDate } from '../../util/format-date';
 import { DEPARTURE_LABELS } from '../../util/status-labels';
 import { MiniBoxCard } from './mini-box-card/mini-box-card';
 import { EitherOrName } from '../../ui/either-or-name/either-or-name';
+import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
 
 /**
@@ -53,6 +54,7 @@ import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
     BuildAs,
     PartTiles,
     BuildBar,
+    BottomBar,
     MiniBoxCard,
     LeavePanel,
     DeleteMinisDialog,
@@ -73,7 +75,7 @@ import { MenuKeys } from '../../../../shared/ui/menu-keys/menu-keys';
     provideBrnPopoverDefaultOptions({ role: undefined }),
   ],
   templateUrl: './mini-detail-page.html',
-  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 lg:p-10' },
+  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10' },
 })
 export class MiniDetailPage {
   /** From the route. */

@@ -26,9 +26,11 @@ const found = (minis: readonly CatalogMini[]): CatalogMiniSearchResult => ({
 describe('Add minis page', () => {
   let fixture: ComponentFixture<AddMinisPage>;
   let search: ReturnType<typeof vi.fn<HttpCatalogMinisAdapter['search']>>;
+  let addMinis: ReturnType<typeof vi.fn<HttpMinisAdapter['add']>>;
 
   beforeEach(async () => {
     search = vi.fn<HttpCatalogMinisAdapter['search']>(async () => found([]));
+    addMinis = vi.fn<HttpMinisAdapter['add']>(async () => []);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -42,6 +44,7 @@ describe('Add minis page', () => {
               factionNames: new Map(),
               systemNames: new Map(),
             })),
+            add: addMinis,
           },
         },
         { provide: HttpPartsAdapter, useValue: { list: vi.fn(async () => []) } },
@@ -58,6 +61,14 @@ describe('Add minis page', () => {
     const field = byTestId('add-minis-search')[0] as HTMLInputElement;
     field.value = text;
     field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+
+  /** Opens the card of the Boy found for "boy". */
+  const openBoy = async (): Promise<void> => {
+    search.mockResolvedValue(found([catalogMini('Boy')]));
+    await searchFor('boy');
+    byTestId('add-minis-mini')[0]?.click();
     await fixture.whenStable();
   };
 
@@ -91,5 +102,26 @@ describe('Add minis page', () => {
     await fixture.whenStable();
 
     expect(byTestId('add-minis-mini').map((card) => card.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+  });
+
+  it('closes the card and adds nothing when the user cancels', async () => {
+    await openBoy();
+
+    byTestId('add-minis-cancel')[0]?.click();
+    await fixture.whenStable();
+
+    expect(byTestId('add-minis-mini')[0]?.getAttribute('aria-expanded')).toBe('false');
+    expect(byTestId('add-minis-submit')).toHaveLength(0);
+    expect(addMinis).not.toHaveBeenCalled();
+  });
+
+  it('moves the focus to the header of the card when the user cancels', async () => {
+    await openBoy();
+    byTestId('add-minis-cancel')[0]?.focus();
+
+    byTestId('add-minis-cancel')[0]?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(byTestId('add-minis-mini')[0]);
   });
 });

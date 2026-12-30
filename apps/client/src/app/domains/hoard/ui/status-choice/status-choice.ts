@@ -14,7 +14,7 @@ let nextId = 0;
   selector: 'app-status-choice',
   template: `
     @if (!isLabelHidden()) {
-      <span class="text-sm font-medium tracking-wide text-muted-foreground" [id]="labelId">Status</span>
+      <span class="text-sm font-semibold" [id]="labelId">Status</span>
     }
     <div
       class="flex overflow-hidden rounded-lg border bg-card"

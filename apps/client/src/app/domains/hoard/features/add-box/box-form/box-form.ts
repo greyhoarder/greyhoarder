@@ -36,6 +36,7 @@ export class BoxForm {
   /** The one army of the kit to take; the rows of the others are hidden and at none. */
   readonly onlyArmy = input<string>();
   readonly add = output<BoxesToAdd>();
+  readonly cancelled = output();
   readonly wholeBoxChosen = output();
 
   protected readonly idPrefix = `box-form-${BoxForm.nextId++}`;

@@ -132,6 +132,18 @@ has, whichever version they were added from.
 - **When** the user searches for "Boyz"
 - **Then** the kit "Boyz" from 2026 shows 2 boxes in the hoard
 
+### Requirement: Cancel adding
+
+The system SHALL let the user close an opened kit without adding a box, and
+MUST NOT keep what they changed in it.
+
+#### Scenario: Changed their mind (ADD-BOXES-14)
+
+- **Given** the user opened "Boyz" and chose 2 boxes
+- **When** the user cancels
+- **Then** the kit closes and no box is added; opened again, it starts with
+  1 box
+
 ### Requirement: Nothing is added on failure
 
 The system MUST NOT add any box when adding fails, and SHALL keep what the

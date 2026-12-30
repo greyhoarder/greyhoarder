@@ -12,7 +12,7 @@ import { CurrentSession } from '../../domains/auth/api';
   imports: [HlmButton, NgIcon, RouterLink, RouterLinkActive, RouterOutlet],
   providers: [provideIcons({ lucidePlus })],
   templateUrl: './settings-layout.html',
-  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 lg:p-10' },
+  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10' },
 })
 export class SettingsLayout {
   private readonly user = inject(CurrentSession).user;

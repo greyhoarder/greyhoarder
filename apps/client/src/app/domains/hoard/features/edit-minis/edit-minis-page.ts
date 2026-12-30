@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideDroplet, lucideMagnet, lucidePlus, lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { FactionSearch } from '../../application/faction-search';
 import { MinisChangedNotice } from '../../application/minis/minis-changed-notice';
 import { MinisList } from '../../application/minis/minis-list';
@@ -28,14 +29,14 @@ const WORKBENCH_CHOICES: readonly { readonly value: WorkbenchChoice; readonly la
  */
 @Component({
   selector: 'app-edit-minis-page',
-  imports: [RouterLink, NgIcon, HlmButton, HlmSkeleton, StatusChoice, AddFaction, PartPicker],
+  imports: [RouterLink, NgIcon, HlmButton, HlmSkeleton, BottomBar, StatusChoice, AddFaction, PartPicker],
   providers: [
     SeveralMinisEditor,
     FactionSearch,
     provideIcons({ lucideChevronLeft, lucideDroplet, lucideMagnet, lucidePlus, lucideX }),
   ],
   templateUrl: './edit-minis-page.html',
-  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 lg:p-10' },
+  host: { class: 'flex w-full flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10' },
 })
 export class EditMinisPage {
   /** From the query: the ids of the selected minis, joined with commas. */

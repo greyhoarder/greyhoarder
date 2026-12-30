@@ -141,10 +141,9 @@ on the right; on narrow content widths the box card moves below them.
    Below it, only for minis that got the parts of stripped minis, a card
    "Parts from": one line per source mini, its name as a link and below
    it, muted, "Stripped on {date}".
-7. Only while the minis are on the sprue: the build bar, sticking to the
-   bottom of the screen while scrolling, on the card surface with a
-   border and without a shadow: the summary on the left; on the right the
-   checkbox "Put on workbench" and the primary button.
+7. Only while the minis are on the sprue: the build bar, a
+   [bottom bar](../design-system.md#forms): the summary on the left; on the
+   right the checkbox "Put on workbench" and the primary button.
 
 Tiles share the width in one row and wrap on narrow screens; header and
 build bar stack. Gold appears only on the build button, the done badge and

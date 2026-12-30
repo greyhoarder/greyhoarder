@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-2">
-  <label class="text-sm font-medium" [for]="idPrefix + '-name'">Name</label>
+  <label class="text-sm font-semibold" [for]="idPrefix + '-name'">Name</label>
   <input
     hlmInput
     type="text"
@@ -55,7 +55,7 @@
   </div>
 }
 
-<div class="flex flex-wrap items-center gap-2 border-t pt-4" role="group" aria-label="Tags">
+<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Tags">
   @for (tag of tags(); track tag) {
     <button
       type="button"
@@ -78,7 +78,7 @@
   />
 </div>
 
-<div class="flex flex-wrap items-center gap-3">
+<div class="flex flex-wrap items-center gap-3 border-t pt-4">
   @if (!areSprues()) {
     <div class="flex h-10 items-center rounded-lg border" role="group" aria-label="Boxes">
       <button
@@ -110,14 +110,26 @@
     </div>
   }
 
-  <button
-    hlmBtn
-    type="button"
-    class="ml-auto h-10 text-sm font-semibold"
-    data-testid="add-box-submit"
-    [disabled]="!canAdd()"
-    (click)="submit()"
-  >
-    {{ addLabel() }}
-  </button>
+  <div class="ml-auto flex items-center gap-3">
+    <button
+      hlmBtn
+      variant="ghost"
+      type="button"
+      class="h-10 px-4 text-sm"
+      data-testid="add-box-cancel"
+      (click)="cancelled.emit()"
+    >
+      Cancel
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      class="h-10 px-4 text-sm font-semibold"
+      data-testid="add-box-submit"
+      [disabled]="!canAdd()"
+      (click)="submit()"
+    >
+      {{ addLabel() }}
+    </button>
+  </div>
 </div>

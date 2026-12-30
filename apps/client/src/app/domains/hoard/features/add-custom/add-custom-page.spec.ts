@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { HttpCatalogFactionsAdapter, HttpCatalogMinisAdapter, HttpCatalogPartsAdapter } from '../../../catalog/api';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { HttpPartsAdapter } from '../../infrastructure/http-parts-adapter';
@@ -13,7 +13,7 @@ describe('Add custom page', () => {
     addMinis = vi.fn<HttpMinisAdapter['add']>(async () => []);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'hoard/minis', children: [] }]),
         {
           provide: HttpMinisAdapter,
           useValue: {
@@ -124,5 +124,14 @@ describe('Add custom page', () => {
     expect(byTestId('add-custom-add-error')[0]?.textContent?.trim()).toBe(
       "Can't add the minis right now. Try again in a moment.",
     );
+  });
+
+  it('leads back to the minis of the hoard and adds nothing when the user cancels', async () => {
+    await typeName('Tankbusta');
+
+    await click('add-custom-cancel');
+
+    expect(TestBed.inject(Router).url).toBe('/hoard/minis');
+    expect(addMinis).not.toHaveBeenCalled();
   });
 });

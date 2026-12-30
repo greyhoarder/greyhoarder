@@ -21,8 +21,7 @@ the sidebar, as wide as the hoard, from top to bottom:
 1. A back link "Hoard" with a left chevron, leading to the Minis tab of
    the hoard; below it the title.
 2. After adding: the status bar (see Behavior).
-3. One bordered card on the card surface with rounded corners holding the
-   form, its fields stacked with a label each:
+3. The form, its fields stacked with a label each, without a card:
    1. The name: a text field; while typing, a list of suggestions below it
       with the groups "Your minis" and "From the catalog".
    2. The factions: the chosen factions as chips with a "×" each, and a
@@ -37,8 +36,8 @@ the sidebar, as wide as the hoard, from top to bottom:
       "Add a part", which opens the part picker below the tiles with the
       groups "Your parts" and the range of the chosen factions.
    5. The notes: a text area.
-   6. The last row: the mini stepper, and pushed to the right the primary
-      button. Both are `h-10`.
+4. The [bottom bar](../design-system.md#forms): the mini stepper on the
+   left, "Cancel" and the primary button on the right.
 
 ## Content
 
@@ -70,6 +69,7 @@ the sidebar, as wide as the hoard, from top to bottom:
 | Notes label | Notes |
 | Notes placeholder | Kitbash sources, what is still to do |
 | Mini stepper | − {n} minis +, "1 mini"; buttons: One mini less, One mini more |
+| Cancel | Cancel |
 | Add button | Add {n} minis, "Add 1 mini" |
 | Status bar | Added {n} × {name} ({status}) to your hoard. · Show minis · Dismiss (accessible name) |
 | Name missing | Give the minis a name. |
@@ -83,8 +83,8 @@ the sidebar, as wide as the hoard, from top to bottom:
 | Suggesting | Text in the name field | The suggestions whose name contains the text, at most 10 per group; a group without matches is left out |
 | Choosing a faction | "+ Faction" pressed | The faction search in a popover below "+ Faction", the field focused; Escape or a click outside closes it |
 | Name missing | "Add" pressed with an empty name | The name-missing message below the name field, announced to screen readers; nothing is added |
-| Added | Minis were added | The status bar above the card; the form keeps what was chosen |
-| Add failed | The server does not add the minis | The add-failed message in `destructive` above the card, announced to screen readers; the form keeps what was chosen |
+| Added | Minis were added | The status bar above the form; the form keeps what was chosen |
+| Add failed | The server does not add the minis | The add-failed message in `destructive` in the bottom bar, announced to screen readers; the form keeps what was chosen |
 
 ## Behavior
 
@@ -113,6 +113,8 @@ the sidebar, as wide as the hoard, from top to bottom:
   announced to screen readers.
 - The server adds the minis; the hoard is loaded again afterwards.
 - The stepper does not go below one mini.
+- "Cancel" and the back link lead to the Minis tab of the hoard without
+  adding anything, and without asking.
 
 ## Accessibility
 
@@ -129,7 +131,7 @@ the sidebar, as wide as the hoard, from top to bottom:
 `add-custom-add-faction`, `add-custom-faction-search`,
 `add-custom-faction-result`, `add-custom-faction-create`, `add-custom-status`, `add-custom-add-part`,
 `add-custom-notes`, `add-custom-less`, `add-custom-count`,
-`add-custom-more`, `add-custom-submit`, `add-custom-added`,
+`add-custom-more`, `add-custom-cancel`, `add-custom-submit`, `add-custom-added`,
 `add-custom-added-show`, `add-custom-added-dismiss`, `add-custom-add-error`
 (ADR-0013).
 

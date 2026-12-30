@@ -99,6 +99,18 @@ the next kit right away.
 - **Then** the user sees that the Boyz were added, and can add the
   Lootas as a box of their own
 
+### Requirement: Cancel adding
+
+The system SHALL let the user close an opened kit without adding sprues, and
+MUST NOT keep what they counted in it.
+
+#### Scenario: Changed their mind (ADD-SPRUES-09)
+
+- **Given** the user opened "Boyz" and counted 5 minis in a row
+- **When** the user cancels
+- **Then** the kit closes and no box is added; opened again, every row shows
+  none
+
 ### Requirement: Nothing is added on failure
 
 The system MUST NOT add any box when adding fails, and SHALL keep what

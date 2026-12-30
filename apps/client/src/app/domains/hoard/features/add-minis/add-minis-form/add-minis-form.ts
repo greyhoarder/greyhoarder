@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { hobbyStatuses } from '@greyhoarder/domain/hoard';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { MinisAddition } from '../../../application/minis/minis-addition';
@@ -21,6 +21,7 @@ import { StatusChoice } from '../../../ui/status-choice/status-choice';
       (chose)="addition.status.set($event)"
     />
     <app-part-tiles
+      [isField]="true"
       [parts]="addition.parts()"
       [isPickerOpen]="addition.isPickerOpen()"
       [source]="addition.partSource()"
@@ -33,25 +34,39 @@ import { StatusChoice } from '../../../ui/status-choice/status-choice';
     />
     <div class="flex flex-wrap items-center gap-3 border-t pt-4">
       <app-minis-stepper testId="add-minis" [count]="addition.count()" (changed)="addition.changeCount($event)" />
-      <button
-        hlmBtn
-        type="button"
-        class="ml-auto h-10 text-sm font-semibold"
-        data-testid="add-minis-submit"
-        [disabled]="addition.isAdding()"
-        (click)="addition.add()"
-      >
-        {{ addition.addLabel() }}
-      </button>
+      <div class="ml-auto flex items-center gap-3">
+        <button
+          hlmBtn
+          variant="ghost"
+          type="button"
+          class="h-10 px-4 text-sm"
+          data-testid="add-minis-cancel"
+          (click)="cancelled.emit()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          class="h-10 px-4 text-sm font-semibold"
+          data-testid="add-minis-submit"
+          [disabled]="addition.isAdding()"
+          (click)="addition.add()"
+        >
+          {{ addition.addLabel() }}
+        </button>
+      </div>
     </div>
   `,
-  host: { class: '@container/main flex flex-col gap-4 px-3 pb-4 sm:px-5' },
+  host: { class: '@container/main flex flex-col gap-6 px-3 pb-4 sm:px-5' },
 })
 export class AddMinisForm {
   protected readonly addition = inject(MinisAddition);
 
   /** The kit the mini comes from, for "From the kit · {kit}" in the part picker. */
   readonly kit = input.required<string>();
+
+  readonly cancelled = output();
 
   /** Minis on the sprue always belong to a box. */
   protected readonly statuses = hobbyStatuses.filter((status) => status !== 'sprue');

@@ -12,6 +12,7 @@ import { lucideChevronLeft } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
 import { ROLE_LABELS } from '../../models/role-labels';
 import { PasswordStrengthMeter } from '../../ui/password-strength/password-strength';
@@ -20,10 +21,10 @@ import { UsernameTakenError } from '../../util/username-taken.error';
 /** A new account: username, role and first password (docs/use-cases/add-accounts.md). */
 @Component({
   selector: 'app-add-user-page',
-  imports: [HlmButton, HlmFieldImports, HlmInput, NgIcon, PasswordStrengthMeter, RouterLink],
+  imports: [BottomBar, HlmButton, HlmFieldImports, HlmInput, NgIcon, PasswordStrengthMeter, RouterLink],
   providers: [provideIcons({ lucideChevronLeft })],
   templateUrl: './add-user-page.html',
-  host: { class: 'flex max-w-sm flex-col gap-5' },
+  host: { class: 'flex flex-1 flex-col gap-4' },
 })
 export class AddUserPage {
   private readonly accounts = inject(HttpAccountsAdapter);

@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBox, lucideCheck, lucideChevronDown, lucideSplit } from '@ng-icons/lucide';
 import { provideBrnPopoverDefaultOptions } from '@spartan-ng/brain/popover';
@@ -34,6 +34,7 @@ interface ArmyChoice {
     <!-- The button lies behind the header, so the choice of armies in it stays a button of its own. -->
     <div class="relative">
       <button
+        #header
         type="button"
         class="absolute inset-0 rounded-xl transition-colors not-aria-expanded:hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         data-testid="add-box-kit"
@@ -147,6 +148,7 @@ interface ArmyChoice {
         [onlyArmy]="onlyArmy()"
         (wholeBoxChosen)="onlyArmy.set(undefined)"
         (add)="add.emit($event)"
+        (cancelled)="cancel()"
       />
     }
   `,
@@ -172,6 +174,7 @@ export class KitCard {
   readonly toggled = output();
   readonly add = output<BoxesToAdd>();
 
+  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
   protected readonly formId = `add-box-form-${KitCard.nextId++}`;
   protected readonly armies = computed(() => armiesText(factionNamesOf(this.kit().factionIds, this.factionNames())));
   /** Takes only one army of the kit, e.g. when the box is shared; none takes the whole box. */
@@ -195,4 +198,10 @@ export class KitCard {
   protected readonly owned = computed(() =>
     this.ownedBoxes() === 1 ? '1 box in your hoard' : `${this.ownedBoxes()} boxes in your hoard`,
   );
+
+  /** Closes the card; its header takes the focus, as the button goes with the form. */
+  protected cancel(): void {
+    this.toggled.emit();
+    this.header().nativeElement.focus();
+  }
 }
