@@ -21,6 +21,11 @@ below.
 | [Add minis](add-minis.md) | `/hoard/add/minis` | `hoard` |
 | [Add custom](add-custom.md) | `/hoard/add/custom` | `hoard` |
 | [Workbench](workbench.md) | `/workbench` | `hoard` |
+| [Painting](painting.md) | `/painting/recipes`, `/painting/schemes` | `painting` |
+| [Recipe](recipe.md) | `/painting/recipes/:id` | `painting` |
+| [Recipe form](recipe-form.md) | `/painting/recipes/new`, `/painting/recipes/:id/edit` | `painting` |
+| [Scheme](scheme.md) | `/painting/schemes/:id` | `painting` |
+| [Scheme form](scheme-form.md) | `/painting/schemes/new`, `/painting/schemes/:id/edit` | `painting` |
 | [Profile](profile.md) | `/profile`, `/profile/password` | `auth` |
 | [Settings](settings.md) | `/settings/general`, `/settings/users`, `/settings/users/add` | app level |
 | [Shell](shell.md) | every route behind the login | app level |

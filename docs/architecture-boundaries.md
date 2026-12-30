@@ -46,9 +46,12 @@ _(derived from [ADR-0006](adr/0006-monorepo-with-shared-domain-code.md),
   client.
 - `hoard`: boxes, kits, minis, the vocabulary of parts and the
   workbench of each user (see [docs/domains/hoard.md](domains/hoard.md)).
-- `catalog`: the kits and factions of the community catalog, their import
-  and the queries for them (see
+- `catalog`: the kits, factions and paints of the community catalog, their
+  import and the queries for them (see
   [docs/domains/catalog.md](domains/catalog.md)).
+- `painting`: the painting recipes of each user, with their steps and
+  paints, the schemes that give each area of a mini its recipe, and the
+  user's own paints.
 - Domains live in `apps/client/src/app/domains/<domain>/` and
   `apps/server/src/domains/<domain>/`, with the same name in both apps.
 - New domains are created only on explicit request. A new domain and its
@@ -70,6 +73,7 @@ _(derived from [ADR-0004](adr/0004-domain-slicing.md),
 - `dashboard` depends only on `auth` (the signed-in user) and `hoard`
   (what it shows about the hoard).
 - `hoard` depends only on `catalog` (reading catalog kits and factions).
+- `painting` depends only on `catalog` (reading catalog paints).
 - `catalog` depends on no other domain.
 - `auth` depends only on `users`. It reads and writes password hashes only
   through `users/api`; no other domain receives a hash.

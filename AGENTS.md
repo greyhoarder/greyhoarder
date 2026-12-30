@@ -10,9 +10,9 @@ desktop and mobile; the backend is a NestJS API. Both run as a Docker
 Compose stack (server, MongoDB, Redis) on the user's own hardware, shared by
 a household with local accounts.
 
-**Current scope:** boxes, the minis they contain, and per-mini hobby status.
-Army lists, painting recipes and rules data come later and must not shape the
-core data model prematurely.
+**Current scope:** boxes, the minis they contain, per-mini hobby status, and
+painting recipes and schemes. Army lists and rules data come later and must
+not shape the core data model prematurely.
 
 ## Architecture
 

@@ -43,7 +43,7 @@ row. It cannot be collapsed there.
 
 | Element | Text or content |
 |---------|-----------------|
-| Main entries | Dashboard, Hoard, Workbench, Paints, Armies |
+| Main entries | Dashboard, Hoard, Workbench, Painting, Armies |
 | Bottom entry | Settings |
 | Role | Admin / Member |
 | Sign-out entry | Sign out |
@@ -56,9 +56,9 @@ Each entry has an outline icon before its label.
 | State | When | What the user sees |
 |-------|------|--------------------|
 | Current entry | Its page is open | Entry on the accent background, icon in gold |
-| Not available yet | The entry's screen does not exist | Entry dimmed with a small lock after its label (collapsed: on the corner of its icon), not a link; its tooltip and screen readers say "{label}: not available yet" (currently all but Dashboard, Hoard and Settings) |
+| Not available yet | The entry's screen does not exist | Entry dimmed with a small lock after its label (collapsed: on the corner of its icon), not a link; its tooltip and screen readers say "{label}: not available yet" (currently only Armies) |
 | Collapsed | Collapse button pressed (wide screens only) | Only icons; each entry shows its label as a tooltip; the sidebar stays collapsed until it is expanded or the page is reloaded |
-| Signed out | "Sign out" pressed | The session ends and the user is taken to the [login](login.md) |
+| Signed out | "Sign out" pressed | The session ends and the user is taken to the [login](login.md). A page with something unsaved asks first; when the user stays, they stay signed in |
 
 ## Behavior
 
@@ -78,4 +78,4 @@ button (ADR-0013).
 - Whether the sidebar opens as a drawer on narrow screens instead of the
   bar.
 - Whether the collapsed state is remembered across reloads.
-- Whether Paints and Armies stay in the list before they are in scope.
+- Whether Armies stays in the list before it is in scope.

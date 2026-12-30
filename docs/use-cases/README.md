@@ -32,6 +32,8 @@ use case you build or change; how its screens look is in
 | `OVERVIEW` | [See progress by faction](progress-by-faction.md) | Draft |
 | `PHOTOS` | [Add photos to minis and boxes](add-photos.md) | Approved |
 | `WORKBENCH` | [Work through the workbench](work-on-the-workbench.md) | Approved |
+| `RECIPES` | [Write painting recipes](write-recipes.md) | Approved |
+| `SCHEMES` | [Put together painting schemes](put-together-schemes.md) | Approved |
 | `GAME-SYSTEMS` | [Choose the offered game systems](offer-game-systems.md) | Planned |
 | `SET-UP-BASICS` | [Choose the basic settings while setting up](set-up-the-basics.md) | Planned |
 | `LOADOUTS` | [Give minis a loadout](use-loadouts.md) | Planned |
