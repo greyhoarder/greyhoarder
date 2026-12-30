@@ -1,10 +1,11 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { matchesBoxFilter, matchesBoxSearch } from './box-filter';
 import { toBoxRows } from './box-row';
 import { sortBoxes } from './box-sort';
 import { BoxesStore } from '../../data/boxes-store';
 import { FactionNames } from '../faction-names';
 import { MinisStore } from '../../data/minis-store';
+import { sinceSignIn } from '../../../../shared/session/sign-ins';
 import { toggled } from '../../util/selection';
 
 /**
@@ -24,10 +25,10 @@ export class BoxesList {
   readonly isLoading = computed(() => this.boxesStore.isLoading() || this.minisStore.isLoading());
   readonly hasFailed = computed(() => this.boxesStore.hasFailed() || this.minisStore.hasFailed());
 
-  readonly query = signal('');
-  readonly factionFilter = signal<ReadonlySet<string>>(new Set());
-  readonly progressFilter = signal<ReadonlySet<string>>(new Set());
-  readonly tagFilter = signal<ReadonlySet<string>>(new Set());
+  readonly query = sinceSignIn(() => '');
+  readonly factionFilter = sinceSignIn<ReadonlySet<string>>(() => new Set());
+  readonly progressFilter = sinceSignIn<ReadonlySet<string>>(() => new Set());
+  readonly tagFilter = sinceSignIn<ReadonlySet<string>>(() => new Set());
   readonly isFiltered = computed(() =>
     [this.factionFilter(), this.progressFilter(), this.tagFilter()].some((filter) => filter.size > 0),
   );
@@ -49,7 +50,7 @@ export class BoxesList {
     ),
   );
 
-  readonly selectedIds = signal<ReadonlySet<string>>(new Set());
+  readonly selectedIds = sinceSignIn<ReadonlySet<string>>(() => new Set());
   /** Selection mode lasts while at least one box is selected. */
   readonly isSelecting = computed(() => this.selectedIds().size > 0);
 
@@ -70,5 +71,11 @@ export class BoxesList {
 
   select(id: string, isSelected: boolean): void {
     this.selectedIds.update((ids) => toggled(ids, id, isSelected));
+  }
+
+  /** Fetches everything the list shows again; until it is there, the previous state stays. */
+  reload(): void {
+    this.boxesStore.reload();
+    this.minisStore.reload();
   }
 }

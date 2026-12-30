@@ -69,6 +69,10 @@ export class AddBoxPage {
     return this.boxesStore.boxes().filter((box) => isFromKit(box, kit)).length;
   }
 
+  constructor() {
+    this.boxesStore.reload();
+  }
+
   protected search(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
       this.query.set(event.target.value);

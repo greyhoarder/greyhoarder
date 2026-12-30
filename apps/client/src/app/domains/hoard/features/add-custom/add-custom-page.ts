@@ -48,6 +48,7 @@ export class AddCustomPage {
 
   constructor() {
     this.addition.start();
+    this.addition.reload();
   }
 
   protected changeName(name: string): void {

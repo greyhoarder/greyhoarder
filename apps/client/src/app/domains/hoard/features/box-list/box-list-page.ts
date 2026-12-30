@@ -60,6 +60,10 @@ export class BoxListPage {
     return `${boxes.length} ${boxes.length === 1 ? 'box' : 'boxes'} · ${sprue} minis still on the sprue`;
   });
 
+  constructor() {
+    this.store.reload();
+  }
+
   protected select({ box, isSelected }: BoxSelection): void {
     this.store.select(box.id, isSelected);
   }

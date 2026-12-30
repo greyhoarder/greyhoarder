@@ -94,6 +94,10 @@ export class MiniListPage {
     void this.router.navigate(['/hoard/minis/edit'], { queryParams: { ids: ids.join(',') } });
   }
 
+  constructor() {
+    this.store.reload();
+  }
+
   protected async deleteSelected(): Promise<void> {
     const { isDeleted, emptiedBoxIds } = await this.deletion.confirm();
 

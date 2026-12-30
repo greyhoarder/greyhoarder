@@ -63,6 +63,8 @@ export class HoardLayout {
   protected readonly changedText = changedText;
 
   constructor() {
+    this.minis.reload();
+
     // Told once on coming back to the hoard; leaving it ends that.
     inject(DestroyRef).onDestroy(() => this.changedNotice.dismiss());
   }

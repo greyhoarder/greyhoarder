@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, resource } from '@angular/core';
 import type { Box } from '@greyhoarder/domain/hoard';
+import { SignIns } from '../../../shared/session/sign-ins';
 import { HttpBoxesAdapter } from '../infrastructure/http-boxes-adapter';
 
 /** The boxes of the hoard as the server has them, shared by adding boxes and the lists of the hoard. */
@@ -7,7 +8,7 @@ import { HttpBoxesAdapter } from '../infrastructure/http-boxes-adapter';
 export class BoxesStore {
   private readonly adapter = inject(HttpBoxesAdapter);
 
-  private readonly loaded = resource({ loader: () => this.adapter.list() });
+  private readonly loaded = resource({ params: inject(SignIns).latest, loader: () => this.adapter.list() });
 
   /** Empty until loaded; keeps the previous boxes while reloading. */
   readonly boxes = computed<readonly Box[]>(() => (this.loaded.hasValue() ? this.loaded.value().boxes : []));

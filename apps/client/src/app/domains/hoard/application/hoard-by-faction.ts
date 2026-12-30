@@ -44,4 +44,9 @@ export class HoardByFaction {
           (a.name ?? '').localeCompare(b.name ?? ''),
       );
   });
+
+  /** Fetches the minis again; until they are there, the previous ones stay counted. */
+  reload(): void {
+    this.minisStore.reload();
+  }
 }

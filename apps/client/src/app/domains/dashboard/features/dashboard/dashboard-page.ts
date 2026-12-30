@@ -45,6 +45,10 @@ export class DashboardPage {
 
   protected readonly dotClasses = STATUS_COLORS;
 
+  constructor() {
+    this.hoard.reload();
+  }
+
   protected minisLine(miniCount: number, paintedCount: number): string {
     return `${miniCount === 1 ? '1 mini' : `${miniCount} minis`} · ${paintedCount} painted`;
   }

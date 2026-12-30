@@ -88,6 +88,19 @@ client. The rules for both apps and `libs/` are in
 
 _(derived from [ADR-0014](adr/0014-layers-within-a-domain.md))_
 
+## When data loads
+
+- Data only one view shows is a `resource` of that view. Data several views
+  show lives in a store.
+- A routed page calls `reload()` when it opens, on the stores it shows or on
+  the `application/` class that joins them, and on no others.
+- A store has `SignIns.latest` (`shared/session/`) as the parameter of its
+  `resource`, so it starts empty with every sign-in.
+- A form takes in newer data only as long as nothing was entered.
+- No listeners on the browser tab and no polling to keep data current.
+
+_(derived from [ADR-0030](adr/0030-client-data-refreshes-when-a-view-opens.md))_
+
 ## App level on the client
 
 - Besides `shared/` (see "Shared code" in architecture-boundaries.md), code

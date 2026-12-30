@@ -42,6 +42,10 @@ export class AddMinisPage {
     this.matches.hasValue() ? toMiniOffers(this.matches.value(), this.minisStore.minis()) : [],
   );
 
+  constructor() {
+    this.addition.reload();
+  }
+
   protected search(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
       this.query.set(event.target.value);

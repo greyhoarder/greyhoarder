@@ -76,6 +76,8 @@ export class EditMinisPage {
   });
 
   constructor() {
+    this.minisList.reload();
+
     effect(() =>
       this.editor.ids.set(
         this.ids()

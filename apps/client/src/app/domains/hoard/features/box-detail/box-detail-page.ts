@@ -397,6 +397,10 @@ export class BoxDetailPage {
   }
 
   constructor() {
+    this.boxes.reload();
+    this.minis.reload();
+    this.parts.reload();
+
     // Told once on coming back to the box; leaving it ends that.
     inject(DestroyRef).onDestroy(() => this.changedNotice.dismiss());
 

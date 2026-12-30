@@ -120,6 +120,10 @@ export class WorkbenchPage {
     return card.minis.map((mini) => mini.id);
   }
 
+  constructor() {
+    this.list.reload();
+  }
+
   protected search(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
       this.query.set(event.target.value);

@@ -526,6 +526,13 @@ export class MiniEditor {
         : { name: part.name, isSwappable: false };
     });
   }
+
+  /** Fetches everything the editor shows again; until it is there, the previous state stays. */
+  reload(): void {
+    this.minisStore.reload();
+    this.boxesStore.reload();
+    this.partsStore.reload();
+  }
 }
 
 function toPartChange(part: PartDraft): PartChange {

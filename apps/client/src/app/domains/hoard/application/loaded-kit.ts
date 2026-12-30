@@ -17,7 +17,8 @@ export function loadedKit(reference: () => BoxKitReference | undefined): LoadedK
   const catalogKits = inject(HttpKitsAdapter);
 
   const loaded = resource({
-    params: reference,
+    // The box loads again with every view; the same version of the kit doesn't.
+    params: computed(reference, { equal: (a, b) => a?.id === b?.id && a?.version === b?.version }),
     loader: async ({ params: { id, version } }): Promise<Kit | undefined> => {
       const { kits, containedKits } = await catalogKits.find(id, version);
 

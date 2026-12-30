@@ -104,4 +104,21 @@ test.describe('Hoard', () => {
     await expect(rows).toHaveCount(before - 2);
     await expect(page.getByTestId('hoard-selection-bar')).toHaveCount(0);
   });
+
+  test('shows a box added on another device when the boxes are opened again', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/hoard/boxes`);
+    await expect(page.getByTestId('hoard-box-empty')).toBeVisible();
+    const added = await page.request.post(`${signedIn.url}/api/hoard/boxes`, {
+      data: { kitId: 'games-workshop/warhammer-40000/orks/boyz-2026', boxes: 1, tags: [], addedOn: '2026-10-25' },
+      headers: { Origin: signedIn.url },
+    });
+    expect(added.ok()).toBe(true);
+
+    await page.getByTestId('shell-nav-dashboard').click();
+    await expect(page.getByTestId('dashboard-greeting')).toBeVisible();
+    await page.getByTestId('shell-nav-hoard').click();
+    await page.getByTestId('hoard-tab-boxes').click();
+
+    await expect(page.getByTestId('hoard-box')).toHaveCount(1);
+  });
 });

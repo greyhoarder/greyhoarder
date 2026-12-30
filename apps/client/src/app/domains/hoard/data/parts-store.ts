@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, resource } from '@angular/core';
+import { SignIns } from '../../../shared/session/sign-ins';
 import { HttpPartsAdapter } from '../infrastructure/http-parts-adapter';
 import type { VocabularyPart } from '../models/part-options';
 
@@ -7,7 +8,7 @@ import type { VocabularyPart } from '../models/part-options';
 export class PartsStore {
   private readonly adapter = inject(HttpPartsAdapter);
 
-  private readonly loaded = resource({ loader: () => this.adapter.list() });
+  private readonly loaded = resource({ params: inject(SignIns).latest, loader: () => this.adapter.list() });
 
   /** Empty until loaded, and when it can't be loaded: minis then show no part names. */
   readonly parts = computed<readonly VocabularyPart[]>(() => (this.loaded.hasValue() ? this.loaded.value() : []));

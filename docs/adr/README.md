@@ -40,3 +40,4 @@ update the guide.
 | 0027 | [Use-case specs with acceptance criteria](0027-use-case-specs-with-acceptance-criteria.md)               | Proposed |
 | 0028 | [Translations with Transloco](0028-translations-with-transloco.md)                                       | Proposed |
 | 0029 | [Events between domains live in shared code](0029-shared-events-between-domains.md)                      | Proposed |
+| 0030 | [Client data refreshes when a view opens](0030-client-data-refreshes-when-a-view-opens.md)               | Proposed |

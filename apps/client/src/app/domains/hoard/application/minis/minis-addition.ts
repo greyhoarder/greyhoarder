@@ -171,6 +171,12 @@ export class MinisAddition {
     };
   }
 
+  /** Fetches the user's minis and parts again; until they are there, the previous ones stay. */
+  reload(): void {
+    this.minisStore.reload();
+    this.partsStore.reload();
+  }
+
   /** The vocabulary loads anew only when parts were added to it by name. */
   private reloadHoard(minis: MinisToAdd): void {
     this.minisStore.reload();

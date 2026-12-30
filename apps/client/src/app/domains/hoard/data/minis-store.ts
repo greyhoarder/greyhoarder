@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, resource } from '@angular/core';
 import type { Mini } from '@greyhoarder/domain/hoard';
+import { SignIns } from '../../../shared/session/sign-ins';
 import { HttpMinisAdapter } from '../infrastructure/http-minis-adapter';
 
 /** The minis of the hoard as the server has them, shared by adding boxes and the lists of the hoard. */
@@ -7,7 +8,7 @@ import { HttpMinisAdapter } from '../infrastructure/http-minis-adapter';
 export class MinisStore {
   private readonly adapter = inject(HttpMinisAdapter);
 
-  private readonly loaded = resource({ loader: () => this.adapter.list() });
+  private readonly loaded = resource({ params: inject(SignIns).latest, loader: () => this.adapter.list() });
 
   /** Empty until loaded; keeps the previous minis while reloading. */
   readonly minis = computed<readonly Mini[]>(() => (this.loaded.hasValue() ? this.loaded.value().minis : []));

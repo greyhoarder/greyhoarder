@@ -1,5 +1,6 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { hasReached, isGone } from '@greyhoarder/domain/hoard';
+import { sinceSignIn } from '../../../../shared/session/sign-ins';
 import { toggled } from '../../util/selection';
 import { MiniSelection } from './mini-selection';
 import { BoxesStore } from '../../data/boxes-store';
@@ -41,10 +42,10 @@ export class MinisList {
   readonly isLoading = computed(() => this.minisStore.isLoading() || this.boxesStore.isLoading());
   readonly hasFailed = computed(() => this.minisStore.hasFailed() || this.boxesStore.hasFailed());
 
-  readonly query = signal('');
-  readonly factionFilter = signal<ReadonlySet<string>>(new Set());
-  readonly statusFilter = signal<ReadonlySet<string>>(new Set());
-  readonly boxFilter = signal<ReadonlySet<string>>(new Set());
+  readonly query = sinceSignIn(() => '');
+  readonly factionFilter = sinceSignIn<ReadonlySet<string>>(() => new Set());
+  readonly statusFilter = sinceSignIn<ReadonlySet<string>>(() => new Set());
+  readonly boxFilter = sinceSignIn<ReadonlySet<string>>(() => new Set());
   readonly isFiltered = computed(() =>
     [this.factionFilter(), this.statusFilter(), this.boxFilter()].some((filter) => filter.size > 0),
   );
@@ -86,11 +87,11 @@ export class MinisList {
   }
 
   /** Group cards stay open while the search or the filters change, and when coming back. */
-  readonly openGroupIds = signal<ReadonlySet<string>>(new Set());
+  readonly openGroupIds = sinceSignIn<ReadonlySet<string>>(() => new Set());
 
-  private readonly selection = new MiniSelection();
-  readonly selectedIds = this.selection.selectedIds.asReadonly();
-  readonly isSelecting = this.selection.isSelecting;
+  private readonly selection = sinceSignIn(() => new MiniSelection());
+  readonly selectedIds = computed(() => this.selection().selectedIds());
+  readonly isSelecting = computed(() => this.selection().isSelecting());
   readonly selectedCount = computed(() => countMinis(this.rows().filter((row) => this.selectedIds().has(row.id))));
 
   resetFilters(): void {
@@ -101,11 +102,11 @@ export class MinisList {
 
   /** Ends selection mode; nothing stays selected. */
   finishSelecting(): void {
-    this.selection.finish();
+    this.selection().finish();
   }
 
   selectAll(): void {
-    this.selection.selectAll(this.visibleRows().map((row) => row.id));
+    this.selection().selectAll(this.visibleRows().map((row) => row.id));
   }
 
   toggleGroup(id: string): void {
@@ -113,6 +114,13 @@ export class MinisList {
   }
 
   select(id: string, isSelected: boolean): void {
-    this.selection.select(id, isSelected);
+    this.selection().select(id, isSelected);
+  }
+
+  /** Fetches everything the list shows again; until it is there, the previous state stays. */
+  reload(): void {
+    this.minisStore.reload();
+    this.boxesStore.reload();
+    this.partsStore.reload();
   }
 }

@@ -186,7 +186,11 @@ export class MiniDetailPage {
   protected readonly formatDate = formatDate;
 
   constructor() {
-    effect(() => this.editor.miniId.set(this.id()));
+    // Another mini, e.g. the one that got its parts, opens in the same page.
+    effect(() => {
+      this.editor.miniId.set(this.id());
+      this.editor.reload();
+    });
     effect(() => {
       const name = this.editor.name();
 
