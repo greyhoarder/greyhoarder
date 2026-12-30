@@ -21,7 +21,7 @@
       type="text"
       maxlength="100"
       placeholder="The surface, e.g. Ork skin or Old metal"
-      class="h-10 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       data-testid="recipe-form-name"
       [value]="name()"
       [attr.aria-invalid]="isNameMissing() || isNameTaken()"
@@ -49,16 +49,16 @@
           <div class="flex items-center gap-2 pr-3">
             <button
               type="button"
-              class="flex min-w-0 flex-1 items-center gap-4 p-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              class="flex min-w-0 flex-1 items-center gap-4 px-4 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
               data-testid="recipe-form-step-toggle"
               [attr.aria-expanded]="isOpen"
               (click)="toggle(item.key)"
             >
               <span class="w-4 shrink-0 text-right text-muted-foreground tabular-nums">{{ $index + 1 }}</span>
-              <app-step-surface class="hidden h-12 w-20 shrink-0 rounded-lg sm:block" [steps]="stepsUpTo($index)" />
+              <app-step-surface class="hidden h-7 w-14 shrink-0 rounded-md sm:block" [steps]="stepsUpTo($index)" />
               <span class="flex min-w-0 flex-1 flex-col gap-1">
                 <span>
-                  <span class="font-semibold">{{ techniqueTexts[step.technique].label }}</span>
+                  <span class="font-semibold">{{ techniqueLabels[step.technique] }}</span>
                   @if (!step.paint) {
                     <span class="text-muted-foreground"> · No paint yet</span>
                   } @else if (step.place) {
@@ -141,9 +141,7 @@
     </button>
   </section>
 
-  <div
-    class="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background p-4 sm:-mx-8 sm:-mb-8 sm:px-8 lg:-mx-10 lg:-mb-10 lg:px-10"
-  >
+  <div appBottomBar>
     @if (hasSaveFailed()) {
       <p class="w-full text-sm text-destructive" role="alert" data-testid="recipe-form-save-error">
         Can't save the recipe right now. Try again in a moment.

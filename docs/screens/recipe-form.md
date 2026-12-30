@@ -10,7 +10,7 @@
 
 Writing down a recipe step by step, or changing one. The form shows what
 each technique does and finds the paints, so a recipe is written in a
-minute and beginners learn the terms on the way.
+minute.
 
 ## Layout
 
@@ -18,7 +18,7 @@ Inside the [shell](shell.md), one content column over the full width beside
 the sidebar, from top to bottom:
 
 1. A back link with a left chevron; below it the title.
-2. The name: a text field.
+2. The name: a text field over the full width.
 3. "Steps": one bordered card per step, at most one unfolded.
    1. Its head: number, the [surface](recipe.md#layout) after this step,
       technique with place, paints, a chevron; then two icon buttons to
@@ -26,8 +26,7 @@ the sidebar, from top to bottom:
       and put the two buttons one above the other.
    2. Unfolded, below a border:
       1. "Technique": nine tiles, each with a small surface showing the
-         technique in the color of the step's paint, and its name; below
-         them the explanation of the chosen technique.
+         technique in the color of the step's paint, and its name.
       2. "Paint": the chosen paint as a chip with a "×", then the dashed
          chip "Mix in another paint"; with a second paint its chip after a
          "+", and a stepper for the parts of each paint. Below them the
@@ -35,7 +34,7 @@ the sidebar, from top to bottom:
       3. "Where" and "Note": two text fields side by side.
       4. "Remove step".
 4. "Add a step": a dashed button over the full width.
-5. A bar that stays at the bottom of the window: "Cancel" and the primary
+5. The [bottom bar](../design-system.md#forms): "Cancel" and the primary
    button "Save recipe", on the right.
 
 The **paint picker** is a bordered box: the search field, the kinds of
@@ -98,20 +97,6 @@ meanwhile.
 | Delete paint failed | Can't delete right now. Try again in a moment. |
 | Save failed | Can't save the recipe right now. Try again in a moment. |
 
-The techniques and their explanations:
-
-| Technique | Explanation |
-|-----------|-------------|
-| Basecoat | Covers the whole area. Two thin coats rather than one thick one; let each dry. |
-| Wash | Flows into the recesses and darkens them. Lift pools off with a damp brush, then let it dry completely. |
-| Layer | Thin paint on the raised areas only. Leave the shade visible in the recesses. |
-| Blend | Work two wet colors into each other, so no edge shows between them. |
-| Glaze | Very thin, see-through coats that shift the color or smooth a transition. |
-| Contrast coat | One generous coat over a light primer. It shades itself; lift pools before they dry. |
-| Drybrush | Wipe the brush almost clean, then flick it across the texture. Only raised detail catches paint. |
-| Edge highlight | A fine line along the sharpest edges, with the side of the brush. |
-| Sponge | Dab with a torn bit of foam for chips, dirt and rust. Go easy. |
-
 ## States
 
 | State | When | What the user sees |
@@ -129,7 +114,7 @@ The techniques and their explanations:
 | Name taken | The user has another recipe of that name | After "Save recipe", the name-taken message below the name; nothing is saved |
 | Leaving | The form is left with something changed | The leave dialog |
 | Saving | "Save recipe" pressed | The button shows the busy stripes |
-| Save failed | The server does not save | The save-failed message in `destructive` above the bar; everything entered stays |
+| Save failed | The server does not save | The save-failed message in `destructive` in the bar; everything entered stays |
 
 ## Behavior
 
@@ -160,7 +145,7 @@ The techniques and their explanations:
 
 - The head of a step is a button that says whether it is unfolded.
 - The techniques are a radio group named "Technique", used with the arrow
-  keys; the explanation of the chosen one is announced.
+  keys.
 - The kinds and the paints found are toggle buttons; the tick is not the
   only sign of the chosen paint.
 - Moving a step keeps the focus on its button and announces the new place.
@@ -178,7 +163,7 @@ The techniques and their explanations:
 `recipe-form-step`, `recipe-form-step-toggle`, `recipe-form-step-up`,
 `recipe-form-step-down`, `recipe-form-add-step`, `recipe-form-no-steps`,
 `recipe-form-cancel`, `recipe-form-save`, `recipe-form-save-error`,
-`step-technique`, `step-technique-hint`, `step-paint`,
+`step-technique`, `step-paint`,
 `step-paint-remove`, `step-paint-missing`, `step-mix`, `step-ratio`,
 `step-ratio-less`, `step-ratio-more`, `step-place`, `step-note`,
 `step-remove`, `paint-search`, `paint-search-hint`, `paint-kind`,

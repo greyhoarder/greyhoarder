@@ -64,14 +64,8 @@ have two recipes of the same name, ignoring case.
 
 The system SHALL let the user choose one technique per step, of Basecoat,
 Wash, Layer, Blend, Glaze, Drybrush, Edge highlight, Sponge and Contrast
-coat, with a short explanation of each. A step SHALL have one or two
-paints, and MAY say where the paint goes and carry a note.
-
-#### Scenario: What a technique means (RECIPES-04)
-
-- **Given** the user adds a step
-- **When** the user chooses Drybrush
-- **Then** a short explanation says how to drybrush
+coat. A step SHALL have one or two paints, and MAY say where the paint goes
+and carry a note.
 
 #### Scenario: Where and how (RECIPES-05)
 

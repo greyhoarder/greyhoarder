@@ -12,7 +12,7 @@ import { PaintList } from '../../ui/paint-list/paint-list';
 import { RecipeRamp } from '../../ui/recipe-ramp/recipe-ramp';
 import { StepPaints } from '../../ui/step-paints/step-paints';
 import { StepSurface } from '../../ui/step-surface/step-surface';
-import { TECHNIQUE_TEXTS } from '../../util/technique-texts';
+import { TECHNIQUE_LABELS } from '../../util/technique-labels';
 
 /** One recipe to read while painting (docs/screens/recipe.md). */
 @Component({
@@ -31,7 +31,7 @@ export class RecipeDetailPage {
   /** From the address. */
   readonly id = input.required<string>();
 
-  protected readonly techniqueTexts = TECHNIQUE_TEXTS;
+  protected readonly techniqueLabels = TECHNIQUE_LABELS;
   protected readonly recipe = computed(() => this.store.recipes().find((recipe) => recipe.id === this.id()));
   protected readonly paints = computed(() => {
     const recipe = this.recipe();

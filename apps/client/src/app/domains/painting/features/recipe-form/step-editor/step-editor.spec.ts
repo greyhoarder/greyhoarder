@@ -58,16 +58,6 @@ describe('Step editor', () => {
     };
   }
 
-  it('explains the chosen technique', async () => {
-    const { all, click, step } = await edit({ technique: 'basecoat' }, ORK_FLESH);
-    const drybrush = all('step-technique').find((tile) => tile.textContent.trim() === 'Drybrush');
-
-    await click(drybrush);
-
-    expect(step().technique).toBe('drybrush');
-    expect(all('step-technique-hint')[0]?.textContent).toContain('Wipe the brush almost clean');
-  });
-
   it('keeps the place and the note of a step', async () => {
     const { enter, step } = await edit({ technique: 'wash', paint: ORK_FLESH }, ORK_FLESH);
 

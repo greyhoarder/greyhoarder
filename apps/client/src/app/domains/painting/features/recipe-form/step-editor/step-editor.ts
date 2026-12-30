@@ -12,7 +12,7 @@ import {
 } from '@greyhoarder/domain/painting';
 import { PaintSwatch } from '../../../ui/paint-swatch/paint-swatch';
 import { StepSurface } from '../../../ui/step-surface/step-surface';
-import { TECHNIQUE_TEXTS } from '../../../util/technique-texts';
+import { TECHNIQUE_LABELS } from '../../../util/technique-labels';
 import { PaintPicker } from '../paint-picker/paint-picker';
 
 /** Tells the fields of several editors apart. */
@@ -49,7 +49,7 @@ export class StepEditor {
   protected readonly maxParts = MAX_PARTS;
 
   protected readonly id = `step-editor-${nextId++}`;
-  protected readonly techniqueTexts = TECHNIQUE_TEXTS;
+  protected readonly techniqueLabels = TECHNIQUE_LABELS;
   /** Every technique with the paint of the step, so the choice shows what it would do. */
   protected readonly techniqueOptions = computed(() => {
     const { paint, mix } = this.step();

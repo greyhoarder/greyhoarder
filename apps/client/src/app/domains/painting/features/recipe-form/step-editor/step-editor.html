@@ -11,7 +11,7 @@
           #tile
           type="button"
           role="radio"
-          class="flex min-w-0 flex-col gap-1.5 rounded-lg border p-1.5 text-center text-xs transition-colors hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-checked:border-primary aria-checked:bg-primary/10 aria-checked:font-medium"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-1.5 text-center text-xs transition-colors hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-checked:border-primary aria-checked:bg-primary/10 aria-checked:font-medium"
           data-testid="step-technique"
           [attr.aria-checked]="option.technique === step().technique"
           [tabIndex]="option.technique === step().technique ? 0 : -1"
@@ -21,17 +21,14 @@
           (keydown.arrowLeft)="moveTechnique($event, $index, -1)"
           (keydown.arrowUp)="moveTechnique($event, $index, -1)"
         >
-          <app-step-surface class="aspect-2/1 w-full rounded-md" [steps]="option.steps" />
-          <span class="flex flex-1 items-center justify-center pb-0.5 leading-tight">{{
-            techniqueTexts[option.technique].label
+          <app-step-surface class="h-8 w-16 rounded-md" [steps]="option.steps" />
+          <span class="flex flex-1 items-center justify-center leading-tight">{{
+            techniqueLabels[option.technique]
           }}</span>
         </button>
       }
     </div>
   </div>
-  <p class="rounded-lg bg-muted px-3 py-2.5 text-sm" role="status" data-testid="step-technique-hint">
-    {{ techniqueTexts[step().technique].hint }}
-  </p>
 </div>
 
 <div class="flex flex-col gap-3">

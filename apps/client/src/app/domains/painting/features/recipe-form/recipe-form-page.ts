@@ -41,9 +41,10 @@ import { HttpRecipesAdapter } from '../../infrastructure/http-recipes-adapter';
 import { StepPaints } from '../../ui/step-paints/step-paints';
 import { StepSurface } from '../../ui/step-surface/step-surface';
 import type { AsksBeforeLeaving } from '../../../../shared/routing/ask-before-leaving';
+import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { RecipeDeletedError } from '../../util/recipe-deleted.error';
 import { RecipeNameTakenError } from '../../util/recipe-name-taken.error';
-import { TECHNIQUE_TEXTS } from '../../util/technique-texts';
+import { TECHNIQUE_LABELS } from '../../util/technique-labels';
 import { StepEditor } from './step-editor/step-editor';
 
 /** A step in the form; its key stays the same while the step is changed or moved. */
@@ -60,7 +61,7 @@ interface FormContent {
 /** Writing a new recipe, copying one or changing one, one step unfolded at a time (docs/screens/recipe-form.md). */
 @Component({
   selector: 'app-recipe-form-page',
-  imports: [RouterLink, NgIcon, HlmAlertDialogImports, HlmButton, StepEditor, StepPaints, StepSurface],
+  imports: [RouterLink, NgIcon, HlmAlertDialogImports, HlmButton, BottomBar, StepEditor, StepPaints, StepSurface],
   providers: [
     provideIcons({
       lucideArrowDown,
@@ -74,7 +75,7 @@ interface FormContent {
   ],
   templateUrl: './recipe-form-page.html',
   host: {
-    class: 'flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8 lg:p-10',
+    class: 'flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10',
     '(window:beforeunload)': 'unsaved.askBeforeUnload($event)',
   },
 })
@@ -89,7 +90,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   /** The recipe a new one starts as a copy of, from the address. */
   readonly copyOf = input<string>();
 
-  protected readonly techniqueTexts = TECHNIQUE_TEXTS;
+  protected readonly techniqueLabels = TECHNIQUE_LABELS;
 
   private readonly originalId = computed(() => this.id() ?? this.copyOf());
   /** The recipe to change or to copy. */
@@ -215,7 +216,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
     const [moved] = steps.splice(index, 1);
     steps.splice(target, 0, moved);
     this.steps.set(steps);
-    this.movedText.set(`${TECHNIQUE_TEXTS[moved.step.technique].label} is now step ${target + 1}.`);
+    this.movedText.set(`${TECHNIQUE_LABELS[moved.step.technique]} is now step ${target + 1}.`);
 
     this.afterRender(() => {
       const isAtEnd = target === (offset === -1 ? 0 : steps.length - 1);

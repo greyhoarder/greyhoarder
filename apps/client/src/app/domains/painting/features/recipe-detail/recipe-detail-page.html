@@ -62,15 +62,15 @@
         <h2 id="recipe-steps" class="font-semibold">Steps</h2>
         <ol class="overflow-hidden rounded-xl border bg-card">
           @for (step of recipe.steps; track $index) {
-            <li class="flex items-start gap-4 p-4 not-first:border-t" data-testid="recipe-step">
+            <li class="flex items-start gap-4 px-4 py-3 not-first:border-t" data-testid="recipe-step">
               <span class="w-4 shrink-0 pt-0.5 text-right text-muted-foreground tabular-nums" aria-hidden="true">{{
                 $index + 1
               }}</span>
               <!-- The surface as it looks after this step. -->
-              <app-step-surface class="h-14 w-24 shrink-0 rounded-lg" [steps]="recipe.steps.slice(0, $index + 1)" />
+              <app-step-surface class="h-7 w-14 shrink-0 rounded-md" [steps]="recipe.steps.slice(0, $index + 1)" />
               <div class="flex min-w-0 flex-1 flex-col gap-1">
                 <p>
-                  <span class="font-semibold">{{ techniqueTexts[step.technique].label }}</span>
+                  <span class="font-semibold">{{ techniqueLabels[step.technique] }}</span>
                   @if (step.place) {
                     <span class="text-muted-foreground"> · {{ step.place }}</span>
                   }
