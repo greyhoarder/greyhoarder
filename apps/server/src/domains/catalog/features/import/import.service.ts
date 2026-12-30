@@ -34,16 +34,24 @@ export class ImportService implements OnApplicationBootstrap {
       ...imported.factions.filter(({ entry }) => skippedSystemIds.has(entry.systemId)).map(({ entry }) => entry.id),
     ];
 
+    // Likewise the paints of a range whose file was left out.
+    const keptPaintIds = imported.paints
+      .map(({ entry }) => entry.id)
+      .filter((id) => skipped.paintRangeIds.some((rangeId) => id.startsWith(`${rangeId}/`)));
+
+    const paints = planCatalogUpdate(imported.paints, snapshot.paints, keptPaintIds);
     const kits = planCatalogUpdate(imported.kits, snapshot.kits, skipped.kitIds);
     await this.catalog.applyImport({
       snapshotHash: snapshot.hash,
       systems: planCatalogUpdate(imported.systems, snapshot.systems, skipped.systemIds),
       factions: planCatalogUpdate(imported.factions, snapshot.factions, keptFactionIds),
       kits,
+      paints,
     });
     this.logger.log(
       `Imported catalog ${snapshot.hash.slice(0, 12)}: ${kits.versions.length} new kit versions, ` +
-        `${kits.removedIds.length} removed, ${kits.restoredIds.length} restored, ${skipped.kitIds.length} left out.`,
+        `${kits.removedIds.length} removed, ${kits.restoredIds.length} restored, ${skipped.kitIds.length} left out; ` +
+        `${paints.versions.length} new paint versions, ${paints.removedIds.length} removed.`,
     );
   }
 }

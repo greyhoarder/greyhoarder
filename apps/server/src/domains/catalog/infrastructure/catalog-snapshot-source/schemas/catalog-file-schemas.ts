@@ -15,6 +15,42 @@ export const systemFileSchema = z.object({
   ),
 });
 
+const paintTypeSchema = z.enum([
+  'opaque',
+  'metallic',
+  'wash',
+  'contrast',
+  'ink',
+  'dry',
+  'texture',
+  'effect',
+  'primer',
+  'varnish',
+  'medium',
+]);
+
+/** What the catalog calls a kind of paint; it tells more of them apart than Greyhoarder does. */
+export type CatalogPaintType = z.infer<typeof paintTypeSchema>;
+
+/** `paints/<manufacturer>/<range>.yaml` */
+export const paintRangeFileSchema = z.object({
+  name: z.string().min(1),
+  brand: z.string().min(1),
+  type: paintTypeSchema,
+  paints: z.record(
+    idSchema,
+    z.object({
+      name: z.string().min(1),
+      type: paintTypeSchema.optional(),
+      hex: z
+        .string()
+        .regex(/^#[0-9A-Fa-f]{6}$/)
+        .optional(),
+      code: z.string().min(1).optional(),
+    }),
+  ),
+});
+
 /** `kits/<manufacturer>/<system>/<folder>/<kit>.yaml` */
 export const kitFileSchema = z.object({
   name: z.string().min(1),

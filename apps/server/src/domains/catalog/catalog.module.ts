@@ -21,6 +21,10 @@ import {
   CatalogKitDbo,
   CatalogKitSchema,
 } from './infrastructure/catalog-repository/schemas/mongo-catalog-kit-schema.js';
+import {
+  CatalogPaintDbo,
+  CatalogPaintSchema,
+} from './infrastructure/catalog-repository/schemas/mongo-catalog-paint-schema.js';
 import { MongoCatalogRepository } from './infrastructure/catalog-repository/mongo-catalog-repository.js';
 import {
   GameSystemDbo,
@@ -28,16 +32,18 @@ import {
 } from './infrastructure/catalog-repository/schemas/mongo-game-system-schema.js';
 import { YamlCatalogSnapshotSource } from './infrastructure/catalog-snapshot-source/yaml-catalog-snapshot-source.js';
 import { CatalogKitQueries } from './ports/catalog-kit-queries.js';
+import { CatalogPaintQueries } from './ports/catalog-paint-queries.js';
 import { CatalogRepository } from './ports/catalog-repository.js';
 import { CatalogSnapshotSource } from './ports/catalog-snapshot-source.js';
 
-/** Kits and factions of the community catalog, their import, the search for kits, minis and factions, and the parts of a range (ADR-0020). Depends on no other domain. */
+/** Kits, factions and paints of the community catalog, their import, the search for kits, minis and factions, and the parts of a range (ADR-0020). Depends on no other domain. */
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: GameSystemDbo.name, schema: GameSystemSchema },
       { name: CatalogFactionDbo.name, schema: CatalogFactionSchema },
       { name: CatalogKitDbo.name, schema: CatalogKitSchema },
+      { name: CatalogPaintDbo.name, schema: CatalogPaintSchema },
       { name: CatalogImportDbo.name, schema: CatalogImportSchema },
     ]),
   ],
@@ -52,7 +58,8 @@ import { CatalogSnapshotSource } from './ports/catalog-snapshot-source.js';
     MongoCatalogRepository,
     { provide: CatalogRepository, useExisting: MongoCatalogRepository },
     { provide: CatalogKitQueries, useExisting: MongoCatalogRepository },
+    { provide: CatalogPaintQueries, useExisting: MongoCatalogRepository },
   ],
-  exports: [CatalogKitQueries],
+  exports: [CatalogKitQueries, CatalogPaintQueries],
 })
 export class CatalogModule {}

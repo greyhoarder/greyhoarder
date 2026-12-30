@@ -1,9 +1,10 @@
-import type { CatalogKit } from '@greyhoarder/domain/catalog';
+import type { CatalogKit, CatalogPaint } from '@greyhoarder/domain/catalog';
 import type { CatalogFaction } from '../../models/catalog-faction.js';
 import type { GameSystem } from '../../models/game-system.js';
 import type { VersionedEntry } from '../../models/versioned-entry.js';
 import type { CatalogFactionDbo } from './schemas/mongo-catalog-faction-schema.js';
 import type { CatalogKitDbo } from './schemas/mongo-catalog-kit-schema.js';
+import type { CatalogPaintDbo } from './schemas/mongo-catalog-paint-schema.js';
 import type { GameSystemDbo } from './schemas/mongo-game-system-schema.js';
 
 // The mappers copy only the fields of the domain models, so `_id`, flags and timestamps stay in the adapter.
@@ -46,6 +47,18 @@ export function toCatalogKit(stored: CatalogKitDbo): CatalogKit {
         factionIds: slot.factionIds,
       })),
     })),
+  };
+}
+
+export function toCatalogPaint(stored: CatalogPaintDbo): CatalogPaint {
+  return {
+    id: stored.paintId,
+    name: stored.name,
+    brand: stored.brand,
+    range: stored.range,
+    kind: stored.kind,
+    hex: stored.hex,
+    code: stored.code,
   };
 }
 

@@ -1,4 +1,4 @@
-import type { CatalogKit } from '@greyhoarder/domain/catalog';
+import type { CatalogKit, CatalogPaint } from '@greyhoarder/domain/catalog';
 import type { CatalogFaction } from './catalog-faction.js';
 import type { GameSystem } from './game-system.js';
 
@@ -9,6 +9,7 @@ export interface CatalogSnapshot {
   readonly systems: readonly GameSystem[];
   readonly factions: readonly CatalogFaction[];
   readonly kits: readonly CatalogKit[];
+  readonly paints: readonly CatalogPaint[];
   /**
    * Ids whose files or references don't match the format this release knows. They are left out
    * of the snapshot, but keep their last imported version instead of being marked as removed.
@@ -17,6 +18,8 @@ export interface CatalogSnapshot {
     readonly systemIds: readonly string[];
     readonly factionIds: readonly string[];
     readonly kitIds: readonly string[];
+    /** `<manufacturer>/<range>`; the ids of a range's paints start with it. */
+    readonly paintRangeIds: readonly string[];
   };
 }
 

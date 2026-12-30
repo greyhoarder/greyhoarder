@@ -3,14 +3,16 @@
 - **Related:** [ADR-0020](../adr/0020-community-kit-catalog.md),
   [ADR-0005](../adr/0005-mongodb-as-database.md),
   [hoard](hoard.md),
+  [Write painting recipes](../use-cases/write-recipes.md),
   [greyhoarder/catalog](https://github.com/greyhoarder/catalog)
 
 ## Purpose
 
 The catalog is the community's list of kits: what a box of miniatures can
-become, and which armies it is sold for. Greyhoarder ships it with every
-release, so users can add a box to their hoard without typing its
-contents. Everyone on the instance sees the same catalog, and nobody on
+become, and which armies it is sold for; and of the paints of the big
+brands. Greyhoarder ships it with every release, so users can add a box to
+their hoard without typing its contents, and choose the paints of a recipe
+without typing their names. Everyone on the instance sees the same catalog, and nobody on
 the instance can change it.
 
 The format of the catalog's files is described in the catalog
@@ -20,7 +22,7 @@ repository's README. This document covers what Greyhoarder does with it.
 
 | Term | Meaning |
 |------|---------|
-| **Catalog** | The kits and factions of the catalog repository, as of the commit a release ships. |
+| **Catalog** | The kits, factions and paints of the catalog repository, as of the commit a release ships. |
 | **Snapshot** | The catalog as the server reads it from the submodule's files on startup, with a hash over its content. |
 | **Catalog kit** | A kit from the catalog. Its id is its path in the catalog repository, e.g. `games-workshop/warhammer-40000/orks/boyz-2026`. |
 | **Kit version** | One state of a catalog kit. A kit gets a new version whenever its content changes. |
@@ -28,6 +30,9 @@ repository's README. This document covers what Greyhoarder does with it.
 | **Faction** | An army of a game system, e.g. Orks. Its id is `<system>/<faction>`. |
 | **Group** | A block of factions for display, e.g. Xenos. It shares no kits. |
 | **Part of** | A faction whose kits all apply to another faction as well, e.g. Blood Angels as part of Space Marines. |
+| **Paint** | One paint of a brand, e.g. Agrax Earthshade. Its id is `<manufacturer>/<range>/<paint>`. |
+| **Paint range** | A line of paints of a brand, e.g. Shade; one file of the catalog repository. |
+| **Kind of paint** | What a paint is like on the mini: opaque, metallic, wash, contrast, ink, dry, texture or clear. |
 | **Draft** | A catalog kit not yet checked against a physical box. |
 | **Removed** | A catalog kit that is no longer in the snapshot. |
 
@@ -47,7 +52,8 @@ repository's README. This document covers what Greyhoarder does with it.
   (`supersedes`), is not in the snapshot stays and only loses that
   reference, with a warning; the server still starts. A left-out entry keeps its
   last imported version and is not marked as removed. When a system's file
-  is left out, all its factions keep theirs.
+  is left out, all its factions keep theirs, and so do the paints of a
+  range whose file is left out.
 - The server imports the snapshot when it differs from the one imported
   last. Importing the same snapshot again changes nothing.
 - An import either completes or leaves the previous catalog untouched.
@@ -61,7 +67,7 @@ repository's README. This document covers what Greyhoarder does with it.
 - A kit that is missing from a snapshot is marked as removed and keeps
   all its versions. It is no longer offered for new boxes. If it comes
   back, it is offered again.
-- Factions follow the same rules.
+- Factions and paints follow the same rules.
 
 ### Factions
 
@@ -74,6 +80,15 @@ repository's README. This document covers what Greyhoarder does with it.
   accessories are not listed this way.
 - The first faction of a kit is the army it is mainly sold for.
 - Groups only sort factions for display.
+
+### Paints
+
+- A paint has the kind of its range unless it has one of its own.
+- The catalog repository tells more kinds apart than Greyhoarder: primers
+  count as opaque, effects as texture, and varnishes and mediums as clear.
+- A paint's color is only a hint for the screen. A paint without one is
+  shown as having no known color, never in a made-up color; clear paints
+  have none.
 
 ### Using catalog kits
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import type { CatalogKit } from '@greyhoarder/domain/catalog';
+import type { CatalogKit, CatalogPaint } from '@greyhoarder/domain/catalog';
 import type { ClientSession, Connection, Model } from 'mongoose';
 import { z } from 'zod';
 import type { CatalogFaction } from '../../models/catalog-faction.js';
@@ -10,11 +10,19 @@ import type { CatalogUpdate } from '../../models/catalog-update.js';
 import type { ImportedCatalog } from '../../models/imported-catalog.js';
 import type { VersionedEntry } from '../../models/versioned-entry.js';
 import type { CatalogKitQueries } from '../../ports/catalog-kit-queries.js';
+import type { CatalogPaintQueries } from '../../ports/catalog-paint-queries.js';
 import { CatalogRepository } from '../../ports/catalog-repository.js';
-import { toCatalogFaction, toCatalogKit, toGameSystem, toVersionedEntry } from './mongo-catalog-mappers.js';
+import {
+  toCatalogFaction,
+  toCatalogKit,
+  toCatalogPaint,
+  toGameSystem,
+  toVersionedEntry,
+} from './mongo-catalog-mappers.js';
 import { CatalogFactionDbo } from './schemas/mongo-catalog-faction-schema.js';
 import { CatalogImportDbo } from './schemas/mongo-catalog-import-schema.js';
 import { CatalogKitDbo } from './schemas/mongo-catalog-kit-schema.js';
+import { CatalogPaintDbo } from './schemas/mongo-catalog-paint-schema.js';
 import { GameSystemDbo } from './schemas/mongo-game-system-schema.js';
 
 const LATEST = { isLatest: true } as const;
@@ -29,12 +37,14 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** MongoDB adapter for both catalog ports: the import's repository and the read-only kit queries. */
 /** What `distinct` finds in string fields, parsed at the boundary. */
 const distinctStringsSchema = z.array(z.string());
 
+/** MongoDB adapter for the catalog ports: the import's repository and the read-only kit and paint queries. */
 @Injectable()
-export class MongoCatalogRepository extends CatalogRepository implements CatalogKitQueries {
+export class MongoCatalogRepository extends CatalogRepository implements CatalogKitQueries, CatalogPaintQueries {
+  private readonly paints: Model<CatalogPaintDbo>;
+
   constructor(
     @InjectConnection() private readonly connection: Connection,
     @InjectModel(GameSystemDbo.name) private readonly systems: Model<GameSystemDbo>,
@@ -43,6 +53,7 @@ export class MongoCatalogRepository extends CatalogRepository implements Catalog
     @InjectModel(CatalogImportDbo.name) private readonly imports: Model<CatalogImportDbo>,
   ) {
     super();
+    this.paints = connection.model<CatalogPaintDbo>(CatalogPaintDbo.name);
   }
 
   async findLastSnapshotHash(): Promise<string | undefined> {
@@ -52,16 +63,18 @@ export class MongoCatalogRepository extends CatalogRepository implements Catalog
   }
 
   async findImported(): Promise<ImportedCatalog> {
-    const [systems, factions, kits] = await Promise.all([
+    const [systems, factions, kits, paints] = await Promise.all([
       this.systems.find(LATEST).lean().exec(),
       this.factions.find(LATEST).lean().exec(),
       this.kits.find(LATEST).lean().exec(),
+      this.paints.find(LATEST).lean().exec(),
     ]);
 
     return {
       systems: systems.map((stored) => toVersionedEntry(stored, toGameSystem)),
       factions: factions.map((stored) => toVersionedEntry(stored, toCatalogFaction)),
       kits: kits.map((stored) => toVersionedEntry(stored, toCatalogKit)),
+      paints: paints.map((stored) => toVersionedEntry(stored, toCatalogPaint)),
     };
   }
 
@@ -70,6 +83,7 @@ export class MongoCatalogRepository extends CatalogRepository implements Catalog
       await this.applyUpdate({ model: this.systems, idField: 'systemId' }, catalogImport.systems, session);
       await this.applyUpdate({ model: this.factions, idField: 'factionId' }, catalogImport.factions, session);
       await this.applyUpdate({ model: this.kits, idField: 'kitId' }, catalogImport.kits, session);
+      await this.applyUpdate({ model: this.paints, idField: 'paintId' }, catalogImport.paints, session);
       await this.imports.create([{ snapshotHash: catalogImport.snapshotHash }], { session });
     });
   }
@@ -244,6 +258,15 @@ export class MongoCatalogRepository extends CatalogRepository implements Catalog
         return name === undefined ? [] : [[faction.factionId, name] as const];
       }),
     );
+  }
+
+  async findPaints(): Promise<CatalogPaint[]> {
+    const paints = await this.paints
+      .find({ ...LATEST, isRemoved: false })
+      .lean()
+      .exec();
+
+    return paints.map(toCatalogPaint);
   }
 
   /** The previous latest version stays as it is; only its flags move to the new one. */

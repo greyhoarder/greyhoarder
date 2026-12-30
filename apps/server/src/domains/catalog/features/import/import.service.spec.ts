@@ -1,4 +1,4 @@
-import type { CatalogKit } from '@greyhoarder/domain/catalog';
+import type { CatalogKit, CatalogPaint } from '@greyhoarder/domain/catalog';
 import type { CatalogImport } from '../../models/catalog-import.js';
 import type { CatalogSnapshot } from '../../models/catalog-snapshot.js';
 import type { ImportedCatalog } from '../../models/imported-catalog.js';
@@ -18,15 +18,29 @@ function kit(id: string, minis = 10): CatalogKit {
   };
 }
 
-const NOTHING_IMPORTED: ImportedCatalog = { systems: [], factions: [], kits: [] };
-const NOTHING_SKIPPED: CatalogSnapshot['skipped'] = { systemIds: [], factionIds: [], kitIds: [] };
+const AGRAX: CatalogPaint = {
+  id: 'games-workshop/shade/agrax-earthshade',
+  name: 'Agrax Earthshade',
+  brand: 'Citadel',
+  range: 'Shade',
+  kind: 'wash',
+  hex: '#734F38',
+};
+
+const NOTHING_IMPORTED: ImportedCatalog = { systems: [], factions: [], kits: [], paints: [] };
+const NOTHING_SKIPPED: CatalogSnapshot['skipped'] = { systemIds: [], factionIds: [], kitIds: [], paintRangeIds: [] };
 
 describe('Catalog import', () => {
-  function importWhere(snapshot: CatalogSnapshot, imported: ImportedCatalog, lastHash?: string) {
+  /** A snapshot that says nothing about paints has none. */
+  function importWhere(
+    snapshot: Omit<CatalogSnapshot, 'paints'> & Partial<Pick<CatalogSnapshot, 'paints'>>,
+    imported: ImportedCatalog,
+    lastHash?: string,
+  ) {
     const applyImport = vi.fn((_catalogImport: CatalogImport) => Promise.resolve());
 
     const service = new ImportService(
-      { load: () => Promise.resolve(snapshot) },
+      { load: () => Promise.resolve({ paints: [], ...snapshot }) },
       {
         findLastSnapshotHash: () => Promise.resolve(lastHash),
         findImported: () => Promise.resolve(imported),
@@ -54,6 +68,7 @@ describe('Catalog import', () => {
       systems: { versions: [{ entry: system, version: 1 }], removedIds: [], restoredIds: [] },
       factions: { versions: [{ entry: faction, version: 1 }], removedIds: [], restoredIds: [] },
       kits: { versions: [{ entry: boyz, version: 1 }], removedIds: [], restoredIds: [] },
+      paints: { versions: [], removedIds: [], restoredIds: [] },
     });
   });
 
@@ -141,5 +156,39 @@ describe('Catalog import', () => {
     const { systems, factions } = applyImport.mock.calls[0]?.[0] ?? {};
     expect(systems?.removedIds).toEqual([]);
     expect(factions?.removedIds).toEqual([]);
+  });
+
+  it('imports every paint as version 1 on the first start', async () => {
+    const { service, applyImport } = importWhere(
+      { hash: 'first', systems: [], factions: [], kits: [], paints: [AGRAX], skipped: NOTHING_SKIPPED },
+      NOTHING_IMPORTED,
+    );
+
+    await service.importSnapshot();
+
+    expect(applyImport.mock.calls[0]?.[0].paints).toEqual({
+      versions: [{ entry: AGRAX, version: 1 }],
+      removedIds: [],
+      restoredIds: [],
+    });
+  });
+
+  it('does not mark the paints of a range as removed while its file is broken', async () => {
+    const { service, applyImport } = importWhere(
+      {
+        hash: 'broken',
+        systems: [],
+        factions: [],
+        kits: [],
+        paints: [],
+        skipped: { ...NOTHING_SKIPPED, paintRangeIds: ['games-workshop/shade'] },
+      },
+      { ...NOTHING_IMPORTED, paints: [{ entry: AGRAX, version: 1, isRemoved: false }] },
+      'first',
+    );
+
+    await service.importSnapshot();
+
+    expect(applyImport.mock.calls[0]?.[0].paints.removedIds).toEqual([]);
   });
 });

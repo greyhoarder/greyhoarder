@@ -11,7 +11,13 @@ import { MongoClient } from 'mongodb';
 import { createClient } from 'redis';
 
 /** Reference data the server imports on startup (ADR-0020). */
-const CATALOG_COLLECTIONS = new Set(['catalogSystems', 'catalogFactions', 'catalogKits', 'catalogImports']);
+const CATALOG_COLLECTIONS = new Set([
+  'catalogSystems',
+  'catalogFactions',
+  'catalogKits',
+  'catalogPaints',
+  'catalogImports',
+]);
 
 const SERVER_ENTRY = fileURLToPath(new URL('../../apps/server/dist/main.js', import.meta.url));
 const WEB_APP_DIR = fileURLToPath(new URL('../../apps/client/dist/client/browser', import.meta.url));

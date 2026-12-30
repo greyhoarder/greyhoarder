@@ -27,7 +27,7 @@ ENV WEB_APP_DIR=/app/apps/client/dist/client/browser
 
 COPY --from=production-dependencies /app ./
 COPY --from=build --parents /app/./apps/*/dist /app/./libs/*/dist ./
-COPY --parents libs/catalog/LICENSE libs/catalog/factions libs/catalog/kits ./
+COPY --parents libs/catalog/LICENSE libs/catalog/factions libs/catalog/kits libs/catalog/paints ./
 
 # Photos and profile pictures; a new volume inherits the owner, so the server can write to it.
 RUN install -d -o node -g node /var/lib/greyhoarder
