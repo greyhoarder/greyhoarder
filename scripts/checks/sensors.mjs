@@ -4,7 +4,7 @@
 // code, so docs and design work run nothing.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -59,7 +59,8 @@ export function stateOf(files) {
   const hash = createHash('sha256').update(git('diff', 'HEAD', '--', ...files));
   for (const file of files) {
     const path = join(root, file);
-    if (existsSync(path)) hash.update(readFileSync(path));
+    // A changed submodule is a folder; the diff above already names its commit.
+    if (existsSync(path) && statSync(path).isFile()) hash.update(readFileSync(path));
   }
   return hash.digest('hex');
 }
