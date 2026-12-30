@@ -16,6 +16,10 @@
     "./hoard": {
       "types": "./dist/hoard/index.d.ts",
       "default": "./dist/hoard/index.js"
+    },
+    "./painting": {
+      "types": "./dist/painting/index.d.ts",
+      "default": "./dist/painting/index.js"
     }
   },
   "scripts": {

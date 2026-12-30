@@ -7,6 +7,7 @@ const DOMAIN_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
   dashboard: ['auth', 'hoard'],
   hoard: ['catalog'],
   instance: [],
+  painting: ['catalog'],
   users: [],
 };
 
