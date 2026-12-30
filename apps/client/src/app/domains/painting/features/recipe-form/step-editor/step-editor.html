@@ -1,0 +1,171 @@
+<div class="flex flex-col gap-3">
+  <span class="text-sm font-semibold" [id]="id + '-technique'">Technique</span>
+  <div class="@container">
+    <div
+      class="grid grid-cols-3 gap-2 @xl:grid-cols-5 @3xl:grid-cols-9"
+      role="radiogroup"
+      [attr.aria-labelledby]="id + '-technique'"
+    >
+      @for (option of techniqueOptions(); track option.technique) {
+        <button
+          #tile
+          type="button"
+          role="radio"
+          class="flex min-w-0 flex-col gap-1.5 rounded-lg border p-1.5 text-center text-xs transition-colors hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-checked:border-primary aria-checked:bg-primary/10 aria-checked:font-medium"
+          data-testid="step-technique"
+          [attr.aria-checked]="option.technique === step().technique"
+          [tabIndex]="option.technique === step().technique ? 0 : -1"
+          (click)="changed.emit({ technique: option.technique })"
+          (keydown.arrowRight)="moveTechnique($event, $index, 1)"
+          (keydown.arrowDown)="moveTechnique($event, $index, 1)"
+          (keydown.arrowLeft)="moveTechnique($event, $index, -1)"
+          (keydown.arrowUp)="moveTechnique($event, $index, -1)"
+        >
+          <app-step-surface class="aspect-2/1 w-full rounded-md" [steps]="option.steps" />
+          <span class="flex flex-1 items-center justify-center pb-0.5 leading-tight">{{
+            techniqueTexts[option.technique].label
+          }}</span>
+        </button>
+      }
+    </div>
+  </div>
+  <p class="rounded-lg bg-muted px-3 py-2.5 text-sm" role="status" data-testid="step-technique-hint">
+    {{ techniqueTexts[step().technique].hint }}
+  </p>
+</div>
+
+<div class="flex flex-col gap-3">
+  <span class="text-sm font-semibold">Paint</span>
+  @if (step().paint; as paint) {
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex h-10 items-center gap-2 rounded-lg border pr-1.5 pl-3 text-sm" data-testid="step-paint">
+        <app-paint-swatch [kind]="paint.kind" [hex]="paint.hex" />
+        {{ paint.name }}
+        <button
+          type="button"
+          class="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-testid="step-paint-remove"
+          [attr.aria-label]="'Remove ' + paint.name"
+          (click)="removePaint()"
+        >
+          <ng-icon name="lucideX" size="14" />
+        </button>
+      </span>
+      @if (step().mix; as mix) {
+        <span class="text-muted-foreground" aria-hidden="true">+</span>
+        <span
+          class="inline-flex h-10 items-center gap-2 rounded-lg border pr-1.5 pl-3 text-sm"
+          data-testid="step-paint"
+        >
+          <app-paint-swatch [kind]="mix.paint.kind" [hex]="mix.paint.hex" />
+          {{ mix.paint.name }}
+          <button
+            type="button"
+            class="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-testid="step-paint-remove"
+            [attr.aria-label]="'Remove ' + mix.paint.name"
+            (click)="removeMix()"
+          >
+            <ng-icon name="lucideX" size="14" />
+          </button>
+        </span>
+        <div class="flex items-center gap-1 text-sm" role="group" aria-label="Ratio" data-testid="step-ratio">
+          @for (parts of mix.ratio; track $index) {
+            @if (!$first) {
+              <span class="px-1 text-muted-foreground" aria-hidden="true">:</span>
+            }
+            @let name = $first ? paint.name : mix.paint.name;
+            <span class="inline-flex h-10 items-center rounded-lg border">
+              <button
+                type="button"
+                class="flex size-8 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+                data-testid="step-ratio-less"
+                [attr.aria-label]="'One part ' + name + ' less'"
+                [disabled]="parts <= minParts"
+                (click)="changeParts(mix, $index, -1)"
+              >
+                <ng-icon name="lucideMinus" size="14" />
+              </button>
+              <span class="w-4 text-center font-medium tabular-nums">{{ parts }}</span>
+              <button
+                type="button"
+                class="flex size-8 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+                data-testid="step-ratio-more"
+                [attr.aria-label]="'One part ' + name + ' more'"
+                [disabled]="parts >= maxParts"
+                (click)="changeParts(mix, $index, 1)"
+              >
+                <ng-icon name="lucidePlus" size="14" />
+              </button>
+            </span>
+          }
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="inline-flex h-10 items-center gap-1.5 rounded-lg border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground"
+          data-testid="step-mix"
+          [attr.aria-pressed]="isMixing()"
+          (click)="toggleMixing()"
+        >
+          <ng-icon name="lucidePlus" size="14" />
+          Mix in another paint
+        </button>
+      }
+    </div>
+  }
+  @if (isPaintMissing()) {
+    <p class="text-sm text-destructive" role="alert" data-testid="step-paint-missing">
+      Choose a paint for step {{ number() }}.
+    </p>
+  }
+  <app-paint-picker
+    [chosenId]="isMixing() ? undefined : step().paint?.id"
+    (chosen)="choosePaint($event)"
+    (paintChanged)="paintChanged.emit($event)"
+    (paintDeleted)="paintDeleted.emit($event)"
+  />
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2">
+  <div class="flex flex-col gap-2">
+    <label class="text-sm font-semibold" [for]="id + '-place'">Where</label>
+    <input
+      #placeField
+      type="text"
+      placeholder="All over, recesses, sharpest edges"
+      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="step-place"
+      [id]="id + '-place'"
+      maxlength="200"
+      [value]="step().place ?? ''"
+      (input)="changed.emit({ place: placeField.value || undefined })"
+    />
+  </div>
+  <div class="flex flex-col gap-2">
+    <label class="text-sm font-semibold" [for]="id + '-note'">Note</label>
+    <input
+      #noteField
+      type="text"
+      placeholder="Thinning, drying time, what to watch out for"
+      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="step-note"
+      [id]="id + '-note'"
+      maxlength="1000"
+      [value]="step().note ?? ''"
+      (input)="changed.emit({ note: noteField.value || undefined })"
+    />
+  </div>
+</div>
+
+<button
+  hlmBtn
+  variant="ghost"
+  type="button"
+  class="h-9 w-fit px-2 text-sm text-muted-foreground"
+  data-testid="step-remove"
+  (click)="removed.emit()"
+>
+  <ng-icon name="lucideTrash2" size="16" />
+  Remove step
+</button>

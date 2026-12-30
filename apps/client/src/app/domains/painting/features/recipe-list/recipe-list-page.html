@@ -1,0 +1,40 @@
+@if (store.hasFailed()) {
+  <p class="text-destructive" role="alert" data-testid="recipes-load-error">
+    Can't load your recipes right now. Try again in a moment.
+  </p>
+} @else if (store.isLoaded()) {
+  @if (store.recipes().length === 0) {
+    <p class="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="recipes-empty">
+      No recipes yet. Write down how you paint something, so it looks the same next time.
+    </p>
+  } @else {
+    <div hlmInputGroup class="h-10 w-full sm:w-80">
+      <div hlmInputGroupAddon>
+        <ng-icon name="lucideSearch" size="18" />
+      </div>
+      <input
+        #field
+        hlmInputGroupInput
+        type="search"
+        placeholder="Search recipes or paints"
+        aria-label="Search the recipes"
+        data-testid="recipes-search"
+        [value]="search()"
+        (input)="search.set(field.value)"
+      />
+    </div>
+
+    <p class="sr-only" role="status">{{ foundText() }}</p>
+    @if (found().length === 0) {
+      <p class="text-muted-foreground" data-testid="recipes-none-found">No recipes match.</p>
+    }
+
+    <div class="@container">
+      <ul class="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-3 @7xl:grid-cols-4">
+        @for (recipe of found(); track recipe.id) {
+          <li class="flex"><app-recipe-card [recipe]="recipe" /></li>
+        }
+      </ul>
+    </div>
+  }
+}

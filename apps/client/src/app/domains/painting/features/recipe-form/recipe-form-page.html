@@ -1,0 +1,204 @@
+<header class="flex flex-col gap-2">
+  <a
+    class="inline-flex w-fit items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    data-testid="recipe-form-back"
+    [routerLink]="back().link"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" />
+    {{ back().label }}
+  </a>
+  <h1 class="text-2xl font-semibold">
+    {{ id() ? 'Edit recipe' : 'New recipe' }}
+  </h1>
+</header>
+
+@if (isReady()) {
+  <div class="flex flex-col gap-2">
+    <label class="text-sm font-semibold" for="recipe-form-name">Name</label>
+    <input
+      #nameField
+      id="recipe-form-name"
+      type="text"
+      maxlength="100"
+      placeholder="The surface, e.g. Ork skin or Old metal"
+      class="h-10 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="recipe-form-name"
+      [value]="name()"
+      [attr.aria-invalid]="isNameMissing() || isNameTaken()"
+      [attr.aria-describedby]="isNameMissing() || isNameTaken() ? 'recipe-form-name-error' : null"
+      (input)="name.set(nameField.value)"
+    />
+    @if (isNameMissing()) {
+      <p id="recipe-form-name-error" class="text-sm text-destructive" data-testid="recipe-form-name-missing">
+        Give the recipe a name.
+      </p>
+    } @else if (isNameTaken()) {
+      <p id="recipe-form-name-error" class="text-sm text-destructive" data-testid="recipe-form-name-taken">
+        You already have a recipe with this name.
+      </p>
+    }
+  </div>
+
+  <section class="flex flex-col gap-4" aria-labelledby="recipe-form-steps">
+    <h2 id="recipe-form-steps" class="font-semibold">Steps</h2>
+
+    <ol class="flex flex-col gap-2">
+      @for (item of steps(); track item.key) {
+        @let step = item.step; @let isOpen = openKey() === item.key;
+        <li class="overflow-hidden rounded-xl border bg-card" data-testid="recipe-form-step">
+          <div class="flex items-center gap-2 pr-3">
+            <button
+              type="button"
+              class="flex min-w-0 flex-1 items-center gap-4 p-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              data-testid="recipe-form-step-toggle"
+              [attr.aria-expanded]="isOpen"
+              (click)="toggle(item.key)"
+            >
+              <span class="w-4 shrink-0 text-right text-muted-foreground tabular-nums">{{ $index + 1 }}</span>
+              <app-step-surface class="hidden h-12 w-20 shrink-0 rounded-lg sm:block" [steps]="stepsUpTo($index)" />
+              <span class="flex min-w-0 flex-1 flex-col gap-1">
+                <span>
+                  <span class="font-semibold">{{ techniqueTexts[step.technique].label }}</span>
+                  @if (!step.paint) {
+                    <span class="text-muted-foreground"> · No paint yet</span>
+                  } @else if (step.place) {
+                    <span class="text-muted-foreground"> · {{ step.place }}</span>
+                  }
+                </span>
+                <app-step-paints [step]="step" />
+              </span>
+              <ng-icon
+                size="16"
+                class="shrink-0 text-muted-foreground"
+                [name]="isOpen ? 'lucideChevronUp' : 'lucideChevronDown'"
+              />
+            </button>
+            <!-- One above the other on narrow screens, so the step keeps its room. -->
+            <div class="flex shrink-0 flex-col sm:flex-row sm:gap-2">
+              <button
+                #upButton
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                class="size-8 text-muted-foreground"
+                data-testid="recipe-form-step-up"
+                (click)="moveStep($index, -1)"
+                [attr.aria-label]="'Move step ' + ($index + 1) + ' up'"
+                [disabled]="$first"
+              >
+                <ng-icon name="lucideArrowUp" size="16" />
+              </button>
+              <button
+                #downButton
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                class="size-8 text-muted-foreground"
+                data-testid="recipe-form-step-down"
+                (click)="moveStep($index, 1)"
+                [attr.aria-label]="'Move step ' + ($index + 1) + ' down'"
+                [disabled]="$last"
+              >
+                <ng-icon name="lucideArrowDown" size="16" />
+              </button>
+            </div>
+          </div>
+          @if (isOpen) {
+            <app-step-editor
+              class="border-t p-4 sm:p-5"
+              [step]="step"
+              [number]="$index + 1"
+              [isPaintMissing]="stepsWithoutPaint().includes(item)"
+              (changed)="changeStep(item.key, $event)"
+              (removed)="removeStep(item.key)"
+              (paintChanged)="applyPaint($event)"
+              (paintDeleted)="takeOutPaint($event)"
+            />
+          }
+        </li>
+      }
+    </ol>
+    <p class="sr-only" role="status">{{ movedText() }}</p>
+
+    @if (areStepsMissing()) {
+      <p id="recipe-form-steps-error" class="text-sm text-destructive" data-testid="recipe-form-no-steps">
+        Add at least one step.
+      </p>
+    }
+
+    <button
+      #addButton
+      type="button"
+      class="flex h-12 items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="recipe-form-add-step"
+      [attr.aria-describedby]="areStepsMissing() ? 'recipe-form-steps-error' : null"
+      (click)="addStep()"
+    >
+      <ng-icon name="lucidePlus" size="16" />
+      Add a step
+    </button>
+  </section>
+
+  <div
+    class="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background p-4 sm:-mx-8 sm:-mb-8 sm:px-8 lg:-mx-10 lg:-mb-10 lg:px-10"
+  >
+    @if (hasSaveFailed()) {
+      <p class="w-full text-sm text-destructive" role="alert" data-testid="recipe-form-save-error">
+        Can't save the recipe right now. Try again in a moment.
+      </p>
+    }
+    <a hlmBtn variant="ghost" class="h-10 px-4 text-sm" data-testid="recipe-form-cancel" [routerLink]="back().link">
+      Cancel
+    </a>
+    <button
+      hlmBtn
+      type="button"
+      class="h-10 px-4 text-sm font-semibold"
+      data-testid="recipe-form-save"
+      [disabled]="isSaving()"
+      [attr.aria-busy]="isSaving()"
+      (click)="save()"
+    >
+      Save recipe
+    </button>
+  </div>
+
+  <hlm-alert-dialog
+    class="hidden"
+    [state]="unsaved.isAsking() ? 'open' : 'closed'"
+    autoFocus="[data-slot=alert-dialog-cancel]"
+    (closed)="unsaved.answer(false)"
+  >
+    <hlm-alert-dialog-content *hlmAlertDialogPortal data-testid="recipe-form-leave-dialog">
+      <hlm-alert-dialog-header>
+        <hlm-alert-dialog-media class="bg-destructive/15 text-destructive">
+          <ng-icon name="lucideTriangleAlert" size="18" />
+        </hlm-alert-dialog-media>
+        <h2 hlmAlertDialogTitle>Leave without saving?</h2>
+      </hlm-alert-dialog-header>
+      <p hlmAlertDialogDescription class="px-6 pt-7 text-center">What you changed in this recipe will be lost.</p>
+      <hlm-alert-dialog-footer>
+        <button hlmAlertDialogCancel data-testid="recipe-form-leave-stay">Keep editing</button>
+        <button
+          hlmAlertDialogAction
+          variant="destructive"
+          class="font-semibold"
+          data-testid="recipe-form-leave-confirm"
+          (click)="unsaved.answer(true)"
+        >
+          Leave
+        </button>
+      </hlm-alert-dialog-footer>
+    </hlm-alert-dialog-content>
+  </hlm-alert-dialog>
+} @else if (store.hasFailed()) {
+  <p class="text-destructive" role="alert" data-testid="recipe-load-error">
+    Can't load this recipe right now. Try again in a moment.
+  </p>
+} @else if (store.isLoaded()) {
+  <p class="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="recipe-missing">
+    This recipe does not exist.
+  </p>
+}

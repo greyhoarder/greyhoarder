@@ -26,6 +26,32 @@ async function addMember(page: Page, url: string): Promise<void> {
   expect(response.ok()).toBe(true);
 }
 
+/** Something in the hoard and in painting for the signed-in user, added through the API. */
+async function addBoxAndRecipe(page: Page, url: string): Promise<void> {
+  const headers = { Origin: url };
+  const box = await page.request.post(`${url}/api/hoard/boxes`, {
+    data: {
+      kitId: 'games-workshop/warhammer-40000/orks/boyz-2026',
+      boxes: 1,
+      tags: [],
+      addedOn: '2026-10-25',
+    },
+    headers,
+  });
+  expect(box.ok()).toBe(true);
+  const added = await page.request.post(`${url}/api/painting/paints`, {
+    data: { name: 'Workshop green', kind: 'opaque', hex: '#2e6b34' },
+    headers,
+  });
+  expect(added.ok()).toBe(true);
+  const { paint } = (await added.json()) as { paint: { id: string } };
+  const recipe = await page.request.post(`${url}/api/painting/recipes`, {
+    data: { name: 'Ork skin', steps: [{ technique: 'basecoat', paintId: paint.id }] },
+    headers,
+  });
+  expect(recipe.ok()).toBe(true);
+}
+
 test.describe('Account', () => {
   test('adds a member who can sign in', async ({ page, browser, signedIn }) => {
     await page.goto(`${signedIn.url}/settings/users`);
@@ -38,6 +64,27 @@ test.describe('Account', () => {
     await expect(page.getByTestId('users-row')).toHaveCount(2);
     const ben = await signInElsewhere(browser, signedIn.url, 'ben', PASSWORD);
     await expect(ben.getByTestId('dashboard-greeting')).toContainText('ben');
+  });
+
+  test('shows a user nothing of the one who was signed in before', async ({ page, signedIn }) => {
+    await addMember(page, signedIn.url);
+    await addBoxAndRecipe(page, signedIn.url);
+    await page.goto(`${signedIn.url}/dashboard`);
+    await page.getByTestId('shell-nav-hoard').click();
+    await expect(page.getByTestId('hoard-summary')).toContainText('from 1 boxes');
+    await page.getByTestId('shell-nav-painting').click();
+    await expect(page.getByTestId('painting-summary')).toContainText('1 recipe');
+
+    await page.getByTestId('shell-sign-out').click();
+    await page.getByTestId('login-username').fill('ben');
+    await page.getByTestId('login-password').fill(PASSWORD);
+    await page.getByTestId('login-submit').click();
+
+    await expect(page.getByTestId('shell-username')).toHaveText('ben');
+    await page.getByTestId('shell-nav-hoard').click();
+    await expect(page.getByTestId('hoard-summary')).toContainText('0 minis from 0 boxes');
+    await page.getByTestId('shell-nav-painting').click();
+    await expect(page.getByTestId('painting-summary')).toContainText('0 recipes · 0 schemes');
   });
 
   test('changes the password and signs in with it', async ({ page, browser, signedIn }) => {

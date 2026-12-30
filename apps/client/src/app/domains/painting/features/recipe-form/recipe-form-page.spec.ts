@@ -1,0 +1,420 @@
+import { ApplicationRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import type { OwnPaint, Recipe } from '@greyhoarder/domain/painting';
+import { RecipesStore } from '../../data/recipes-store';
+import { HttpPaintsAdapter } from '../../infrastructure/http-paints-adapter';
+import { HttpRecipesAdapter } from '../../infrastructure/http-recipes-adapter';
+import paintingRoutes from '../../painting.routes';
+import { RecipeDeletedError } from '../../util/recipe-deleted.error';
+import { RecipeNameTakenError } from '../../util/recipe-name-taken.error';
+import { RecipeFormPage } from './recipe-form-page';
+
+const ORK_SKIN: Recipe = {
+  id: 'ork-skin',
+  name: 'Ork skin',
+  steps: [
+    { technique: 'basecoat', paint: { id: 'waaagh-flesh', name: 'Waaagh! Flesh', kind: 'opaque' } },
+    { technique: 'layer', paint: { id: 'warboss-green', name: 'Warboss Green', kind: 'opaque' }, place: 'Muscles' },
+    { technique: 'wash', paint: { id: 'biel-tan-green', name: 'Biel-Tan Green', kind: 'wash' } },
+  ],
+};
+
+const save = (): Promise<Recipe> => Promise.resolve(ORK_SKIN);
+
+describe('Recipe form', () => {
+  /** The form once the server answered with the user's only recipe. */
+  async function openForm(
+    { id, copyOf, recipe = ORK_SKIN }: { id?: string; copyOf?: string; recipe?: Recipe },
+    { update = save }: Partial<Pick<HttpRecipesAdapter, 'update'>> = {},
+  ) {
+    const adapter = {
+      list: vi.fn(() => Promise.resolve([recipe])),
+      add: vi.fn<HttpRecipesAdapter['add']>(save),
+      update: vi.fn<HttpRecipesAdapter['update']>(update),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: HttpRecipesAdapter, useValue: adapter }],
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(RecipeFormPage);
+    fixture.componentRef.setInput('id', id);
+    fixture.componentRef.setInput('copyOf', copyOf);
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    const all = (testId: string) => [...page.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`)];
+    const nameField = () => all('recipe-form-name')[0] as HTMLInputElement;
+
+    const enter = async (testId: string, text: string) => {
+      const field = all(testId)[0] as HTMLInputElement;
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+
+    return {
+      adapter,
+      navigate,
+      all,
+      nameField,
+      textOf: (testId: string) => all(testId)[0]?.textContent.trim(),
+      click: async (testId: string, index = 0) => {
+        all(testId)[index]?.click();
+        await fixture.whenStable();
+      },
+      /** Dialogs open in an overlay outside the component. */
+      clickInDialog: async (testId: string) => {
+        document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.click();
+        await fixture.whenStable();
+      },
+      enter,
+      enterName: (name: string) => enter('recipe-form-name', name),
+    };
+  }
+
+  it('saves the recipe with its changed name and opens it', async () => {
+    const { adapter, click, enterName, navigate } = await openForm({ id: 'ork-skin' });
+
+    await enterName('Dark ork skin');
+    await click('recipe-form-save');
+
+    expect(adapter.update).toHaveBeenCalledWith({ ...ORK_SKIN, name: 'Dark ork skin' });
+    expect(navigate).toHaveBeenCalledWith(['/painting/recipes', 'ork-skin']);
+  });
+
+  it('says "Give the recipe a name." when the name is missing', async () => {
+    const { adapter, click, enterName, textOf } = await openForm({ id: 'ork-skin' });
+
+    await enterName('  ');
+    await click('recipe-form-save');
+
+    expect(textOf('recipe-form-name-missing')).toBe('Give the recipe a name.');
+    expect(adapter.update).not.toHaveBeenCalled();
+  });
+
+  it('says "Add at least one step." when the recipe has no steps', async () => {
+    const oneStep = { ...ORK_SKIN, steps: ORK_SKIN.steps.slice(0, 1) };
+    const { adapter, click, textOf } = await openForm({ id: 'ork-skin', recipe: oneStep });
+
+    await click('step-remove');
+    await click('recipe-form-save');
+
+    expect(textOf('recipe-form-no-steps')).toBe('Add at least one step.');
+    expect(adapter.update).not.toHaveBeenCalled();
+  });
+
+  it('says which step needs a paint and unfolds it', async () => {
+    const oneStep = { ...ORK_SKIN, steps: ORK_SKIN.steps.slice(0, 1) };
+    const { adapter, all, click, textOf } = await openForm({ id: 'ork-skin', recipe: oneStep });
+    await click('recipe-form-add-step');
+    await click('recipe-form-step-toggle', 1);
+
+    await click('recipe-form-save');
+
+    expect(textOf('step-paint-missing')).toBe('Choose a paint for step 2.');
+    expect(all('recipe-form-step-toggle').map((step) => step.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    expect(adapter.update).not.toHaveBeenCalled();
+  });
+
+  it('says that the user already has a recipe with this name', async () => {
+    const { click, enterName, navigate, textOf } = await openForm(
+      { id: 'ork-skin' },
+      { update: () => Promise.reject(new RecipeNameTakenError()) },
+    );
+
+    await enterName('old metal');
+    await click('recipe-form-save');
+
+    expect(textOf('recipe-form-name-taken')).toBe('You already have a recipe with this name.');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("says that the recipe can't be saved when the server does not answer and keeps what was entered", async () => {
+    const { all, click, enterName, nameField, textOf } = await openForm(
+      { id: 'ork-skin' },
+      { update: () => Promise.reject(new Error('offline')) },
+    );
+
+    await enterName('Dark ork skin');
+    await click('recipe-form-save');
+
+    expect(textOf('recipe-form-save-error')).toBe("Can't save the recipe right now. Try again in a moment.");
+    expect(nameField().value).toBe('Dark ork skin');
+    expect(all('recipe-form-step')).toHaveLength(3);
+  });
+
+  it('saves the steps in their new order after one was moved', async () => {
+    const { adapter, click } = await openForm({ id: 'ork-skin' });
+
+    await click('recipe-form-step-up', 2);
+    await click('recipe-form-save');
+
+    const [saved] = adapter.update.mock.calls[0] ?? [];
+
+    expect(saved?.steps.map((step) => step.technique)).toEqual(['basecoat', 'wash', 'layer']);
+  });
+
+  it('starts a copy with everything of the recipe as "Ork skin copy"', async () => {
+    const { adapter, click, nameField } = await openForm({ copyOf: 'ork-skin' });
+
+    const name = nameField().value;
+    await click('recipe-form-save');
+
+    const [saved] = adapter.add.mock.calls[0] ?? [];
+
+    expect(name).toBe('Ork skin copy');
+    expect(saved?.name).toBe('Ork skin copy');
+    expect(saved?.steps).toEqual(ORK_SKIN.steps);
+    expect(adapter.update).not.toHaveBeenCalled();
+  });
+
+  describe('with an own paint', () => {
+    const RUST: OwnPaint = { id: 'rust', name: "Grandpa's rust", kind: 'texture', hex: '#8a4a2b' };
+
+    const RUSTY_CHAINS: Recipe = {
+      id: 'rusty-chains',
+      name: 'Rusty chains',
+      steps: [
+        { technique: 'basecoat', paint: RUST },
+        { technique: 'sponge', paint: RUST },
+      ],
+    };
+
+    /** The form with the own paint found in the open step. */
+    async function findOwnPaint(opened: Parameters<typeof openForm>[0]) {
+      let ownPaints = [RUST];
+
+      const paints = {
+        search: vi.fn(() => Promise.resolve(ownPaints)),
+        update: vi.fn((paint: OwnPaint) => Promise.resolve(paint)),
+        delete: vi.fn((id: string) => {
+          ownPaints = ownPaints.filter((paint) => paint.id !== id);
+
+          return Promise.resolve();
+        }),
+      };
+
+      TestBed.configureTestingModule({ providers: [{ provide: HttpPaintsAdapter, useValue: paints }] });
+      const form = await openForm(opened);
+      await form.enter('paint-search', 'rust');
+
+      return { ...form, paints, stepTexts: () => form.all('recipe-form-step-toggle').map((step) => step.textContent) };
+    }
+
+    /** A saved recipe that uses the own paint, whose fields are unfolded. */
+    async function openOwnPaint() {
+      const form = await findOwnPaint({ id: 'rusty-chains', recipe: RUSTY_CHAINS });
+      await form.click('paint-edit');
+
+      return form;
+    }
+
+    it('shows a changed own paint in every step that uses it', async () => {
+      const { click, enter, stepTexts } = await openOwnPaint();
+
+      await enter('own-paint-name', 'Orange rust');
+      await click('own-paint-submit');
+
+      const [first, second] = stepTexts();
+
+      expect(first).toContain('Orange rust');
+      expect(second).toContain('Orange rust');
+    });
+
+    it('deletes an own paint only after the user confirmed it', async () => {
+      const { all, click, clickInDialog, paints, stepTexts } = await openOwnPaint();
+
+      await click('own-paint-delete');
+      await clickInDialog('paint-delete-cancel');
+
+      expect(paints.delete).not.toHaveBeenCalled();
+
+      await click('own-paint-delete');
+      await clickInDialog('paint-delete-confirm');
+
+      expect(paints.delete).toHaveBeenCalledWith('rust');
+      expect(all('paint-result')).toHaveLength(0);
+      expect(stepTexts()[0]).toContain("Grandpa's rust");
+    });
+
+    it('takes a deleted own paint out of a step when no saved recipe uses it', async () => {
+      const { adapter, click, clickInDialog, enterName, stepTexts, textOf } = await findOwnPaint({});
+      await enterName('Rusty blades');
+      await click('paint-result');
+      const before = stepTexts()[0];
+
+      await click('paint-edit');
+      await click('own-paint-delete');
+      await clickInDialog('paint-delete-confirm');
+      await click('recipe-form-save');
+
+      expect(before).toContain("Grandpa's rust");
+      expect(stepTexts()[0]).not.toContain("Grandpa's rust");
+      expect(textOf('step-paint-missing')).toBe('Choose a paint for step 1.');
+      expect(adapter.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when it is left', () => {
+    /** The form at its address, so leaving it goes through the router. */
+    async function openAtItsAddress() {
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter(paintingRoutes, withComponentInputBinding()),
+          { provide: HttpRecipesAdapter, useValue: { list: vi.fn(() => Promise.resolve([ORK_SKIN])) } },
+        ],
+      });
+
+      const harness = await RouterTestingHarness.create('/painting/recipes/ork-skin/edit');
+      await harness.fixture.whenStable();
+      // The dialog opens in an overlay outside the page.
+      const find = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+      const nameField = () => find('recipe-form-name') as HTMLInputElement;
+
+      return {
+        find,
+        nameField,
+        url: () => TestBed.inject(Router).url,
+        click: async (testId: string) => {
+          find(testId)?.click();
+          await harness.fixture.whenStable();
+        },
+        enterName: async (name: string) => {
+          nameField().value = name;
+          nameField().dispatchEvent(new Event('input'));
+          await harness.fixture.whenStable();
+        },
+      };
+    }
+
+    afterEach(() => TestBed.resetTestingModule());
+
+    it('asks before a changed recipe is left and keeps everything when the user stays', async () => {
+      const { click, enterName, find, nameField, url } = await openAtItsAddress();
+
+      await enterName('Dark ork skin');
+      // The app is not stable before the question is answered, so only the dialog can be waited for.
+      find('recipe-form-cancel')?.click();
+      await vi.waitFor(() => expect(find('recipe-form-leave-dialog')).not.toBeNull());
+
+      await click('recipe-form-leave-stay');
+
+      expect(url()).toBe('/painting/recipes/ork-skin/edit');
+      expect(nameField().value).toBe('Dark ork skin');
+    });
+
+    it('leaves without a question when nothing was changed', async () => {
+      const { click, enterName, find, url } = await openAtItsAddress();
+
+      await enterName('Dark ork skin');
+      await enterName('Ork skin');
+      await click('recipe-form-cancel');
+
+      expect(find('recipe-form-leave-dialog')).toBeNull();
+      expect(url()).toBe('/painting/recipes/ork-skin');
+    });
+  });
+
+  describe('when the recipe changed on another device', () => {
+    const GOBLIN_SKIN = { ...ORK_SKIN, name: 'Goblin skin', steps: ORK_SKIN.steps.slice(0, 1) };
+
+    /** The form as it opens: with the recipe as it was loaded before, until the server answers. */
+    async function openOutdatedForm() {
+      let resolve: (recipes: Recipe[]) => void = () => undefined;
+      let reject: (error: Error) => void = () => undefined;
+
+      const answer = new Promise<Recipe[]>((...settle) => {
+        [resolve, reject] = settle;
+      });
+
+      const list = vi.fn<HttpRecipesAdapter['list']>(() => answer).mockResolvedValueOnce([ORK_SKIN]);
+
+      TestBed.configureTestingModule({
+        providers: [provideRouter([]), { provide: HttpRecipesAdapter, useValue: { list } }],
+      });
+      TestBed.inject(RecipesStore);
+      await TestBed.inject(ApplicationRef).whenStable();
+      const fixture = TestBed.createComponent(RecipeFormPage);
+      fixture.componentRef.setInput('id', 'ork-skin');
+      await vi.waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+      fixture.detectChanges();
+      const page: HTMLElement = fixture.nativeElement;
+      const nameField = () => page.querySelector('[data-testid="recipe-form-name"]') as HTMLInputElement;
+
+      return {
+        nameField,
+        steps: () => page.querySelectorAll('[data-testid="recipe-form-step-toggle"]'),
+        enterName: (name: string) => {
+          nameField().value = name;
+          nameField().dispatchEvent(new Event('input'));
+        },
+        receive: async (...recipes: Recipe[]) => {
+          resolve(recipes);
+          await fixture.whenStable();
+        },
+        failToLoad: async () => {
+          reject(new Error('The server does not answer.'));
+          await fixture.whenStable();
+        },
+      };
+    }
+
+    it('shows the recipe as it is now when nothing was entered yet', async () => {
+      const { nameField, receive, steps } = await openOutdatedForm();
+      const before = nameField().value;
+
+      await receive(GOBLIN_SKIN);
+
+      expect(before).toBe('Ork skin');
+      expect(nameField().value).toBe('Goblin skin');
+      expect(steps()).toHaveLength(1);
+    });
+
+    it('keeps what was entered in a recipe when newer data arrives', async () => {
+      const { enterName, nameField, receive, steps } = await openOutdatedForm();
+      enterName('Dark ork skin');
+
+      await receive(GOBLIN_SKIN);
+
+      expect(nameField().value).toBe('Dark ork skin');
+      expect(steps()).toHaveLength(3);
+    });
+
+    it("keeps what was entered when the recipe can't be loaded again", async () => {
+      const { enterName, failToLoad, nameField, steps } = await openOutdatedForm();
+      enterName('Dark ork skin');
+
+      await failToLoad();
+
+      expect(nameField().value).toBe('Dark ork skin');
+      expect(steps()).toHaveLength(3);
+    });
+
+    it('keeps what was entered when the recipe was deleted on another device', async () => {
+      const { enterName, nameField, receive, steps } = await openOutdatedForm();
+      enterName('Dark ork skin');
+
+      await receive();
+
+      expect(nameField().value).toBe('Dark ork skin');
+      expect(steps()).toHaveLength(3);
+    });
+
+    it('saves a recipe that was deleted on another device as a new one', async () => {
+      const { adapter, click, enterName, navigate } = await openForm(
+        { id: 'ork-skin' },
+        { update: () => Promise.reject(new RecipeDeletedError()) },
+      );
+
+      adapter.add.mockResolvedValue({ ...ORK_SKIN, id: 'dark-ork-skin', name: 'Dark ork skin' });
+      await enterName('Dark ork skin');
+
+      await click('recipe-form-save');
+
+      expect(adapter.add).toHaveBeenCalledWith({ name: 'Dark ork skin', steps: ORK_SKIN.steps });
+      expect(navigate).toHaveBeenCalledWith(['/painting/recipes', 'dark-ork-skin']);
+    });
+  });
+});

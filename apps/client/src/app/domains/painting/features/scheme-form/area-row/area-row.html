@@ -1,0 +1,89 @@
+<div class="flex items-center gap-2 p-3">
+  <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+    <input
+      #nameField
+      type="text"
+      maxlength="100"
+      placeholder="Area, e.g. Skin"
+      aria-label="Name of the area"
+      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:w-44 sm:shrink-0"
+      data-testid="scheme-form-area-name"
+      [attr.list]="suggestionsId()"
+      [value]="area().name"
+      [attr.aria-invalid]="error() !== undefined"
+      [attr.aria-describedby]="error() ? id + '-error' : null"
+      (input)="changed.emit({ name: nameField.value })"
+    />
+    <button
+      #recipeField
+      type="button"
+      class="flex h-10 w-full min-w-0 items-center gap-3 rounded-lg border border-input px-3 text-left text-sm transition-colors hover:border-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="scheme-form-area-recipe"
+      [attr.aria-expanded]="isOpen()"
+      (click)="toggled.emit()"
+    >
+      @if (area().recipe; as recipe) {
+        <app-recipe-ramp class="h-5 w-20 shrink-0 rounded-md" [steps]="recipe.steps" />
+        <span class="min-w-0 flex-1 truncate">{{ recipe.name }}</span>
+      } @else {
+        <span class="flex-1 text-muted-foreground">Choose a recipe</span>
+      }
+      <ng-icon
+        size="16"
+        class="shrink-0 text-muted-foreground"
+        [name]="isOpen() ? 'lucideChevronUp' : 'lucideChevronDown'"
+      />
+    </button>
+  </div>
+  <!-- One above the other on narrow screens, so the fields keep their room. -->
+  <div class="flex shrink-0 flex-col sm:flex-row">
+    <button
+      #upButton
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="size-8 text-muted-foreground"
+      data-testid="scheme-form-area-up"
+      [attr.aria-label]="'Move ' + label() + ' up'"
+      (click)="moved.emit(-1)"
+      [disabled]="isFirst()"
+    >
+      <ng-icon name="lucideArrowUp" size="16" />
+    </button>
+    <button
+      #downButton
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="size-8 text-muted-foreground"
+      data-testid="scheme-form-area-down"
+      [attr.aria-label]="'Move ' + label() + ' down'"
+      (click)="moved.emit(1)"
+      [disabled]="isLast()"
+    >
+      <ng-icon name="lucideArrowDown" size="16" />
+    </button>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="size-8 text-muted-foreground"
+      data-testid="scheme-form-area-remove"
+      [attr.aria-label]="'Remove ' + label()"
+      (click)="removed.emit()"
+    >
+      <ng-icon name="lucideX" size="16" />
+    </button>
+  </div>
+</div>
+@if (error(); as error) {
+  <p class="px-3 pb-3 text-sm text-destructive" data-testid="scheme-form-area-error" [id]="id + '-error'">
+    {{ error }}
+  </p>
+}
+@if (isOpen()) {
+  <app-recipe-picker class="border-t p-3" [chosenId]="area().recipe?.id" (chosen)="chooseRecipe($event)" />
+}

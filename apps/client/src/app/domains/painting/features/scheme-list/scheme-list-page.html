@@ -1,0 +1,40 @@
+@if (painted.hasFailed()) {
+  <p class="text-destructive" role="alert" data-testid="schemes-load-error">
+    Can't load your schemes right now. Try again in a moment.
+  </p>
+} @else if (painted.isLoaded()) {
+  @if (painted.schemes().length === 0) {
+    <p class="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="schemes-empty">
+      No schemes yet. A scheme gives each area of a mini its recipe, so a whole army matches.
+    </p>
+  } @else {
+    <div hlmInputGroup class="h-10 w-full sm:w-80">
+      <div hlmInputGroupAddon>
+        <ng-icon name="lucideSearch" size="18" />
+      </div>
+      <input
+        #field
+        hlmInputGroupInput
+        type="search"
+        placeholder="Search schemes or recipes"
+        aria-label="Search the schemes"
+        data-testid="schemes-search"
+        [value]="search()"
+        (input)="search.set(field.value)"
+      />
+    </div>
+
+    <p class="sr-only" role="status">{{ foundText() }}</p>
+    @if (found().length === 0) {
+      <p class="text-muted-foreground" data-testid="schemes-none-found">No schemes match.</p>
+    }
+
+    <div class="@container">
+      <ul class="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
+        @for (scheme of found(); track scheme.id) {
+          <li class="flex"><app-scheme-card [scheme]="scheme" /></li>
+        }
+      </ul>
+    </div>
+  }
+}

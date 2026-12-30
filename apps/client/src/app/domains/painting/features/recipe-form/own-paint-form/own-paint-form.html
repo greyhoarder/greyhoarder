@@ -1,0 +1,103 @@
+<div class="flex min-w-48 flex-1 flex-col gap-2">
+  <label class="text-sm font-medium" [for]="id + '-name'">Name</label>
+  <input
+    #nameField
+    type="text"
+    maxlength="100"
+    class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    data-testid="own-paint-name"
+    [id]="id + '-name'"
+    [value]="name()"
+    [attr.aria-invalid]="isNameMissing()"
+    [attr.aria-describedby]="isNameMissing() ? id + '-error' : null"
+    (input)="name.set(nameField.value)"
+  />
+</div>
+<div class="flex flex-col gap-2">
+  <label class="text-sm font-medium" [for]="id + '-kind'">Kind</label>
+  <select
+    #kindField
+    class="h-10 rounded-lg border border-input bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    data-testid="own-paint-kind"
+    [id]="id + '-kind'"
+    (change)="chooseKind(kindField.selectedIndex)"
+  >
+    @for (option of kinds; track option) {
+      <option [value]="option" [selected]="option === kind()">
+        {{ kindLabels[option] }}
+      </option>
+    }
+  </select>
+</div>
+<div class="flex flex-col gap-2">
+  <label class="text-sm font-medium" [for]="id + '-color'">Color</label>
+  <input
+    #colorField
+    type="color"
+    class="h-10 w-16 cursor-pointer rounded-lg border border-input bg-transparent p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    data-testid="own-paint-color"
+    [id]="id + '-color'"
+    [value]="hex()"
+    (input)="hex.set(colorField.value)"
+  />
+</div>
+@if (isNameMissing()) {
+  <p class="w-full text-sm text-destructive" role="alert" data-testid="own-paint-error" [id]="id + '-error'">
+    Give the paint a name.
+  </p>
+} @else if (hasSaveFailed()) {
+  <p class="w-full text-sm text-destructive" role="alert" data-testid="own-paint-error">
+    Can't {{ paint() ? 'save' : 'create' }} the paint right now. Try again in a moment.
+  </p>
+}
+@if (paint()) {
+  <div class="flex w-full flex-wrap items-center gap-2">
+    <p class="min-w-48 flex-1 text-sm text-muted-foreground">Changes show in every recipe that uses it.</p>
+    <button
+      hlmBtn
+      variant="ghost"
+      type="button"
+      class="h-10 px-3 text-sm text-muted-foreground"
+      data-testid="own-paint-delete"
+      (click)="deletePressed.emit()"
+    >
+      <ng-icon name="lucideTrash2" size="16" />
+      Delete paint
+    </button>
+    <button
+      hlmBtn
+      variant="ghost"
+      type="button"
+      class="h-10 px-4 text-sm"
+      data-testid="own-paint-cancel"
+      (click)="cancelled.emit()"
+    >
+      Cancel
+    </button>
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="h-10 px-4 text-sm"
+      data-testid="own-paint-submit"
+      [disabled]="isSaving()"
+      [attr.aria-busy]="isSaving()"
+      (click)="save()"
+    >
+      Save paint
+    </button>
+  </div>
+} @else {
+  <button
+    hlmBtn
+    variant="outline"
+    type="button"
+    class="h-10 px-4 text-sm"
+    data-testid="own-paint-submit"
+    [disabled]="isSaving()"
+    [attr.aria-busy]="isSaving()"
+    (click)="save()"
+  >
+    Create paint
+  </button>
+}

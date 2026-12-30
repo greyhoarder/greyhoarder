@@ -1,0 +1,164 @@
+<header class="flex flex-col gap-2">
+  <a
+    class="inline-flex w-fit items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    data-testid="scheme-form-back"
+    [routerLink]="back().link"
+  >
+    <ng-icon name="lucideChevronLeft" size="16" />
+    {{ back().label }}
+  </a>
+  <h1 class="text-2xl font-semibold">
+    {{ id() ? 'Edit scheme' : 'New scheme' }}
+  </h1>
+</header>
+
+@if (isReady()) {
+  <div class="flex flex-col gap-2">
+    <label class="text-sm font-semibold" for="scheme-form-name">Name</label>
+    <input
+      #nameField
+      id="scheme-form-name"
+      type="text"
+      maxlength="100"
+      placeholder="The army or unit, e.g. Goffs"
+      class="h-10 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      data-testid="scheme-form-name"
+      [value]="name()"
+      [attr.aria-invalid]="isNameMissing() || isNameTaken()"
+      [attr.aria-describedby]="isNameMissing() || isNameTaken() ? 'scheme-form-name-error' : null"
+      (input)="name.set(nameField.value)"
+    />
+    @if (isNameMissing()) {
+      <p id="scheme-form-name-error" class="text-sm text-destructive" data-testid="scheme-form-name-missing">
+        Give the scheme a name.
+      </p>
+    } @else if (isNameTaken()) {
+      <p id="scheme-form-name-error" class="text-sm text-destructive" data-testid="scheme-form-name-taken">
+        You already have a scheme with this name.
+      </p>
+    }
+  </div>
+
+  <section class="flex flex-col gap-4" aria-labelledby="scheme-form-areas">
+    <h2 id="scheme-form-areas" class="font-semibold">Areas</h2>
+
+    <ol class="flex flex-col gap-2">
+      @for (area of areas(); track area.key) {
+        <li data-testid="scheme-form-area">
+          <app-area-row
+            [area]="area"
+            [number]="$index + 1"
+            [isFirst]="$first"
+            [isLast]="$last"
+            [isOpen]="openKey() === area.key"
+            suggestionsId="scheme-form-suggested-names"
+            [error]="areaErrors().get(area.key)"
+            (toggled)="toggle(area.key)"
+            (changed)="changeArea(area.key, $event)"
+            (moved)="moveArea($index, $event)"
+            (removed)="removeArea(area.key)"
+          />
+        </li>
+      }
+    </ol>
+    <datalist id="scheme-form-suggested-names">
+      @for (name of suggestedNames(); track name) {
+        <option [value]="name"></option>
+      }
+    </datalist>
+    <p class="sr-only" role="status">{{ movedText() }}</p>
+
+    @if (areAreasMissing()) {
+      <p id="scheme-form-areas-error" class="text-sm text-destructive" data-testid="scheme-form-no-areas">
+        Add at least one area.
+      </p>
+    }
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        #addButton
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="h-8 px-3 text-sm"
+        data-testid="scheme-form-add-area"
+        [attr.aria-describedby]="areAreasMissing() ? 'scheme-form-areas-error' : null"
+        (click)="addArea()"
+      >
+        <ng-icon name="lucidePlus" size="14" />
+        Add an area
+      </button>
+      @for (name of commonAreas(); track name) {
+        <button
+          type="button"
+          class="inline-flex h-8 items-center rounded-full border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-testid="scheme-form-suggested-area"
+          (click)="addCommonArea(name)"
+        >
+          + {{ name }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <div
+    class="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background p-4 sm:-mx-8 sm:-mb-8 sm:px-8 lg:-mx-10 lg:-mb-10 lg:px-10"
+  >
+    @if (hasSaveFailed()) {
+      <p class="w-full text-sm text-destructive" role="alert" data-testid="scheme-form-save-error">
+        Can't save the scheme right now. Try again in a moment.
+      </p>
+    }
+    <a hlmBtn variant="ghost" class="h-10 px-4 text-sm" data-testid="scheme-form-cancel" [routerLink]="back().link">
+      Cancel
+    </a>
+    <button
+      hlmBtn
+      type="button"
+      class="h-10 px-4 text-sm font-semibold"
+      data-testid="scheme-form-save"
+      [disabled]="isSaving()"
+      [attr.aria-busy]="isSaving()"
+      (click)="save()"
+    >
+      Save scheme
+    </button>
+  </div>
+
+  <hlm-alert-dialog
+    class="hidden"
+    [state]="unsaved.isAsking() ? 'open' : 'closed'"
+    autoFocus="[data-slot=alert-dialog-cancel]"
+    (closed)="unsaved.answer(false)"
+  >
+    <hlm-alert-dialog-content *hlmAlertDialogPortal data-testid="scheme-form-leave-dialog">
+      <hlm-alert-dialog-header>
+        <hlm-alert-dialog-media class="bg-destructive/15 text-destructive">
+          <ng-icon name="lucideTriangleAlert" size="18" />
+        </hlm-alert-dialog-media>
+        <h2 hlmAlertDialogTitle>Leave without saving?</h2>
+      </hlm-alert-dialog-header>
+      <p hlmAlertDialogDescription class="px-6 pt-7 text-center">What you changed in this scheme will be lost.</p>
+      <hlm-alert-dialog-footer>
+        <button hlmAlertDialogCancel data-testid="scheme-form-leave-stay">Keep editing</button>
+        <button
+          hlmAlertDialogAction
+          variant="destructive"
+          class="font-semibold"
+          data-testid="scheme-form-leave-confirm"
+          (click)="unsaved.answer(true)"
+        >
+          Leave
+        </button>
+      </hlm-alert-dialog-footer>
+    </hlm-alert-dialog-content>
+  </hlm-alert-dialog>
+} @else if (painted.hasFailed()) {
+  <p class="text-destructive" role="alert" data-testid="scheme-load-error">
+    Can't load this scheme right now. Try again in a moment.
+  </p>
+} @else if (painted.isLoaded()) {
+  <p class="rounded-xl border border-dashed p-8 text-center text-muted-foreground" data-testid="scheme-missing">
+    This scheme does not exist.
+  </p>
+}

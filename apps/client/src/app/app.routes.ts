@@ -12,6 +12,7 @@ export const routes: Routes = [
     children: [
       { path: '', loadChildren: () => import('./domains/dashboard/dashboard.routes') },
       { path: '', loadChildren: () => import('./domains/hoard/hoard.routes') },
+      { path: '', loadChildren: () => import('./domains/painting/painting.routes') },
       { path: '', loadChildren: async () => (await import('./domains/auth/auth.routes')).profileRoutes },
       {
         path: 'settings',

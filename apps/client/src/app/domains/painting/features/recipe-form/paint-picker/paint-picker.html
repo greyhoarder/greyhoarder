@@ -1,0 +1,173 @@
+<div class="flex flex-col gap-3 rounded-lg border p-3">
+  <label
+    class="flex h-10 w-full items-center gap-2 rounded-lg border border-input px-3 focus-within:ring-2 focus-within:ring-ring"
+  >
+    <ng-icon name="lucideSearch" size="16" class="text-muted-foreground" />
+    <input
+      #searchField
+      type="search"
+      class="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+      placeholder="Search paints by name, brand or code"
+      aria-label="Search paints"
+      data-testid="paint-search"
+      maxlength="100"
+      [value]="query()"
+      (input)="query.set(searchField.value)"
+    />
+  </label>
+
+  <div class="flex flex-wrap gap-1" role="group" aria-label="Kind of paint">
+    @for (kind of kinds; track kind) {
+      <button
+        type="button"
+        class="inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground"
+        data-testid="paint-kind"
+        [attr.aria-pressed]="chosenKind() === kind"
+        (click)="toggleKind(kind)"
+      >
+        <app-paint-swatch class="size-4" [kind]="kind" hex="currentColor" />
+        {{ kindLabels[kind] }}
+      </button>
+    }
+  </div>
+
+  @if (isSearching()) {
+    @if (hasFailed()) {
+      <p class="text-sm text-destructive" role="alert" data-testid="paint-search-error">
+        Can't search the paints right now. Try again in a moment.
+      </p>
+    } @else if (results().length === 0 && !isLoading()) {
+      <p class="text-sm text-muted-foreground" role="status" data-testid="paint-none-found">No paints match.</p>
+    }
+    <ul class="flex flex-col overflow-y-auto" aria-label="Paints found" [class.max-h-72]="!changedId()">
+      @for (paint of results(); track paint.id) {
+        <li>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              class="flex min-w-0 flex-1 items-center gap-3 rounded-md p-2 text-left text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              data-testid="paint-result"
+              [attr.aria-pressed]="paint.id === chosenId()"
+              (click)="chosen.emit(paint)"
+            >
+              <app-paint-swatch class="size-6" [kind]="paint.kind" [hex]="paint.hex" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate font-medium">{{ paint.name }}</span>
+                <span class="truncate text-muted-foreground">
+                  @if (paint.brand) {
+                    {{ paint.brand }} · {{ paint.range }}
+                  } @else {
+                    Your own
+                  }
+                  @if (paint.code) {
+                    · {{ paint.code }}
+                  }
+                  @if (!paint.hex && paint.kind !== 'clear') {
+                    · no known color
+                  }
+                </span>
+              </span>
+              @if (paint.id === chosenId()) {
+                <ng-icon name="lucideCheck" size="16" class="text-primary" />
+              }
+              <span class="text-muted-foreground">{{ kindLabels[paint.kind] }}</span>
+            </button>
+            @if (!paint.brand) {
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                class="size-9 text-muted-foreground"
+                data-testid="paint-edit"
+                [attr.aria-label]="'Change ' + paint.name"
+                [attr.aria-expanded]="changedId() === paint.id"
+                (click)="changedId.set(changedId() === paint.id ? undefined : paint.id)"
+              >
+                <ng-icon name="lucidePencil" size="16" />
+              </button>
+            }
+          </div>
+          @if (changedId() === paint.id) {
+            <app-own-paint-form
+              class="my-2 rounded-lg bg-muted/50 p-3"
+              data-testid="paint-edit-form"
+              [paint]="paint"
+              (saved)="takeChanged($event)"
+              (cancelled)="stopChanging()"
+              (deletePressed)="askToDelete(paint)"
+            />
+          }
+        </li>
+      }
+    </ul>
+
+    @if (query().trim()) {
+      <div class="flex flex-col gap-3 border-t pt-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            class="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-muted-foreground bg-muted px-3 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-testid="paint-create"
+            [attr.aria-expanded]="isCreating()"
+            (click)="isCreating.set(!isCreating())"
+          >
+            <ng-icon name="lucidePlus" size="14" />
+            Create “{{ query().trim() }}”
+          </button>
+          <span class="text-sm text-muted-foreground">Becomes a paint of your own.</span>
+        </div>
+        @if (isCreating()) {
+          <app-own-paint-form
+            data-testid="paint-create-form"
+            [suggestedName]="query().trim()"
+            (saved)="takeCreated($event)"
+          />
+        }
+      </div>
+    }
+  } @else {
+    <p class="text-sm text-muted-foreground" data-testid="paint-search-hint">
+      Type a name, brand or code, or choose a kind.
+    </p>
+  }
+</div>
+
+<hlm-alert-dialog
+  class="hidden"
+  [state]="isAskingToDelete() ? 'open' : 'closed'"
+  [disableClose]="isDeleting()"
+  autoFocus="[data-slot=alert-dialog-cancel]"
+  (closed)="isAskingToDelete.set(false)"
+>
+  <hlm-alert-dialog-content *hlmAlertDialogPortal data-testid="paint-delete-dialog">
+    <hlm-alert-dialog-header>
+      <hlm-alert-dialog-media class="bg-destructive/15 text-destructive">
+        <ng-icon name="lucideTrash2" size="18" />
+      </hlm-alert-dialog-media>
+      <h2 hlmAlertDialogTitle>Delete {{ toDelete()?.name }} for good?</h2>
+    </hlm-alert-dialog-header>
+    <p hlmAlertDialogDescription class="px-6 pt-7 text-center">
+      You won't find it for new steps. Recipes that use it keep it as it is now.
+    </p>
+    @if (hasDeleteFailed()) {
+      <p class="px-6 pt-5 text-sm text-destructive" role="alert" data-testid="paint-delete-error">
+        Can't delete right now. Try again in a moment.
+      </p>
+    }
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel [disabled]="isDeleting()" data-testid="paint-delete-cancel">Cancel</button>
+      <button
+        hlmAlertDialogAction
+        variant="destructive"
+        class="font-semibold"
+        [disabled]="isDeleting()"
+        [attr.aria-busy]="isDeleting()"
+        data-testid="paint-delete-confirm"
+        (click)="delete()"
+      >
+        Delete paint
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

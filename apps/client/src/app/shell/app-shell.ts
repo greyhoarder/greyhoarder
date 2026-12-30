@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@ng-icons/lucide';
 import { shownName } from '@greyhoarder/domain/users';
 import { avatarUrl, CurrentSession, ROLE_LABELS } from '../domains/auth/api';
+import { asksBeforeLeaving } from '../shared/routing/ask-before-leaving';
 import { Avatar } from '../shared/ui/avatar/avatar';
 import { Logo } from '../shared/ui/logo/logo';
 
@@ -30,7 +31,7 @@ const MAIN_ENTRIES: readonly NavigationEntry[] = [
   { label: 'Dashboard', icon: 'lucideHouse', link: '/dashboard' },
   { label: 'Hoard', icon: 'lucideBox', link: '/hoard' },
   { label: 'Workbench', icon: 'lucideBrush', link: '/workbench' },
-  { label: 'Paints', icon: 'lucideDroplet' },
+  { label: 'Painting', icon: 'lucideDroplet', link: '/painting' },
   { label: 'Armies', icon: 'lucideShield' },
 ];
 
@@ -60,6 +61,7 @@ const SETTINGS_ENTRY: NavigationEntry = { label: 'Settings', icon: 'lucideSlider
 export class AppShell {
   private readonly session = inject(CurrentSession);
   private readonly router = inject(Router);
+  private readonly outlet = viewChild.required(RouterOutlet);
 
   protected readonly mainEntries = MAIN_ENTRIES;
   protected readonly settingsEntry = SETTINGS_ENTRY;
@@ -71,7 +73,18 @@ export class AppShell {
   protected readonly collapsed = signal(false);
 
   protected async signOut(): Promise<void> {
+    // Asked before the session ends, or a user who stays could no longer save.
+    if (!(await this.canLeavePage())) {
+      return;
+    }
+
     await this.session.signOut();
     await this.router.navigateByUrl('/login');
+  }
+
+  private async canLeavePage(): Promise<boolean> {
+    const outlet = this.outlet();
+
+    return !outlet.isActivated || !asksBeforeLeaving(outlet.component) || (await outlet.component.canLeave());
   }
 }

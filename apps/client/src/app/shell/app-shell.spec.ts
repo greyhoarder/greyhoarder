@@ -8,6 +8,14 @@ import { AppShell } from './app-shell';
 @Component({ template: '' })
 class StubPage {}
 
+/** A page with something unsaved, on which the user chooses to stay. */
+@Component({ template: '' })
+class UnsavedPage {
+  canLeave(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+}
+
 describe('Shell', () => {
   let fixture: ComponentFixture<AppShell>;
   let shell: HTMLElement;
@@ -24,6 +32,7 @@ describe('Shell', () => {
           { path: 'dashboard', component: StubPage },
           { path: 'profile', component: StubPage },
           { path: 'settings', component: StubPage },
+          { path: 'unsaved', component: UnsavedPage },
         ]),
         {
           provide: CurrentSession,
@@ -49,6 +58,16 @@ describe('Shell', () => {
 
     expect(signOut).toHaveBeenCalled();
     expect(TestBed.inject(Router).url).toBe('/login');
+  });
+
+  it('stays signed in when the user keeps editing an unsaved page', async () => {
+    await TestBed.inject(Router).navigateByUrl('/unsaved');
+
+    shell.querySelector<HTMLButtonElement>('button[aria-label="Sign out"]')?.click();
+    await fixture.whenStable();
+
+    expect(signOut).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).url).toBe('/unsaved');
   });
 
   it('collapses the navigation to its icons and expands it again', async () => {
@@ -106,15 +125,22 @@ describe('Shell', () => {
     expect(workbench?.getAttribute('href')).toBe('/workbench');
   });
 
+  it('offers painting as a link', () => {
+    const painting = shell.querySelector<HTMLElement>('[data-testid="shell-nav-painting"]');
+
+    expect(painting?.tagName).toBe('A');
+    expect(painting?.getAttribute('href')).toBe('/painting');
+  });
+
   it('marks entries whose screen does not exist yet as not available', () => {
-    const [paints, hoard] = ['shell-nav-paints', 'shell-nav-hoard'].map((testId) =>
+    const [armies, hoard] = ['shell-nav-armies', 'shell-nav-hoard'].map((testId) =>
       shell.querySelector<HTMLElement>(`[data-testid="${testId}"]`),
     );
 
-    expect(paints?.tagName).not.toBe('A');
-    expect(paints?.getAttribute('aria-disabled')).toBe('true');
-    expect(paints?.textContent).toContain('not available yet');
-    expect(paints?.querySelector('[data-testid="shell-nav-lock"]')).not.toBeNull();
+    expect(armies?.tagName).not.toBe('A');
+    expect(armies?.getAttribute('aria-disabled')).toBe('true');
+    expect(armies?.textContent).toContain('not available yet');
+    expect(armies?.querySelector('[data-testid="shell-nav-lock"]')).not.toBeNull();
     expect(hoard?.tagName).toBe('A');
     expect(hoard?.querySelector('[data-testid="shell-nav-lock"]')).toBeNull();
   });
