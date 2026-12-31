@@ -32,6 +32,7 @@ export {
   rowMinis,
   sprueBoxName,
 } from './new-box.js';
+export { isFromKit, originKitOf } from './origin-kit.js';
 export { factionKey, findOwnFaction, isOwnFaction, type OwnFaction, ownFactionId } from './own-faction.js';
 export { findPart, type Part, partKey } from './part.js';
 export { PHOTO_EDGE, PHOTO_MAX_BYTES, type Photo, type PhotoType, photoTypes } from './photo.js';

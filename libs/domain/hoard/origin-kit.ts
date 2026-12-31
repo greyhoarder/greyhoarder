@@ -1,4 +1,6 @@
-import type { Box, BoxKitReference, Kit, Mini } from '@greyhoarder/domain/hoard';
+import type { Box, BoxKitReference } from './box.js';
+import type { Kit } from './kit.js';
+import type { Mini } from './mini.js';
 
 /** Whether the box was added from the kit, whichever version of it. */
 export function isFromKit(box: Box, kit: Kit): boolean {

@@ -1,6 +1,5 @@
-import { type Box, isGone, type Mini } from '@greyhoarder/domain/hoard';
+import { type Box, isGone, type Mini, originKitOf } from '@greyhoarder/domain/hoard';
 import type { CatalogMini, CatalogMiniSearchResult } from '../../../catalog/api';
-import { originKitOf } from '../../models/box';
 import { catalogMiniKey, factionText, kitText } from './catalog-mini-labels';
 
 /** A catalog mini as its card offers it to be added. */

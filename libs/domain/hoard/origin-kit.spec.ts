@@ -1,5 +1,7 @@
-import type { Box, Kit, Mini } from '@greyhoarder/domain/hoard';
-import { isFromKit, originKitOf } from './box';
+import type { Box } from './box.js';
+import type { Kit } from './kit.js';
+import type { Mini } from './mini.js';
+import { isFromKit, originKitOf } from './origin-kit.js';
 
 const BOYZ_2026: Kit = {
   id: 'games-workshop/orks/boyz-2026',

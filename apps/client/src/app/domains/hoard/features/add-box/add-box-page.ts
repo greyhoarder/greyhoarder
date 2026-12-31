@@ -5,11 +5,10 @@ import { lucideChevronLeft, lucideCircleCheck, lucideScanBarcode, lucideSearch, 
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HttpKitsAdapter } from '../../../catalog/api';
-import { boxKitName, type Kit, toKit } from '@greyhoarder/domain/hoard';
+import { boxKitName, isFromKit, type Kit, toKit } from '@greyhoarder/domain/hoard';
 import { BoxesStore } from '../../data/boxes-store';
 import { MinisStore } from '../../data/minis-store';
 import { HttpBoxesAdapter } from '../../infrastructure/http-boxes-adapter';
-import { isFromKit } from '../../models/box';
 import type { BoxesToAdd } from '../../models/boxes-to-add';
 import { minisLabel } from '../../util/kit-labels';
 import { today } from '../../util/today';

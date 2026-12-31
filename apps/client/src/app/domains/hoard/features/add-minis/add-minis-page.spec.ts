@@ -97,14 +97,17 @@ describe('Add minis page', () => {
     await fixture.whenStable();
   };
 
-  /** Opens the page with these minis and the box of Boyz (2026) in the hoard and searches for the Boys of two kits. */
-  const findBoysOwning = async (minis: readonly Mini[]): Promise<void> => {
+  /**
+   * Opens the page with these minis and the box of Boyz (2026) in the hoard and searches for the Boys
+   * of two kits, which the catalog has in the given version.
+   */
+  const findBoysOwning = async (minis: readonly Mini[], version = 1): Promise<void> => {
     listMinis.mockResolvedValue({ minis, factionNames: new Map(), systemNames: new Map(), partOf: new Map() });
     listBoxes.mockResolvedValue({ boxes: [BOYZ_BOX], factionNames: new Map() });
     search.mockResolvedValue(
       found([
-        catalogMini('Boy'),
-        { ...catalogMini('Boy'), kit: { id: 'boyz-2021', version: 1, name: 'Boyz', year: 2021, isDraft: false } },
+        { ...catalogMini('Boy'), kit: { id: 'boyz-2026', version, name: 'Boyz', year: 2026, isDraft: false } },
+        { ...catalogMini('Boy'), kit: { id: 'boyz-2021', version, name: 'Boyz', year: 2021, isDraft: false } },
       ]),
     );
     fixture = TestBed.createComponent(AddMinisPage);
@@ -188,6 +191,14 @@ describe('Add minis page', () => {
     await findBoysOwning(minis);
 
     expect(ownedByKit()).toEqual({ 'From Boyz · 2026': '2 in your hoard', 'From Boyz · 2021': undefined });
+  });
+
+  it('counts minis from an older version of the kit', async () => {
+    const minis = [ownedBoy('1', { boxId: 'box' }), ownedBoy('2', { kit: BOYZ_2026 })];
+
+    await findBoysOwning(minis, 2);
+
+    expect(ownedByKit()).toMatchObject({ 'From Boyz · 2026': '2 in your hoard' });
   });
 
   it('does not count minis without a kit', async () => {
