@@ -137,4 +137,29 @@ describe('Paint picker', () => {
     expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ id: 'rust', name: "Grandpa's rust" }));
     expect(all('paint-create-form')).toHaveLength(0);
   });
+
+  it('lets the user create a paint only once the search has answered', async () => {
+    let answer: (paints: readonly Paint[]) => void = () => undefined;
+    const search = () => new Promise<readonly Paint[]>((resolve) => (answer = resolve));
+    const createButton = () => document.querySelector<HTMLButtonElement>('[data-testid="paint-create"]');
+
+    // The picker is stable only after the answer, so what it shows before is read from the document.
+    const searched = searchFor("Grandpa's rust", search);
+    await vi.waitFor(() => expect(createButton()).not.toBeNull());
+    const isDisabledBefore = createButton()?.disabled;
+    answer([]);
+    const { all, click } = await searched;
+    await click('paint-create');
+
+    expect(isDisabledBefore).toBe(true);
+    expect(all('paint-create-form')).toHaveLength(1);
+  });
+
+  it("lets the user create a paint when the paints can't be searched", async () => {
+    const { all, click } = await searchFor("Grandpa's rust", () => Promise.reject(new Error('offline')));
+
+    await click('paint-create');
+
+    expect(all('paint-create-form')).toHaveLength(1);
+  });
 });

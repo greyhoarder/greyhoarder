@@ -105,7 +105,7 @@ meanwhile.
 | Copy | Opened with "Copy" on a [recipe](recipe.md) | The title "New recipe" and everything of the copied recipe |
 | Editing | The form is opened for a recipe | Its name and steps, the first one unfolded |
 | Not found | No recipe of the user has this ID | As on [Recipe](recipe.md#states) |
-| Searching | Text in the paint search, or a kind chosen | The paints found, at most 50; without any, the no-paints message. The create chip appears with a typed name |
+| Searching | Text in the paint search, or a kind chosen | The paints found, at most 50; without any, the no-paints message. The create chip appears with a typed name; it can be pressed once the server has answered |
 | Search failed | The server does not answer the paint search | The search-failed message instead of the paints |
 | Creating a paint | The create chip pressed | The fields for the own paint, its name filled in |
 | Changing a paint | The pencil of an own paint pressed | Only this paint in the list, its fields below it |
