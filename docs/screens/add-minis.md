@@ -39,8 +39,10 @@ header is one button that opens the card.
 - Middle, stacked: the name in semibold, followed by a dashed "Not checked"
   badge when its kit is a draft; the faction with its game system; a
   smaller muted line with the kit it comes from.
-- Right: if the user already has minis of this name and faction that are
-  not gone, how many, in gold.
+- Right: if the user already has minis of this name and faction from this
+  kit that are not gone, how many, in gold. The kit of a mini is that of
+  its box, or the one it was added from without a box; minis without a kit
+  count for no card.
 
 Texts are cut off with an ellipsis instead of wrapping.
 
@@ -151,9 +153,8 @@ border:
 
 ## Open questions
 
-- The catalog names models by their short name within the kit ("Nob", not
-  "Beast Snagga Nob"), so minis of different kits with the same short name
-  and faction become one catalog mini.
+- Minis from a bundle count for the bundle, not for the kits in it: the
+  Boys of "Battleforce: Stompa Boyz" don't show on the card of its Boyz.
 - Whether added minis can be put on the workbench right away.
 - Adding a mini to an existing box ("Add a mini to this box" on
   [Box](box.md)).

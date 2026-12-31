@@ -68,7 +68,7 @@ export class CatalogMiniCard {
   readonly kit = input.required<string>();
   /** Only one card of the list is open at a time. */
   readonly isOpen = input(false);
-  /** Minis of this name and faction in the hoard that are not gone. */
+  /** Minis of this name and faction from this kit in the hoard that are not gone. */
   readonly owned = input(0);
   /** The id of the projected form, for `aria-controls`. */
   readonly formId = input.required<string>();

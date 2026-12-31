@@ -10,6 +10,7 @@ import {
 } from '@greyhoarder/domain/hoard';
 import { HttpCatalogPartsAdapter } from '../../../catalog/api';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
+import { originKitOf } from '../../models/box';
 import type { ChangedMinis } from '../../models/changed-minis';
 import { type FactionDraft, hasFaction, idsOf, toFactionChange } from '../../models/faction-draft';
 import { areAlike } from '../../models/mini-alikeness';
@@ -113,7 +114,7 @@ export class MiniEditor {
   private readonly kitReference = computed(() => {
     const mini = this.mini();
 
-    return mini?.boxId === undefined ? mini?.kit : this.box()?.kit;
+    return mini && originKitOf(mini, this.box());
   });
   /** The kit of the minis' box or of a mini without one; left out while loading, when it can't be loaded and without a kit. */
   readonly kit = loadedKit(() => this.kitReference()).kit;

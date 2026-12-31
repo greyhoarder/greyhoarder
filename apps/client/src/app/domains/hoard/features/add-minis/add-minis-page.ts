@@ -5,6 +5,7 @@ import { lucideChevronLeft, lucideSearch } from '@ng-icons/lucide';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HttpCatalogMinisAdapter } from '../../../catalog/api';
 import { MinisAddition } from '../../application/minis/minis-addition';
+import { BoxesStore } from '../../data/boxes-store';
 import { MinisStore } from '../../data/minis-store';
 import { AddedBar } from '../../ui/added-bar/added-bar';
 import { AddMinisForm } from './add-minis-form/add-minis-form';
@@ -25,6 +26,7 @@ import { type MiniOffer, toMiniOffers } from './mini-offer';
 export class AddMinisPage {
   private readonly catalogMinis = inject(HttpCatalogMinisAdapter);
   private readonly minisStore = inject(MinisStore);
+  private readonly boxesStore = inject(BoxesStore);
   protected readonly addition = inject(MinisAddition);
 
   protected readonly query = signal('');
@@ -39,11 +41,12 @@ export class AddMinisPage {
   });
 
   protected readonly offers = computed(() =>
-    this.matches.hasValue() ? toMiniOffers(this.matches.value(), this.minisStore.minis()) : [],
+    this.matches.hasValue() ? toMiniOffers(this.matches.value(), this.minisStore.minis(), this.boxesStore.boxes()) : [],
   );
 
   constructor() {
     this.addition.reload();
+    this.boxesStore.reload();
   }
 
   protected search(event: Event): void {
