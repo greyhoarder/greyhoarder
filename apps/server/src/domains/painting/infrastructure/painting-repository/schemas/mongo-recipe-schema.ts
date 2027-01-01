@@ -59,9 +59,6 @@ export class RecipeStepDbo {
   mix?: PaintMixDbo;
 
   @Prop({ type: String })
-  place?: string;
-
-  @Prop({ type: String })
   note?: string;
 }
 

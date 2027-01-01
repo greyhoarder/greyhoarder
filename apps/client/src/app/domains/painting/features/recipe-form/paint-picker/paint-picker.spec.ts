@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import type { Paint } from '@greyhoarder/domain/painting';
-import { HttpPaintsAdapter, type PaintSearch } from '../../../infrastructure/http-paints-adapter';
+import type { OwnPaint, Paint, PaintPage } from '@greyhoarder/domain/painting';
+import { HttpPaintsAdapter } from '../../../infrastructure/http-paints-adapter';
 import { PaintPicker } from './paint-picker';
 
 const BLACK_GREEN: Paint = {
-  id: 'black-green',
+  id: 'vallejo/game-color-ink/black-green',
   name: 'Black Green',
   kind: 'ink',
   hex: '#243A2B',
@@ -14,7 +14,7 @@ const BLACK_GREEN: Paint = {
 };
 
 const MILITARUM_GREEN: Paint = {
-  id: 'militarum-green',
+  id: 'games-workshop/contrast/militarum-green',
   name: 'Militarum Green',
   kind: 'contrast',
   brand: 'Citadel',
@@ -22,7 +22,7 @@ const MILITARUM_GREEN: Paint = {
 };
 
 const GREEDY_GOLD: Paint = {
-  id: 'greedy-gold',
+  id: 'the-army-painter/warpaints/greedy-gold',
   name: 'Greedy Gold',
   kind: 'metallic',
   brand: 'The Army Painter',
@@ -30,32 +30,39 @@ const GREEDY_GOLD: Paint = {
 };
 
 const GOLD_YELLOW: Paint = {
-  id: 'gold-yellow',
+  id: 'vallejo/model-color/gold-yellow',
   name: 'Gold Yellow',
   kind: 'opaque',
   brand: 'Vallejo',
   range: 'Model Color',
 };
 
+const RUST: OwnPaint = { id: 'rust', name: "Grandpa's rust", kind: 'texture', hex: '#8a4a2b' };
+
 const PAINTS = [BLACK_GREEN, MILITARUM_GREEN, GREEDY_GOLD, GOLD_YELLOW];
 
-/** Finds as the server does, as far as these tests need it. */
-const findByNameAndKind = ({ text, kind }: PaintSearch): Promise<readonly Paint[]> =>
-  Promise.resolve(
-    PAINTS.filter(
-      (paint) => paint.name.toLowerCase().includes(text.toLowerCase()) && (kind === undefined || paint.kind === kind),
-    ),
-  );
+const NOTHING_FOUND: PaintPage = { paints: [], total: 0 };
+
+/** Finds by name as the server does, 50 at a time. */
+function searchIn(paints: readonly Paint[]): HttpPaintsAdapter['search'] {
+  return (text, offset) => {
+    const found = paints.filter((paint) => paint.name.toLowerCase().includes(text.toLowerCase()));
+
+    return Promise.resolve({ paints: found.slice(offset, offset + 50), total: found.length });
+  };
+}
 
 describe('Paint picker', () => {
   /** The picker after the user searched for the text. */
   async function searchFor(
     text: string,
-    search: HttpPaintsAdapter['search'] = findByNameAndKind,
+    search: HttpPaintsAdapter['search'] = searchIn(PAINTS),
     add?: HttpPaintsAdapter['add'],
   ) {
+    const searched = vi.fn(search);
+
     TestBed.configureTestingModule({
-      providers: [{ provide: HttpPaintsAdapter, useValue: { search: vi.fn(search), add } }],
+      providers: [{ provide: HttpPaintsAdapter, useValue: { search: searched, add } }],
     });
 
     const fixture = TestBed.createComponent(PaintPicker);
@@ -72,49 +79,51 @@ describe('Paint picker', () => {
     return {
       all,
       chosen,
+      searched,
+      searchText: () => field.value,
       click: async (testId: string) => {
         all(testId)[0]?.click();
         await fixture.whenStable();
       },
       results: () => all('paint-result').map((result) => result.textContent.replace(/\s+/g, ' ').trim()),
-      pressKind: async (label: string) => {
-        all('paint-kind')
-          .find((kind) => kind.textContent.trim() === label)
-          ?.click();
+      groups: () =>
+        all('paint-group').map((group) => ({
+          name: group.getAttribute('aria-label'),
+          paints: [...group.querySelectorAll('[data-testid="paint-result"]')].map((result) =>
+            result.textContent.replace(/\s+/g, ' ').trim(),
+          ),
+        })),
+      scrollToEnd: async () => {
+        // Without a layout every place in the list is its end.
+        all('paint-list')[0]?.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+      },
+      type: async (newText: string) => {
+        field.value = newText;
+        field.dispatchEvent(new Event('input'));
         await fixture.whenStable();
       },
     };
   }
 
   it('shows the paints found with their brand, range and code', async () => {
-    const { results } = await searchFor('green');
+    const { groups } = await searchFor('green');
 
-    const [blackGreen, militarumGreen] = results();
+    const [inks, contrasts] = groups();
 
-    expect(results()).toHaveLength(2);
-    expect(blackGreen).toContain('Black Green');
-    expect(blackGreen).toContain('Vallejo · Game Color Ink · 72.090');
-    expect(blackGreen).not.toContain('no known color');
-    expect(militarumGreen).toContain('Citadel · Contrast · no known color');
+    expect(groups()).toHaveLength(2);
+    expect(inks?.name).toBe('Vallejo · Game Color Ink');
+    expect(inks?.paints[0]).toContain('Black Green');
+    expect(inks?.paints[0]).toContain('72.090');
+    expect(inks?.paints[0]).not.toContain('no known color');
+    expect(contrasts?.name).toBe('Citadel · Contrast');
+    expect(contrasts?.paints[0]).toContain('Militarum Green · no known color');
   });
 
-  it('narrows the paints to one kind until it is pressed again', async () => {
-    const { pressKind, results } = await searchFor('gold');
-
-    await pressKind('Metallic');
-    const metallic = results();
-    await pressKind('Metallic');
-    const every = results();
-
-    expect(metallic).toHaveLength(1);
-    expect(metallic[0]).toContain('Greedy Gold');
-    expect(every).toHaveLength(2);
-  });
-
-  it('says "No paints match." when nothing is found', async () => {
+  it('says "No paints match "xyz"." when nothing is found', async () => {
     const { all } = await searchFor('xyz');
 
-    expect(all('paint-none-found')[0]?.textContent.trim()).toBe('No paints match.');
+    expect(all('paint-none-found')[0]?.textContent.trim()).toBe('No paints match "xyz".');
   });
 
   it("says that the paints can't be searched when the server does not answer", async () => {
@@ -128,7 +137,7 @@ describe('Paint picker', () => {
 
   it("creates a paint of the user's own and takes it for the step", async () => {
     const add = vi.fn<HttpPaintsAdapter['add']>((content) => Promise.resolve({ ...content, id: 'rust' }));
-    const { all, chosen, click } = await searchFor("Grandpa's rust", findByNameAndKind, add);
+    const { all, chosen, click } = await searchFor("Grandpa's rust", searchIn(PAINTS), add);
 
     await click('paint-create');
     await click('own-paint-submit');
@@ -139,15 +148,16 @@ describe('Paint picker', () => {
   });
 
   it('lets the user create a paint only once the search has answered', async () => {
-    let answer: (paints: readonly Paint[]) => void = () => undefined;
-    const search = () => new Promise<readonly Paint[]>((resolve) => (answer = resolve));
+    let answer: (page: PaintPage) => void = () => undefined;
+    const search = () => new Promise<PaintPage>((resolve) => (answer = resolve));
+
     const createButton = () => document.querySelector<HTMLButtonElement>('[data-testid="paint-create"]');
 
     // The picker is stable only after the answer, so what it shows before is read from the document.
     const searched = searchFor("Grandpa's rust", search);
     await vi.waitFor(() => expect(createButton()).not.toBeNull());
     const isDisabledBefore = createButton()?.disabled;
-    answer([]);
+    answer(NOTHING_FOUND);
     const { all, click } = await searched;
     await click('paint-create');
 
@@ -161,5 +171,84 @@ describe('Paint picker', () => {
     await click('paint-create');
 
     expect(all('paint-create-form')).toHaveLength(1);
+  });
+
+  it("shows the paints found by brand and range, the user's own first", async () => {
+    const { groups } = await searchFor('g', searchIn([RUST, ...PAINTS]));
+
+    expect(groups().map((group) => group.name)).toEqual([
+      'Your own',
+      'Vallejo · Game Color Ink',
+      'Citadel · Contrast',
+      'The Army Painter · Warpaints',
+      'Vallejo · Model Color',
+    ]);
+    expect(groups()[0]?.paints[0]).toContain("Grandpa's rust");
+  });
+
+  it('shows more paints when the list is scrolled to its end', async () => {
+    const paints = Array.from({ length: 60 }, (_, index) => ({
+      ...GOLD_YELLOW,
+      id: `vallejo/model-color/${index}`,
+      name: `Yellow ${index}`,
+    }));
+
+    const { results, scrollToEnd } = await searchFor('yellow', searchIn(paints));
+    const before = results();
+
+    await scrollToEnd();
+
+    expect(before).toHaveLength(50);
+    expect(results()).toHaveLength(60);
+    expect(results().slice(0, 50)).toEqual(before);
+    expect(results()[59]).toContain('Yellow 59');
+  });
+
+  it("says that more paints can't be loaded and keeps those already listed", async () => {
+    const paints = Array.from({ length: 60 }, (_, index) => ({ ...GOLD_YELLOW, id: `yellow-${index}` }));
+
+    const { all, results, scrollToEnd } = await searchFor('yellow', (text, offset) =>
+      offset === 0 ? searchIn(paints)(text, offset) : Promise.reject(new Error('offline')),
+    );
+
+    await scrollToEnd();
+
+    expect(all('paint-more-error')[0]?.textContent.trim()).toBe(
+      "Can't load more paints right now. Try again in a moment.",
+    );
+    expect(results()).toHaveLength(50);
+  });
+
+  it('starts at the top of the list with another search', async () => {
+    const { all, type } = await searchFor('green');
+    const list = all('paint-list')[0] as HTMLElement;
+
+    list.scrollTop = 300;
+    await type('gold');
+
+    expect(all('paint-list')[0]).toBe(list);
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it('shows no paints until the user searches', async () => {
+    const { all, results, searched, type } = await searchFor('');
+    const listsBefore = all('paint-list');
+    const searchesBefore = searched.mock.calls.length;
+
+    await type('green');
+
+    expect(listsBefore).toHaveLength(0);
+    expect(searchesBefore).toBe(0);
+    expect(results()).toHaveLength(2);
+  });
+
+  it('ends the search once a paint is chosen', async () => {
+    const { all, chosen, click, searchText } = await searchFor('green');
+
+    await click('paint-result');
+
+    expect(chosen).toHaveBeenCalledExactlyOnceWith(BLACK_GREEN);
+    expect(searchText()).toBe('');
+    expect(all('paint-list')).toHaveLength(0);
   });
 });

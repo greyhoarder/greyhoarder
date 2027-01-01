@@ -1,5 +1,7 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { OwnPaint, Recipe } from '@greyhoarder/domain/painting';
@@ -16,7 +18,7 @@ const ORK_SKIN: Recipe = {
   name: 'Ork skin',
   steps: [
     { technique: 'basecoat', paint: { id: 'waaagh-flesh', name: 'Waaagh! Flesh', kind: 'opaque' } },
-    { technique: 'layer', paint: { id: 'warboss-green', name: 'Warboss Green', kind: 'opaque' }, place: 'Muscles' },
+    { technique: 'layer', paint: { id: 'warboss-green', name: 'Warboss Green', kind: 'opaque' } },
     { technique: 'wash', paint: { id: 'biel-tan-green', name: 'Biel-Tan Green', kind: 'wash' } },
   ],
 };
@@ -62,6 +64,13 @@ describe('Recipe form', () => {
       textOf: (testId: string) => all(testId)[0]?.textContent.trim(),
       click: async (testId: string, index = 0) => {
         all(testId)[index]?.click();
+        await fixture.whenStable();
+      },
+      /** What the form is told when a step is dropped; without a layout nothing can be dragged. */
+      drop: async (previousIndex: number, currentIndex: number) => {
+        fixture.debugElement
+          .query(By.directive(CdkDropList))
+          .triggerEventHandler('cdkDropListDropped', { previousIndex, currentIndex });
         await fixture.whenStable();
       },
       /** Dialogs open in an overlay outside the component. */
@@ -156,6 +165,19 @@ describe('Recipe form', () => {
     expect(saved?.steps.map((step) => step.technique)).toEqual(['basecoat', 'wash', 'layer']);
   });
 
+  it('puts a step where it is dropped and tells screen readers its new place', async () => {
+    const { all, drop, textOf } = await openForm({ id: 'ork-skin' });
+
+    await drop(2, 0);
+
+    const [first, second, third] = all('recipe-form-step-toggle').map((step) => step.textContent);
+
+    expect(first).toContain('Wash');
+    expect(second).toContain('Basecoat');
+    expect(third).toContain('Layer');
+    expect(textOf('recipe-form-moved')).toBe('Wash is now step 1.');
+  });
+
   it('starts a copy with everything of the recipe as "Ork skin copy"', async () => {
     const { adapter, click, nameField } = await openForm({ copyOf: 'ork-skin' });
 
@@ -187,7 +209,12 @@ describe('Recipe form', () => {
       let ownPaints = [RUST];
 
       const paints = {
-        search: vi.fn(() => Promise.resolve(ownPaints)),
+        search: vi.fn(() =>
+          Promise.resolve({
+            paints: ownPaints,
+            total: ownPaints.length,
+          }),
+        ),
         update: vi.fn((paint: OwnPaint) => Promise.resolve(paint)),
         delete: vi.fn((id: string) => {
           ownPaints = ownPaints.filter((paint) => paint.id !== id);
@@ -240,11 +267,12 @@ describe('Recipe form', () => {
     });
 
     it('takes a deleted own paint out of a step when no saved recipe uses it', async () => {
-      const { adapter, click, clickInDialog, enterName, stepTexts, textOf } = await findOwnPaint({});
+      const { adapter, click, clickInDialog, enter, enterName, stepTexts, textOf } = await findOwnPaint({});
       await enterName('Rusty blades');
       await click('paint-result');
       const before = stepTexts()[0];
 
+      await enter('paint-search', 'rust');
       await click('paint-edit');
       await click('own-paint-delete');
       await clickInDialog('paint-delete-confirm');

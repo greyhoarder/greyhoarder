@@ -52,12 +52,12 @@
 }
 @if (paint()) {
   <div class="flex w-full flex-wrap items-center gap-2">
-    <p class="min-w-48 flex-1 text-sm text-muted-foreground">Changes show in every recipe that uses it.</p>
+    <p class="w-full text-sm text-muted-foreground">Changes show in every recipe that uses it.</p>
     <button
       hlmBtn
       variant="ghost"
       type="button"
-      class="h-10 px-3 text-sm text-muted-foreground"
+      class="mr-auto h-10 px-3 text-sm text-muted-foreground"
       data-testid="own-paint-delete"
       (click)="deletePressed.emit()"
     >

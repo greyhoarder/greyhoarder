@@ -6,6 +6,8 @@ import { z } from 'zod';
 import type { CatalogFaction } from '../../models/catalog-faction.js';
 import type { CatalogImport } from '../../models/catalog-import.js';
 import type { MiniSearchWord } from '../../models/catalog-mini.js';
+import type { CatalogPaintPage } from '../../models/catalog-paint-page.js';
+import type { CatalogPaintSection } from '../../models/catalog-paint-section.js';
 import type { CatalogUpdate } from '../../models/catalog-update.js';
 import type { ImportedCatalog } from '../../models/imported-catalog.js';
 import type { VersionedEntry } from '../../models/versioned-entry.js';
@@ -39,6 +41,17 @@ function escapeRegExp(text: string): string {
 
 /** What `distinct` finds in string fields, parsed at the boundary. */
 const distinctStringsSchema = z.array(z.string());
+
+/** The latest paints that have every word somewhere. */
+function paintsWith(words: readonly string[]) {
+  const hasEveryWord = words.map((word) => {
+    const pattern = new RegExp(escapeRegExp(word), 'i');
+
+    return { $or: [{ name: pattern }, { brand: pattern }, { range: pattern }, { kind: pattern }, { code: pattern }] };
+  });
+
+  return { ...LATEST, isRemoved: false, ...(words.length > 0 && { $and: hasEveryWord }) };
+}
 
 /** MongoDB adapter for the catalog ports: the import's repository and the read-only kit and paint queries. */
 @Injectable()
@@ -260,13 +273,34 @@ export class MongoCatalogRepository extends CatalogRepository implements Catalog
     );
   }
 
-  async findPaints(): Promise<CatalogPaint[]> {
+  async findPaints(ids: readonly string[]): Promise<CatalogPaint[]> {
     const paints = await this.paints
-      .find({ ...LATEST, isRemoved: false })
+      .find({ ...LATEST, isRemoved: false, paintId: { $in: [...ids] } })
       .lean()
       .exec();
 
     return paints.map(toCatalogPaint);
+  }
+
+  async searchPaints(words: readonly string[], { offset, limit }: CatalogPaintSection): Promise<CatalogPaintPage> {
+    const wanted = paintsWith(words);
+
+    const [paints, total] = await Promise.all([
+      // MongoDB takes a limit of 0 for no limit.
+      limit === 0
+        ? []
+        : this.paints
+            .find(wanted)
+            .collation({ locale: 'en' })
+            .sort({ brand: 1, range: 1, name: 1, paintId: 1 })
+            .skip(offset)
+            .limit(limit)
+            .lean()
+            .exec(),
+      this.paints.countDocuments(wanted).exec(),
+    ]);
+
+    return { paints: paints.map(toCatalogPaint), total };
   }
 
   /** The previous latest version stays as it is; only its flags move to the new one. */

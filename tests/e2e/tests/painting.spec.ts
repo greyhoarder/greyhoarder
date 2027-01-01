@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures.js';
 
 /** Opens the form for a new recipe from the navigation. */
@@ -24,6 +24,28 @@ async function addRecipe(page: Page, url: string, name: string): Promise<string>
   expect(saved.ok()).toBe(true);
   const { recipe } = (await saved.json()) as { recipe: { id: string } };
   return recipe.id;
+}
+
+/** How many paints the search found, listed yet or not, once it has answered. */
+async function foundPaints(page: Page): Promise<number> {
+  await expect(page.getByTestId('paint-count')).toHaveText(/\d+ paints?/);
+  return Number.parseInt((await page.getByTestId('paint-count').innerText()).trim(), 10);
+}
+
+/** Drags with single mouse moves, which the list needs to notice a drag. */
+async function dragAbove(page: Page, handle: Locator, target: Locator): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  const from = await handle.boundingBox();
+  const to = await target.boundingBox();
+  if (!from || !to) {
+    throw new Error('The handle or the target is not on the screen.');
+  }
+  const x = from.x + from.width / 2;
+  await page.mouse.move(x, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, from.y + from.height / 2 - 8, { steps: 4 });
+  await page.mouse.move(x, to.y + 4, { steps: 12 });
+  await page.mouse.up();
 }
 
 test.describe('Painting', () => {
@@ -73,6 +95,33 @@ test.describe('Painting', () => {
     await expect(page.getByTestId('recipe-form-name')).toHaveValue('Dark ork skin');
   });
 
+  test('moves a step of a recipe by dragging it', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+    await page.getByTestId('recipe-form-name').fill('Old metal');
+    await page.getByTestId('paint-search').fill('Leadbelcher');
+    await page.getByTestId('paint-result').first().click();
+    await page.getByTestId('recipe-form-add-step').click();
+    const added = page.getByTestId('recipe-form-step-toggle').nth(1);
+    // Until the added step unfolds, the search is still that of the first one.
+    await expect(added).toHaveAttribute('aria-expanded', 'true');
+    await page.getByTestId('paint-search').fill('Nuln Oil');
+    await page.getByTestId('paint-result').first().click();
+    await expect(added).toContainText('Nuln Oil');
+    // Folded, both steps are on the screen at once.
+    await added.click();
+    await expect(page.getByTestId('paint-search')).toHaveCount(0);
+
+    await dragAbove(
+      page,
+      page.getByTestId('recipe-form-step-handle').nth(1),
+      page.getByTestId('recipe-form-step').first(),
+    );
+    await expect(page.getByTestId('recipe-form-step-toggle').first()).toContainText('Nuln Oil');
+    await page.getByTestId('recipe-form-save').click();
+
+    await expect(page.getByTestId('recipe-step')).toContainText(['Nuln Oil', 'Leadbelcher']);
+  });
+
   test('puts together a scheme and finds it among the schemes', async ({ page, signedIn }) => {
     await addRecipe(page, signedIn.url, 'Ork skin');
     await page.goto(`${signedIn.url}/dashboard`);
@@ -112,5 +161,74 @@ test.describe('Painting', () => {
 
     await expect(page.getByTestId('scheme-name')).toHaveText('Bad Moons');
     await expect(page.getByTestId('scheme-area')).toContainText('No recipe yet');
+  });
+
+  test('finds paints by name, brand, range or product code, ignoring case', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+
+    await page.getByTestId('paint-search').fill('agrax');
+
+    await expect(page.getByTestId('paint-count')).toHaveText('2 paints');
+    await expect(page.getByTestId('paint-result')).toContainText(['Agrax Earthshade', 'Agrax Earthshade Gloss']);
+
+    await page.getByTestId('paint-search').fill('CITADEL shade');
+
+    await expect(page.getByTestId('paint-group-name')).toContainText(['Citadel · Foundation', 'Citadel · Shade']);
+    await expect(page.getByTestId('paint-result-name')).toContainText(['Agrax Earthshade', 'Nuln Oil']);
+
+    await page.getByTestId('paint-search').fill('70.950');
+
+    await expect(page.getByTestId('paint-count')).toHaveText('1 paint');
+    await expect(page.getByTestId('paint-group')).toContainText('Vallejo · Model Color');
+    await expect(page.getByTestId('paint-result')).toContainText('Black');
+  });
+
+  test('finds only paints that match every word of the search', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+
+    await page.getByTestId('paint-search').fill('black citadel base');
+
+    await expect(page.getByTestId('paint-result')).toContainText(['Abaddon Black', 'Corvus Black']);
+    await expect(page.getByTestId('paint-result')).toHaveCount(2);
+  });
+
+  test('lists paints of the same name once per range', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+
+    await page.getByTestId('paint-search').fill('matt black army painter');
+
+    const groupsWithMattBlack = page
+      .getByTestId('paint-group')
+      .filter({ has: page.getByTestId('paint-result-name').filter({ hasText: /^\s*Matt Black\s*$/ }) });
+    await expect(groupsWithMattBlack.getByTestId('paint-group-name')).toHaveText([
+      'The Army Painter · Colour Primer',
+      'The Army Painter · Historical',
+      'The Army Painter · Warpaints',
+      'The Army Painter · Warpaints Air',
+      'The Army Painter · Warpaints Fanatic',
+    ]);
+  });
+
+  test('finds only paints of the kind named in the search', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+
+    await page.getByTestId('paint-search').fill('citadel base metallic');
+
+    await expect(page.getByTestId('paint-result-name')).toContainText(['Leadbelcher']);
+    await expect(page.getByTestId('paint-group-name')).toHaveText(['Citadel · Base']);
+    await expect(page.getByTestId('paint-result').filter({ hasNotText: 'Metallic' })).toHaveCount(0);
+  });
+
+  test('lists every paint of a range down to the last one', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+    await page.getByTestId('paint-search').fill('citadel base');
+    const total = await foundPaints(page);
+
+    await page.getByTestId('paint-list').evaluate((list) => list.scrollTo(0, list.scrollHeight));
+
+    // With fewer paints the list would show all of them without scrolling.
+    expect(total).toBeGreaterThan(50);
+    await expect(page.getByTestId('paint-result')).toHaveCount(total);
+    await expect(page.getByTestId('paint-result').last()).toContainText('Zandri Dust');
   });
 });

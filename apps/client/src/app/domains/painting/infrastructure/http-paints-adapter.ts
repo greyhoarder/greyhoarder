@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { PaintKind } from '@greyhoarder/domain/catalog';
-import type { OwnPaint, Paint } from '@greyhoarder/domain/painting';
+import type { OwnPaint, PaintPage } from '@greyhoarder/domain/painting';
 import type {
   OwnPaintRequest,
   OwnPaintResponse,
@@ -10,26 +9,16 @@ import type {
 } from '@greyhoarder/protocol/painting';
 import { firstValueFrom } from 'rxjs';
 
-/** What to look for; without a kind, paints of every kind. */
-export interface PaintSearch {
-  readonly text: string;
-  readonly kind?: PaintKind;
-}
-
 /** Talks to `painting/paints` on the server. */
 @Injectable({ providedIn: 'root' })
 export class HttpPaintsAdapter {
   private readonly http = inject(HttpClient);
 
-  /** The paints of the catalog and the user's own that match, the own ones first. Needs a text or a kind. */
-  async search({ text, kind }: PaintSearch): Promise<readonly Paint[]> {
-    const params: PaintSearchRequest = { search: text, ...(kind && { kind }) };
+  /** The paints of the catalog and the user's own that match the text, the own ones first, from the offset on. */
+  async search(text: string, offset: number): Promise<PaintPage> {
+    const params = { search: text, offset } satisfies PaintSearchRequest;
 
-    const response = await firstValueFrom(
-      this.http.get<PaintSearchResponse>('/api/painting/paints', { params: { ...params } }),
-    );
-
-    return response.paints;
+    return firstValueFrom(this.http.get<PaintSearchResponse>('/api/painting/paints', { params }));
   }
 
   /** Saves a new paint of the user's own. */

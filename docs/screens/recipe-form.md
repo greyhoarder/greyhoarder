@@ -20,33 +20,43 @@ the sidebar, from top to bottom:
 1. A back link with a left chevron; below it the title.
 2. The name: a text field over the full width.
 3. "Steps": one bordered card per step, at most one unfolded.
-   1. Its head: number, the [surface](recipe.md#layout) after this step,
-      technique with place, paints, a chevron; then two icon buttons to
+   1. Its head: the drag handle of the [Workbench](workbench.md#layout),
+      number, the [surface](recipe.md#layout) after this step,
+      technique, paints, a chevron; then two icon buttons to
       move the step up and down. Narrow screens leave out the surface
       and put the two buttons one above the other.
    2. Unfolded, below a border:
       1. "Technique": nine tiles, each with a small surface showing the
          technique in the color of the step's paint, and its name.
-      2. "Paint": the chosen paint as a chip with a "×", then the dashed
-         chip "Mix in another paint"; with a second paint its chip after a
-         "+", and a stepper for the parts of each paint. Below them the
-         paint picker.
-      3. "Where" and "Note": two text fields side by side.
+      2. "Paint": the chosen paint as a chip with swatch, name and a "×",
+         next to it the dashed button "Mix in another paint"; with a second
+         paint its chip after a "+", and a stepper for the parts of each
+         paint. Below it the paint search.
+      3. "Note": a text field over the full width that grows with its
+         lines.
       4. "Remove step".
 4. "Add a step": a dashed button over the full width.
 5. The [bottom bar](../design-system.md#forms): "Cancel" and the primary
    button "Save recipe", on the right.
 
-The **paint picker** is a bordered box: the search field, the kinds of
-paint as chips with their [swatch](painting.md#paint-swatches), the paints
-found in a list that scrolls, and separated by a border a dashed chip to
-create the typed name as a paint of one's own. It unfolds the name, the
-kind, the color and "Create paint".
+The **paint search** is built like the search of
+[Add minis](add-minis.md#layout). From top to bottom:
 
-A paint of one's own has a pencil button at the end of its line in the
-list. It unfolds the same fields below the paint, then a hint and "Delete
-paint", "Cancel" and "Save paint"; the list shows only this paint
-meanwhile.
+1. The search field. Without a text there is nothing below it.
+2. A muted label and the paints found, in a bordered list that scrolls, one
+   group per range, the user's own first. The head of a group, brand and
+   range, stays at the top while its paints scroll by. A line shows the
+   swatch, the name, a check when it is the chosen paint, the product code
+   (not on phones) and the kind. The no-paints or search-failed message
+   takes the place of the label and the list.
+3. The group "New paint" with a dashed chip to create a paint of one's own
+   with the typed name, and a hint. The name, the kind, the color and
+   "Create paint" then appear below the chip, and the paints found are
+   hidden.
+
+A paint of one's own has a pencil button at the end of its line. It unfolds
+the same fields below the paint, then a hint and "Delete paint", "Cancel"
+and "Save paint"; the list shows only this paint meanwhile.
 
 ## Content
 
@@ -61,15 +71,18 @@ meanwhile.
 | Step without a paint | {technique} · No paint yet |
 | Technique label | Technique |
 | Paint label | Paint |
-| Mix chip | Mix in another paint |
-| Search placeholder | Search paints by name, brand or code |
-| Kinds | Opaque · Metallic · Wash · Contrast · Ink · Dry · Texture · Clear |
-| Paint found | {name}; {brand} · {range} · {code}; {kind} |
-| Paint without a color | {brand} · {range} · {code} · no known color; clear paints have none, so nothing is said |
-| Own paint found | {name}; Your own; {kind} |
-| Search empty | Type a name, brand or code, or choose a kind. |
-| No paints found | No paints match. |
+| Mix button | Mix in another paint |
+| Search placeholder | Name, brand, kind or code |
+| Search (accessible name) | Search paints |
+| List label | Matching paints |
+| Number of paints (screen readers only) | {n} paints, "1 paint" |
+| Group head | {brand} · {range}, or "Your own" |
+| Paint found | {name}; {code}; {kind} |
+| Paint without a color | {name} · no known color; clear paints have none, so nothing is said |
+| No paints found | No paints match "{query}". |
 | Search failed | Can't search the paints right now. Try again in a moment. |
+| Loading more paints failed | Can't load more paints right now. Try again in a moment. |
+| Create paint group | New paint |
 | Create paint chip | Create “{typed name}” |
 | Create paint hint | Becomes a paint of your own. |
 | Create paint form | Name · Kind · Color · Create paint |
@@ -81,8 +94,6 @@ meanwhile.
 | Leave dialog | Leave without saving? |
 | Leave text | What you changed in this recipe will be lost. |
 | Leave buttons | Keep editing · Leave |
-| Where label | Where |
-| Where placeholder | All over, recesses, sharpest edges |
 | Note label | Note |
 | Note placeholder | Thinning, drying time, what to watch out for |
 | Step buttons | Remove step · Add a step |
@@ -105,10 +116,12 @@ meanwhile.
 | Copy | Opened with "Copy" on a [recipe](recipe.md) | The title "New recipe" and everything of the copied recipe |
 | Editing | The form is opened for a recipe | Its name and steps, the first one unfolded |
 | Not found | No recipe of the user has this ID | As on [Recipe](recipe.md#states) |
-| Searching | Text in the paint search, or a kind chosen | The paints found, at most 50; without any, the no-paints message. The create chip appears with a typed name; it can be pressed once the server has answered |
-| Search failed | The server does not answer the paint search | The search-failed message instead of the paints |
-| Creating a paint | The create chip pressed | The fields for the own paint, its name filled in |
-| Changing a paint | The pencil of an own paint pressed | Only this paint in the list, its fields below it |
+| Not searching | The paint search is empty | Only the search field |
+| Searching | Text in the paint search | The paints found, or the no-paints message. Until the server answers, the previous paints stay. The create chip can be pressed once the server has answered |
+| Mixing | "Mix in another paint" pressed | The button is highlighted and the paint search focused; the next paint chosen is mixed in |
+| Search failed | The server does not answer the paint search | The search-failed message instead of the paints; the create chip stays |
+| Creating a paint | The create chip pressed | The fields for the own paint instead of the list, its name filled in |
+| Changing a paint | The pencil of an own paint pressed | Only this paint in the list, its fields below it; the list is as high as they need |
 | Deleting a paint | "Delete paint" pressed | The delete paint dialog; when the server does not answer, nothing is deleted and the delete-failed message appears in it |
 | Incomplete | "Save recipe" pressed with a name, step or paint missing | The message below the name, below the steps or in the step, which unfolds; nothing is saved |
 | Name taken | The user has another recipe of that name | After "Save recipe", the name-taken message below the name; nothing is saved |
@@ -122,12 +135,21 @@ meanwhile.
   a paint at the end and unfolds it.
 - The arrows move a step by one place; the first can't go up, the last
   can't go down.
+- A step is dragged by its handle, with the mouse or by touch. Only its
+  head follows the pointer, also when it is unfolded; a dashed frame shows
+  where it goes. It stays unfolded or folded as it was.
 - Removing a step doesn't ask; nothing is final before saving.
-- The paint search ignores case and matches name, brand, range and code.
-  At most one kind narrows it; pressing the chosen kind again shows all.
-- Choosing a paint makes it the paint of the step, or the second paint
-  after "Mix in another paint". A mix starts at 1:1; each part goes from 1
-  to 9. Removing the first paint of a mix leaves the second one.
+- The paint search ignores case and matches name, brand, range, kind and
+  code; every word has to match, e.g. "citadel base" or "gold metallic".
+- The server searches the paints. The list takes in 50 at a time, the next
+  ones shortly before it is scrolled to its end. Another search starts at
+  the top again.
+- Choosing or creating a paint puts it into the step, in place of the
+  step's own paint or, while mixing, as its second paint. It empties the
+  search, so its results disappear.
+- A mix starts at 1:1; each part goes from 1 to 9. Another second paint is
+  chosen by removing the one there. Removing the first paint of a mix leaves
+  the second one.
 - An own paint is saved when it is created and found from then on, also
   when the recipe is not saved. The same goes for changing and deleting
   one.
@@ -146,8 +168,11 @@ meanwhile.
 - The head of a step is a button that says whether it is unfolded.
 - The techniques are a radio group named "Technique", used with the arrow
   keys.
-- The kinds and the paints found are toggle buttons; the tick is not the
+- The paints found are toggle buttons; the tick is not the
   only sign of the chosen paint.
+- Choosing a paint moves the focus to its name in the step; removing one
+  moves it to the paint search.
+- The number of paints found is announced.
 - Moving a step keeps the focus on its button and announces the new place.
 - Every icon button is named: "Move step {n} up", "Move step {n} down",
   "Remove {paint}", "Change {paint}", "One part {paint} more", "One part {paint} less".
@@ -160,20 +185,18 @@ meanwhile.
 `recipe-form-back`, `recipe-form-name`, `recipe-form-name-missing`,
 `recipe-form-name-taken`, `recipe-form-leave-dialog`,
 `recipe-form-leave-stay`, `recipe-form-leave-confirm`,
-`recipe-form-step`, `recipe-form-step-toggle`, `recipe-form-step-up`,
-`recipe-form-step-down`, `recipe-form-add-step`, `recipe-form-no-steps`,
+`recipe-form-step`, `recipe-form-step-handle`,
+`recipe-form-step-preview`, `recipe-form-step-toggle`, `recipe-form-step-up`,
+`recipe-form-step-down`, `recipe-form-moved`, `recipe-form-add-step`, `recipe-form-no-steps`,
 `recipe-form-cancel`, `recipe-form-save`, `recipe-form-save-error`,
 `step-technique`, `step-paint`,
 `step-paint-remove`, `step-paint-missing`, `step-mix`, `step-ratio`,
-`step-ratio-less`, `step-ratio-more`, `step-place`, `step-note`,
-`step-remove`, `paint-search`, `paint-search-hint`, `paint-kind`,
-`paint-result`, `paint-none-found`, `paint-search-error`, `paint-create`, `paint-create-form`,
+`step-ratio-less`, `step-ratio-more`, `step-note`,
+`step-remove`, `paint-search`, `paint-count`,
+`paint-list`, `paint-group`, `paint-group-name`, `paint-result`, `paint-result-name`, `paint-none-found`,
+`paint-search-error`, `paint-more-error`, `paint-create`, `paint-create-form`,
 `paint-edit`, `paint-edit-form`, `own-paint-name`, `own-paint-kind`,
 `own-paint-color`, `own-paint-submit`, `own-paint-cancel`,
 `own-paint-delete`, `own-paint-error`, `paint-delete-dialog`,
 `paint-delete-confirm`, `paint-delete-cancel`, `paint-delete-error`
 (ADR-0013).
-
-## Open questions
-
-- Reordering by dragging, in addition to the arrows.

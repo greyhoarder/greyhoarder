@@ -33,22 +33,20 @@ export function toSchemeDbo(ownerId: string, { id, name, areas }: Scheme): Schem
   return { _id: id, ownerId, name, nameKey: nameKey(name), areas: areas.map((area) => ({ ...area })) };
 }
 
-function toStep({ technique, paint, mix, place, note }: RecipeStepDbo): RecipeStep {
+function toStep({ technique, paint, mix, note }: RecipeStepDbo): RecipeStep {
   return {
     technique,
     paint: toPaint(paint),
     mix: mix && { paint: toPaint(mix.paint), ratio: [mix.stepParts, mix.mixParts] },
-    place,
     note,
   };
 }
 
-function toStepDbo({ technique, paint, mix, place, note }: RecipeStep): RecipeStepDbo {
+function toStepDbo({ technique, paint, mix, note }: RecipeStep): RecipeStepDbo {
   return {
     technique,
     paint: toPaintDbo(paint),
     mix: mix && { paint: toPaintDbo(mix.paint), stepParts: mix.ratio[0], mixParts: mix.ratio[1] },
-    place,
     note,
   };
 }

@@ -46,7 +46,9 @@ function setUp(catalogPaints: readonly CatalogPaint[] = [LEADBELCHER]) {
     deleteRecipe,
   });
 
-  const catalog = partialFake<CatalogPaintQueries>({ findPaints: vi.fn(() => Promise.resolve([...catalogPaints])) });
+  const catalog = partialFake<CatalogPaintQueries>({
+    findPaints: vi.fn((ids) => Promise.resolve(catalogPaints.filter((paint) => ids.includes(paint.id)))),
+  });
 
   return { service: new RecipesService(painting, catalog), addRecipe, updateRecipe, deleteRecipe };
 }

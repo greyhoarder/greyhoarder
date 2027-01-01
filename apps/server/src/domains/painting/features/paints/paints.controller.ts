@@ -36,8 +36,8 @@ export class PaintsController {
 
   @Get()
   @ZodSerializerDto(paintSearchResponseSchema)
-  async search(@CurrentUser() user: User, @Query() query: PaintSearchRequestDto): Promise<PaintSearchResponse> {
-    return { paints: await this.paints.search(user.id, { text: query.search, kind: query.kind }) };
+  search(@CurrentUser() user: User, @Query() { search, offset }: PaintSearchRequestDto): Promise<PaintSearchResponse> {
+    return this.paints.search(user.id, search, offset);
   }
 
   @Post()

@@ -64,15 +64,14 @@ have two recipes of the same name, ignoring case.
 
 The system SHALL let the user choose one technique per step, of Basecoat,
 Wash, Layer, Blend, Glaze, Drybrush, Edge highlight, Sponge and Contrast
-coat. A step SHALL have one or two paints, and MAY say where the paint goes
-and carry a note.
+coat. A step SHALL have one or two paints, and MAY carry a note, which also
+says where the paint goes when the technique does not.
 
-#### Scenario: Where and how (RECIPES-05)
+#### Scenario: A note (RECIPES-05)
 
 - **Given** a step Wash with a paint
-- **When** the user enters "recesses" as the place, the note "let it dry
-  fully" and saves
-- **Then** the step shows both on the page of the recipe
+- **When** the user enters the note "let it dry fully" and saves
+- **Then** the step shows it on the page of the recipe
 
 #### Scenario: A step without a paint (RECIPES-06)
 
@@ -92,10 +91,19 @@ The system SHALL let a step mix two paints in a ratio of whole parts.
 
 ### Requirement: Choose paints from the catalog
 
-The system SHALL find the paints of the catalog by name, brand, range and
-product code, ignoring case, SHALL narrow them to a kind of paint, and
-SHALL show each with its color, kind, brand and range. A paint without a
-known color SHALL be shown as such, not in a made-up color.
+The system SHALL find the paints whose name, brand, range, kind or product
+code contain every word of the search, ignoring case. It SHALL list all of
+them by brand and range after the user's own paints, and show each with its
+color, kind, brand and range. Without a search it SHALL list none. A paint without a known color SHALL be shown as such, not in a
+made-up color.
+
+#### Scenario: Own paints first (RECIPES-26)
+
+- **Given** the user has the own paint "My gold", and the catalog has paints
+  with "gold" in their name
+- **When** the user searches for "gold"
+- **Then** "My gold" is listed first, then the paints of the catalog by
+  brand and range, down to the last one
 
 #### Scenario: By name (RECIPES-08)
 
@@ -111,10 +119,16 @@ known color SHALL be shown as such, not in a made-up color.
 
 #### Scenario: Only one kind (RECIPES-10)
 
-- **Given** the user searches for "gold"
-- **When** the user narrows the paints to Metallic
-- **Then** only metallic paints with "gold" in their name, brand or range
-  are listed
+- **Given** the catalog has metallic and opaque paints with "gold" in their
+  name
+- **When** the user searches for "gold metallic"
+- **Then** the metallic ones are listed, the opaque ones are not
+
+#### Scenario: One range of a brand (RECIPES-27)
+
+- **Given** the catalog has the range Base of Citadel
+- **When** the user searches for "citadel base"
+- **Then** every paint of that range is listed
 
 #### Scenario: No known color (RECIPES-11)
 

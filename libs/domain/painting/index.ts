@@ -3,6 +3,7 @@ export { InvalidRecipeError } from './errors/invalid-recipe.error.js';
 export { InvalidSchemeError } from './errors/invalid-scheme.error.js';
 export { type OwnPaint, parseOwnPaint } from './own-paint.js';
 export type { Paint } from './paint.js';
+export type { PaintPage } from './paint-page.js';
 export {
   MAX_PARTS,
   MIN_PARTS,

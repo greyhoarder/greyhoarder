@@ -14,7 +14,6 @@ const OLD_METAL: Recipe = {
     {
       technique: 'wash',
       paint: { id: 'agrax-earthshade', name: 'Agrax Earthshade', kind: 'wash' },
-      place: 'recesses',
       note: 'let it dry fully',
     },
   ],
@@ -72,14 +71,14 @@ describe('Recipe page', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('shows the steps in their order with their place and note', async () => {
+  it('shows the steps in their order with their note', async () => {
     const { steps } = await showRecipe('old-metal');
 
     const [first, second] = steps();
 
     expect(steps()).toHaveLength(2);
     expect(first).toContain('Basecoat');
-    expect(second).toContain('Wash · recesses');
+    expect(second).toContain('Wash');
     expect(second).toContain('let it dry fully');
   });
 

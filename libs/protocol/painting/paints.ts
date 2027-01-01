@@ -3,16 +3,15 @@ import { z } from 'zod';
 
 const paintKindSchema = z.enum(paintKinds);
 
-/** Searching the user's own paints and those of the catalog by text, by kind or by both. */
-export const paintSearchRequestSchema = z
-  .object({
-    /** Words that all have to be in the name, brand, range or product code. */
-    search: z.string().trim().max(100).default(''),
-    kind: paintKindSchema.optional(),
-  })
-  .refine(({ search, kind }) => search !== '' || kind !== undefined, { error: 'Search by text or by kind.' });
+/** Searching the user's own paints and those of the catalog. */
+export const paintSearchRequestSchema = z.object({
+  /** Words that all have to be in the name, brand, range, kind or product code. */
+  search: z.string().trim().max(100).default(''),
+  /** How many of the found paints come before the first one of the answer. */
+  offset: z.coerce.number<string | number>().int().nonnegative().default(0),
+});
 
-export type PaintSearchRequest = z.infer<typeof paintSearchRequestSchema>;
+export type PaintSearchRequest = z.input<typeof paintSearchRequestSchema>;
 
 /** A paint as `Paint` describes it; one of the user's own has no brand. */
 export const paintSchema = z.object({
@@ -25,9 +24,10 @@ export const paintSchema = z.object({
   code: z.string().optional(),
 });
 
+/** One page of the paints found, as `PaintPage` describes it. */
 export const paintSearchResponseSchema = z.object({
-  /** The user's own paints first. */
   paints: z.array(paintSchema).readonly(),
+  total: z.number(),
 });
 
 export type PaintSearchResponse = z.infer<typeof paintSearchResponseSchema>;

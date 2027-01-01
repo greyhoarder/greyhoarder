@@ -31,13 +31,18 @@
   </div>
 </div>
 
-<div class="flex flex-col gap-3">
-  <span class="text-sm font-semibold">Paint</span>
+<div class="flex flex-col gap-3" role="group" [attr.aria-labelledby]="id + '-paint'">
+  <span class="text-sm font-semibold" [id]="id + '-paint'">Paint</span>
   @if (step().paint; as paint) {
     <div class="flex flex-wrap items-center gap-2">
       <span class="inline-flex h-10 items-center gap-2 rounded-lg border pr-1.5 pl-3 text-sm" data-testid="step-paint">
         <app-paint-swatch [kind]="paint.kind" [hex]="paint.hex" />
-        {{ paint.name }}
+        <span
+          #chip
+          tabindex="-1"
+          class="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >{{ paint.name }}</span
+        >
         <button
           type="button"
           class="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -55,7 +60,12 @@
           data-testid="step-paint"
         >
           <app-paint-swatch [kind]="mix.paint.kind" [hex]="mix.paint.hex" />
-          {{ mix.paint.name }}
+          <span
+            #chip
+            tabindex="-1"
+            class="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >{{ mix.paint.name }}</span
+          >
           <button
             type="button"
             class="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -124,35 +134,19 @@
   />
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2">
-  <div class="flex flex-col gap-2">
-    <label class="text-sm font-semibold" [for]="id + '-place'">Where</label>
-    <input
-      #placeField
-      type="text"
-      placeholder="All over, recesses, sharpest edges"
-      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      data-testid="step-place"
-      [id]="id + '-place'"
-      maxlength="200"
-      [value]="step().place ?? ''"
-      (input)="changed.emit({ place: placeField.value || undefined })"
-    />
-  </div>
-  <div class="flex flex-col gap-2">
-    <label class="text-sm font-semibold" [for]="id + '-note'">Note</label>
-    <input
-      #noteField
-      type="text"
-      placeholder="Thinning, drying time, what to watch out for"
-      class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      data-testid="step-note"
-      [id]="id + '-note'"
-      maxlength="1000"
-      [value]="step().note ?? ''"
-      (input)="changed.emit({ note: noteField.value || undefined })"
-    />
-  </div>
+<div class="flex flex-col gap-3">
+  <label class="text-sm font-semibold" [for]="id + '-note'">Note</label>
+  <textarea
+    #noteField
+    rows="2"
+    placeholder="Thinning, drying time, what to watch out for"
+    class="field-sizing-content min-h-16 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    data-testid="step-note"
+    [id]="id + '-note'"
+    maxlength="1000"
+    [value]="step().note ?? ''"
+    (input)="changed.emit({ note: noteField.value || undefined })"
+  ></textarea>
 </div>
 
 <button

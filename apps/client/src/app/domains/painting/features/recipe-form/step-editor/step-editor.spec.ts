@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { Paint, StepDraft } from '@greyhoarder/domain/painting';
+import type { Paint, PaintPage, StepDraft } from '@greyhoarder/domain/painting';
 import { HttpPaintsAdapter } from '../../../infrastructure/http-paints-adapter';
 import { StepEditor } from './step-editor';
 
@@ -13,11 +13,19 @@ const MEDIUM: Paint = {
   range: 'Technical',
 };
 
+const RUST: Paint = { id: 'rust', name: "Grandpa's rust", kind: 'texture', hex: '#8a4a2b' };
+
 describe('Step editor', () => {
-  /** The editor as the recipe form uses it: it shows the step as it was changed. The search always finds one paint. */
-  async function edit(start: StepDraft, found: Paint) {
+  /** The editor as the recipe form uses it: it shows the step as it was changed. The search finds the paints by name. */
+  async function edit(start: StepDraft, ...found: Paint[]) {
+    const search = vi.fn((text: string): Promise<PaintPage> => {
+      const paints = found.filter((paint) => paint.name === text);
+
+      return Promise.resolve({ paints, total: paints.length });
+    });
+
     TestBed.configureTestingModule({
-      providers: [{ provide: HttpPaintsAdapter, useValue: { search: vi.fn(() => Promise.resolve([found])) } }],
+      providers: [{ provide: HttpPaintsAdapter, useValue: { search, delete: vi.fn(() => Promise.resolve()) } }],
     });
 
     const fixture = TestBed.createComponent(StepEditor);
@@ -27,6 +35,11 @@ describe('Step editor', () => {
 
     fixture.componentInstance.changed.subscribe((changes) => {
       step = { ...step, ...changes };
+      fixture.componentRef.setInput('step', step);
+    });
+
+    fixture.componentInstance.paintDeleted.subscribe(() => {
+      step = { ...step, paint: undefined };
       fixture.componentRef.setInput('step', step);
     });
 
@@ -51,20 +64,19 @@ describe('Step editor', () => {
       click,
       enter,
       step: () => step,
-      chooseFoundPaint: async () => {
-        await enter('paint-search', found.name);
+      chooseFoundPaint: async (paint = found[0]) => {
+        await enter('paint-search', paint.name);
         await click(all('paint-result')[0]);
       },
     };
   }
 
-  it('keeps the place and the note of a step', async () => {
+  it('keeps the note of a step', async () => {
     const { enter, step } = await edit({ technique: 'wash', paint: ORK_FLESH }, ORK_FLESH);
 
-    await enter('step-place', 'recesses');
     await enter('step-note', 'let it dry fully');
 
-    expect(step()).toEqual({ technique: 'wash', paint: ORK_FLESH, place: 'recesses', note: 'let it dry fully' });
+    expect(step()).toEqual({ technique: 'wash', paint: ORK_FLESH, note: 'let it dry fully' });
   });
 
   it('takes the paint the user chose as the paint of the step', async () => {
@@ -106,5 +118,40 @@ describe('Step editor', () => {
     await click(all('step-paint-remove')[0]);
 
     expect(step()).toEqual({ technique: 'glaze', paint: MEDIUM });
+  });
+
+  it("takes the next paint as the step's own when the paint to mix with was deleted", async () => {
+    const { all, chooseFoundPaint, click, enter, step } = await edit({ technique: 'glaze', paint: RUST }, RUST, MEDIUM);
+    // The dialog opens in an overlay outside the editor.
+    const confirmButton = () => document.querySelector<HTMLElement>('[data-testid="paint-delete-confirm"]');
+
+    await click(all('step-mix')[0]);
+    await enter('paint-search', RUST.name);
+    await click(all('paint-edit')[0]);
+    await click(all('own-paint-delete')[0]);
+    await click(confirmButton() ?? undefined);
+    await chooseFoundPaint(MEDIUM);
+
+    expect(step()).toEqual({ technique: 'glaze', paint: MEDIUM });
+  });
+
+  it('moves the focus to the chosen paint, also when it is mixed in', async () => {
+    const { all, chooseFoundPaint, click } = await edit({ technique: 'glaze' }, ORK_FLESH, MEDIUM);
+
+    await chooseFoundPaint(ORK_FLESH);
+    const afterChoosing = document.activeElement?.textContent.trim();
+    await click(all('step-mix')[0]);
+    await chooseFoundPaint(MEDIUM);
+
+    expect(afterChoosing).toBe('Ork Flesh');
+    expect(document.activeElement?.textContent.trim()).toBe('Contrast Medium');
+  });
+
+  it('moves the focus to the paint search when a paint is removed', async () => {
+    const { all, click } = await edit({ technique: 'glaze', paint: ORK_FLESH }, MEDIUM);
+
+    await click(all('step-paint-remove')[0]);
+
+    expect(document.activeElement).toBe(all('paint-search')[0]);
   });
 });

@@ -1,10 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { type OwnPaint, type Paint, parseOwnPaint } from '@greyhoarder/domain/painting';
+import { type OwnPaint, type PaintPage, parseOwnPaint } from '@greyhoarder/domain/painting';
 import { CatalogPaintQueries } from '../../../catalog/api/index.js';
-import { type PaintSearch, searchPaints } from '../../models/paint-search.js';
+import { searchOwnPaints } from '../../models/own-paint-search.js';
 import { PaintingRepository } from '../../ports/painting-repository.js';
 import { UnknownPaintError } from './errors/unknown-paint.error.js';
+
+/** Enough to fill the list; the client asks for more while the user scrolls. */
+const PAGE_SIZE = 50;
 
 /** Finding paints of the catalog and the user's own, and keeping the own ones (RECIPES). */
 @Injectable()
@@ -14,13 +17,21 @@ export class PaintsService {
     private readonly catalog: CatalogPaintQueries,
   ) {}
 
-  async search(ownerId: string, search: PaintSearch): Promise<Paint[]> {
-    const [ownPaints, catalogPaints] = await Promise.all([
-      this.painting.findOwnPaints(ownerId),
-      this.catalog.findPaints(),
-    ]);
+  /** The page of the paints found that starts after the offset: the user's own first, then those of the catalog. */
+  async search(ownerId: string, text: string, offset: number): Promise<PaintPage> {
+    const words = text.split(/\s+/).filter((word) => word !== '');
+    const own = searchOwnPaints(await this.painting.findOwnPaints(ownerId), words);
+    const ownPaints = own.slice(offset, offset + PAGE_SIZE);
 
-    return searchPaints(ownPaints, catalogPaints, search);
+    const catalog = await this.catalog.searchPaints(words, {
+      offset: Math.max(0, offset - own.length),
+      limit: PAGE_SIZE - ownPaints.length,
+    });
+
+    return {
+      paints: [...ownPaints, ...catalog.paints],
+      total: own.length + catalog.total,
+    };
   }
 
   async add(ownerId: string, content: Omit<OwnPaint, 'id'>): Promise<OwnPaint> {

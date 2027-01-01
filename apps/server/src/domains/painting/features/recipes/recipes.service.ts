@@ -25,7 +25,6 @@ export interface RecipeContent {
       readonly paintId: string;
       readonly ratio: readonly [number, number];
     };
-    readonly place?: string;
     readonly note?: string;
   }[];
 }
@@ -79,7 +78,7 @@ export class RecipesService {
     const [recipes, ownPaints, catalogPaints] = await Promise.all([
       this.painting.findRecipes(ownerId),
       this.painting.findOwnPaints(ownerId),
-      this.catalog.findPaints(),
+      this.catalog.findPaints(paintIdsOf(content)),
     ]);
 
     // Those of the recipes come first, so that a paint that still exists is taken as it is now.
@@ -92,6 +91,10 @@ export class RecipesService {
 
     return recipe;
   }
+}
+
+function paintIdsOf({ steps }: RecipeContent): string[] {
+  return steps.flatMap(({ paintId, mix }) => [paintId, mix?.paintId]).filter((id) => id !== undefined);
 }
 
 /** The recipe with its paints as they are now, so it outlasts changes of the catalog. */

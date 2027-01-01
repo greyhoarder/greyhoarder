@@ -17,8 +17,6 @@ export interface RecipeStep {
   readonly technique: Technique;
   readonly paint: Paint;
   readonly mix?: PaintMix;
-  /** Where on the surface the paint goes. */
-  readonly place?: string;
   readonly note?: string;
 }
 
@@ -77,7 +75,7 @@ function parseStep(step: StepDraft, number: number): RecipeStep {
   if (mix !== undefined && !mix.ratio.every(isPartCount)) {
     throw new InvalidRecipeError(`Step ${number} mixes ${MIN_PARTS} to ${MAX_PARTS} whole parts of each paint.`);
   }
-  return { technique, paint, mix, place: textOrNone(step.place), note: textOrNone(step.note) };
+  return { technique, paint, mix, note: textOrNone(step.note) };
 }
 
 function isPartCount(parts: number): boolean {

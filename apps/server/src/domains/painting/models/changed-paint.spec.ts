@@ -20,7 +20,7 @@ describe('Changing an own paint', () => {
       name: 'Rusty chains',
       steps: [
         { technique: 'basecoat', paint: LEADBELCHER },
-        { technique: 'sponge', paint: RUST, place: 'Links' },
+        { technique: 'sponge', paint: RUST },
       ],
     };
 
@@ -43,7 +43,7 @@ describe('Changing an own paint', () => {
         ...rustyChains,
         steps: [
           { technique: 'basecoat', paint: LEADBELCHER },
-          { technique: 'sponge', paint: BRIGHTER_RUST, place: 'Links' },
+          { technique: 'sponge', paint: BRIGHTER_RUST },
         ],
       },
       {

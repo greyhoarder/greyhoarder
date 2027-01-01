@@ -13,6 +13,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { CdkDrag, CdkDragHandle, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 import { Router, RouterLink } from '@angular/router';
 import {
   type Paint,
@@ -29,6 +30,7 @@ import {
   lucideChevronDown,
   lucideChevronLeft,
   lucideChevronUp,
+  lucideGripVertical,
   lucidePlus,
   lucideTriangleAlert,
 } from '@ng-icons/lucide';
@@ -61,7 +63,21 @@ interface FormContent {
 /** Writing a new recipe, copying one or changing one, one step unfolded at a time (docs/screens/recipe-form.md). */
 @Component({
   selector: 'app-recipe-form-page',
-  imports: [RouterLink, NgIcon, HlmAlertDialogImports, HlmButton, BottomBar, StepEditor, StepPaints, StepSurface],
+  imports: [
+    CdkDrag,
+    CdkDragHandle,
+    CdkDragPlaceholder,
+    CdkDragPreview,
+    CdkDropList,
+    RouterLink,
+    NgIcon,
+    HlmAlertDialogImports,
+    HlmButton,
+    BottomBar,
+    StepEditor,
+    StepPaints,
+    StepSurface,
+  ],
   providers: [
     provideIcons({
       lucideArrowDown,
@@ -69,6 +85,7 @@ interface FormContent {
       lucideChevronDown,
       lucideChevronLeft,
       lucideChevronUp,
+      lucideGripVertical,
       lucidePlus,
       lucideTriangleAlert,
     }),
@@ -209,17 +226,26 @@ export class RecipeFormPage implements AsksBeforeLeaving {
     return this.unsaved.canLeave();
   }
 
+  /** Puts the step in another place; dropped where it was, it changes nothing. */
+  protected putStep(from: number, to: number): void {
+    if (from === to) {
+      return;
+    }
+
+    const steps = [...this.steps()];
+    const [moved] = steps.splice(from, 1);
+    steps.splice(to, 0, moved);
+    this.steps.set(steps);
+    this.movedText.set(`${TECHNIQUE_LABELS[moved.step.technique]} is now step ${to + 1}.`);
+  }
+
   /** Moves the step by one place; the focus stays on its button, or on the other one at either end. */
   protected moveStep(index: number, offset: -1 | 1): void {
     const target = index + offset;
-    const steps = [...this.steps()];
-    const [moved] = steps.splice(index, 1);
-    steps.splice(target, 0, moved);
-    this.steps.set(steps);
-    this.movedText.set(`${TECHNIQUE_LABELS[moved.step.technique]} is now step ${target + 1}.`);
+    this.putStep(index, target);
 
     this.afterRender(() => {
-      const isAtEnd = target === (offset === -1 ? 0 : steps.length - 1);
+      const isAtEnd = target === (offset === -1 ? 0 : this.steps().length - 1);
 
       const [pressed, other] =
         offset === -1 ? [this.upButtons(), this.downButtons()] : [this.downButtons(), this.upButtons()];
@@ -319,11 +345,10 @@ export class RecipeFormPage implements AsksBeforeLeaving {
 
 /** The content as text to compare; paints count by which one they are, as changing an own paint saves it at once. */
 function comparable({ name, steps }: FormContent): string {
-  const uses = steps.map(({ step: { technique, paint, mix, place, note } }) => ({
+  const uses = steps.map(({ step: { technique, paint, mix, note } }) => ({
     technique,
     paintId: paint?.id,
     mix: mix && { paintId: mix.paint.id, ratio: mix.ratio },
-    place,
     note,
   }));
 

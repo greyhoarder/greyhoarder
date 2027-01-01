@@ -1,4 +1,16 @@
-import { Component, computed, ElementRef, input, output, signal, viewChild, viewChildren } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  output,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMinus, lucidePlus, lucideTrash2, lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -18,7 +30,7 @@ import { PaintPicker } from '../paint-picker/paint-picker';
 /** Tells the fields of several editors apart. */
 let nextId = 0;
 
-/** The unfolded step of the recipe form: technique, paint, mix, place and note. */
+/** The unfolded step of the recipe form: technique, paint, mix and note. */
 @Component({
   selector: 'app-step-editor',
   imports: [NgIcon, HlmButton, PaintPicker, PaintSwatch, StepSurface],
@@ -27,6 +39,8 @@ let nextId = 0;
   host: { class: 'flex flex-col gap-6' },
 })
 export class StepEditor {
+  private readonly injector = inject(Injector);
+
   readonly step = input.required<StepDraft>();
   /** Its place in the recipe, from 1. */
   readonly number = input.required<number>();
@@ -41,10 +55,15 @@ export class StepEditor {
   readonly paintDeleted = output<string>();
 
   private readonly picker = viewChild.required(PaintPicker);
+  /** The names of the step's own paint and of the one mixed in. */
+  private readonly chips = viewChildren<ElementRef<HTMLElement>>('chip');
   private readonly tiles = viewChildren<ElementRef<HTMLButtonElement>>('tile');
 
-  /** The next chosen paint is mixed in instead of replacing the paint of the step. */
-  protected readonly isMixing = signal(false);
+  /** The next chosen paint is mixed in instead of replacing the paint of the step; ends when the step loses its paint. */
+  protected readonly isMixing = linkedSignal({
+    source: () => this.step().paint === undefined,
+    computation: () => false,
+  });
   protected readonly minParts = MIN_PARTS;
   protected readonly maxParts = MAX_PARTS;
 
@@ -66,8 +85,11 @@ export class StepEditor {
   }
 
   protected choosePaint(paint: Paint): void {
+    const index = this.isMixing() ? 1 : 0;
     this.changed.emit(this.isMixing() ? { mix: { paint, ratio: [1, 1] } } : { paint });
     this.isMixing.set(false);
+    // The pressed result is gone, so the focus needs a new place.
+    afterNextRender(() => this.chips()[index]?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** Takes the step's own paint out; one mixed in takes its place. */

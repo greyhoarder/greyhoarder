@@ -42,14 +42,48 @@
   <section class="flex flex-col gap-4" aria-labelledby="recipe-form-steps">
     <h2 id="recipe-form-steps" class="font-semibold">Steps</h2>
 
-    <ol class="flex flex-col gap-2">
+    <ol
+      cdkDropList
+      cdkDropListLockAxis="y"
+      class="flex flex-col gap-2"
+      (cdkDropListDropped)="putStep($event.previousIndex, $event.currentIndex)"
+    >
       @for (item of steps(); track item.key) {
         @let step = item.step; @let isOpen = openKey() === item.key;
-        <li class="overflow-hidden rounded-xl border bg-card" data-testid="recipe-form-step">
+        <li cdkDrag class="overflow-hidden rounded-xl border bg-card" data-testid="recipe-form-step">
+          <!-- Only the head of a step is dragged, also when it is unfolded. -->
+          <div
+            *cdkDragPreview
+            class="flex h-16 w-80 items-center gap-2 rounded-xl border border-border bg-card pr-4 shadow-lg"
+            data-testid="recipe-form-step-preview"
+          >
+            <span class="flex w-8 shrink-0 items-center justify-center text-muted-foreground">
+              <ng-icon name="lucideGripVertical" size="16" />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col gap-1">
+              <span>
+                <span class="font-semibold">{{ techniqueLabels[step.technique] }}</span>
+                @if (!step.paint) {
+                  <span class="text-muted-foreground"> · No paint yet</span>
+                }
+              </span>
+              <app-step-paints [step]="step" />
+            </span>
+          </div>
+          <div *cdkDragPlaceholder class="h-16 rounded-xl border border-dashed border-primary bg-primary/5"></div>
           <div class="flex items-center gap-2 pr-3">
+            <span
+              cdkDragHandle
+              class="flex w-8 shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground"
+              role="img"
+              data-testid="recipe-form-step-handle"
+              [attr.aria-label]="'Move step ' + ($index + 1)"
+            >
+              <ng-icon name="lucideGripVertical" size="16" />
+            </span>
             <button
               type="button"
-              class="flex min-w-0 flex-1 items-center gap-4 px-4 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              class="flex min-w-0 flex-1 items-center gap-4 py-3 pr-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
               data-testid="recipe-form-step-toggle"
               [attr.aria-expanded]="isOpen"
               (click)="toggle(item.key)"
@@ -61,8 +95,6 @@
                   <span class="font-semibold">{{ techniqueLabels[step.technique] }}</span>
                   @if (!step.paint) {
                     <span class="text-muted-foreground"> · No paint yet</span>
-                  } @else if (step.place) {
-                    <span class="text-muted-foreground"> · {{ step.place }}</span>
                   }
                 </span>
                 <app-step-paints [step]="step" />
@@ -120,7 +152,7 @@
         </li>
       }
     </ol>
-    <p class="sr-only" role="status">{{ movedText() }}</p>
+    <p class="sr-only" role="status" data-testid="recipe-form-moved">{{ movedText() }}</p>
 
     @if (areStepsMissing()) {
       <p id="recipe-form-steps-error" class="text-sm text-destructive" data-testid="recipe-form-no-steps">

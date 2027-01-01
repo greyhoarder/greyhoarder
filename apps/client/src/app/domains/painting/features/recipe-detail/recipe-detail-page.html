@@ -71,13 +71,10 @@
               <div class="flex min-w-0 flex-1 flex-col gap-1">
                 <p>
                   <span class="font-semibold">{{ techniqueLabels[step.technique] }}</span>
-                  @if (step.place) {
-                    <span class="text-muted-foreground"> · {{ step.place }}</span>
-                  }
                 </p>
                 <app-step-paints [step]="step" />
                 @if (step.note) {
-                  <p class="text-sm text-muted-foreground">{{ step.note }}</p>
+                  <p class="text-sm whitespace-pre-line text-muted-foreground">{{ step.note }}</p>
                 }
               </div>
             </li>

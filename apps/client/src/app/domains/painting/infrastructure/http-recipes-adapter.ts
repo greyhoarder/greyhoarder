@@ -42,11 +42,10 @@ export class HttpRecipesAdapter {
 function toRequest({ name, steps }: Omit<RecipeDraft, 'id'>): RecipeRequest {
   return {
     name,
-    steps: steps.map(({ technique, paint, mix, place, note }) => ({
+    steps: steps.map(({ technique, paint, mix, note }) => ({
       technique,
       paintId: paint?.id,
       mix: mix && { paintId: mix.paint.id, ratio: mix.ratio },
-      place,
       note,
     })),
   };

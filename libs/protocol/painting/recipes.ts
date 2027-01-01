@@ -17,7 +17,6 @@ export const recipeRequestSchema = z.object({
         /** The id of a paint the search found. */
         paintId: z.string().optional(),
         mix: z.object({ paintId: z.string(), ratio: ratioSchema }).optional(),
-        place: z.string().max(200).optional(),
         note: z.string().max(1000).optional(),
       }),
     )
@@ -37,7 +36,6 @@ const recipeSchema = z.object({
         technique: techniqueSchema,
         paint: paintSchema,
         mix: z.object({ paint: paintSchema, ratio: ratioSchema }).optional(),
-        place: z.string().optional(),
         note: z.string().optional(),
       }),
     )

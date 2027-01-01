@@ -23,7 +23,7 @@ the sidebar, from top to bottom:
 3. The color bands of the recipe, as on [Painting](painting.md#recipes-tab).
 4. Two columns, the first twice as wide; stacked where there is no room:
    1. "Steps": one bordered card with a line per step: its number, the
-      surface after this step, then the technique with the place, the
+      surface after this step, then the technique, the
       paint with its [swatch](painting.md#paint-swatches) and kind, and the
       note. A mix shows both paints and their ratio instead of the kind.
    2. "Paints you need": one bordered card with a line per paint: swatch,
@@ -46,8 +46,8 @@ the plates, an edge highlight on their edges.
 | Summary | {n} steps · {m} paints, "1 step", "1 paint" |
 | Buttons | Edit · Copy · Delete recipe (accessible name) |
 | Steps heading | Steps |
-| Step | {technique} · {place}; {paint} {kind}; {note} |
-| Mixed step | {technique} · {place}; {paint} + {paint} {ratio, e.g. 2:1}; {note} |
+| Step | {technique}; {paint} {kind}; {note} |
+| Mixed step | {technique}; {paint} + {paint} {ratio, e.g. 2:1}; {note} |
 | Paints heading | Paints you need |
 | Paint | {name}; {brand} · {range}; {kind} |
 | Own paint | {name}; Your own; {kind} |
@@ -87,7 +87,7 @@ the plates, an edge highlight on their edges.
 
 - The steps are an ordered list; their printed numbers are hidden from
   screen readers, which count the list.
-- Bands, surfaces and swatches are decorative: technique, place, paint and
+- Bands, surfaces and swatches are decorative: technique, paint and
   kind are always there as text.
 
 ## Test IDs
