@@ -59,6 +59,7 @@
       type="button"
       class="mr-auto h-10 px-3 text-sm text-muted-foreground"
       data-testid="own-paint-delete"
+      [disabled]="isSaving()"
       (click)="deletePressed.emit()"
     >
       <ng-icon name="lucideTrash2" size="16" />
@@ -70,6 +71,7 @@
       type="button"
       class="h-10 px-4 text-sm"
       data-testid="own-paint-cancel"
+      [disabled]="isSaving()"
       (click)="cancelled.emit()"
     >
       Cancel

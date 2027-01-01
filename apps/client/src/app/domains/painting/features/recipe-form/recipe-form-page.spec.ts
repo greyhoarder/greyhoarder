@@ -250,6 +250,19 @@ describe('Recipe form', () => {
       expect(second).toContain('Orange rust');
     });
 
+    it('shows a changed own paint in the step when the user searches on while it is saved', async () => {
+      const { click, enter, paints, stepTexts } = await openOwnPaint();
+      let finishSaving: () => void = () => undefined;
+      paints.update.mockImplementation((paint) => new Promise((resolve) => (finishSaving = () => resolve(paint))));
+
+      await enter('own-paint-name', 'Orange rust');
+      await click('own-paint-submit');
+      await enter('paint-search', 'gold');
+      finishSaving();
+
+      await vi.waitFor(() => expect(stepTexts()[0]).toContain('Orange rust'));
+    });
+
     it('deletes an own paint only after the user confirmed it', async () => {
       const { all, click, clickInDialog, paints, stepTexts } = await openOwnPaint();
 

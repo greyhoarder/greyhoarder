@@ -173,17 +173,23 @@ describe('Paint picker', () => {
     expect(all('paint-create-form')).toHaveLength(1);
   });
 
-  it("shows the paints found by brand and range, the user's own first", async () => {
-    const { groups } = await searchFor('g', searchIn([RUST, ...PAINTS]));
+  it("groups the paints found by range, the user's own first", async () => {
+    const greenskinFlesh: Paint = { ...MILITARUM_GREEN, id: 'greenskin-flesh', name: 'Greenskin Flesh' };
+    // In the order of the server.
+    const paints = [RUST, greenskinFlesh, MILITARUM_GREEN, GREEDY_GOLD, BLACK_GREEN, GOLD_YELLOW];
 
-    expect(groups().map((group) => group.name)).toEqual([
-      'Your own',
-      'Vallejo · Game Color Ink',
-      'Citadel · Contrast',
-      'The Army Painter · Warpaints',
-      'Vallejo · Model Color',
+    const { groups } = await searchFor('g', searchIn(paints));
+
+    expect(groups()).toEqual([
+      { name: 'Your own', paints: [expect.stringContaining("Grandpa's rust")] },
+      {
+        name: 'Citadel · Contrast',
+        paints: [expect.stringContaining('Greenskin Flesh'), expect.stringContaining('Militarum Green')],
+      },
+      { name: 'The Army Painter · Warpaints', paints: [expect.stringContaining('Greedy Gold')] },
+      { name: 'Vallejo · Game Color Ink', paints: [expect.stringContaining('Black Green')] },
+      { name: 'Vallejo · Model Color', paints: [expect.stringContaining('Gold Yellow')] },
     ]);
-    expect(groups()[0]?.paints[0]).toContain("Grandpa's rust");
   });
 
   it('shows more paints when the list is scrolled to its end', async () => {

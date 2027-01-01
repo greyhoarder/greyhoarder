@@ -44,7 +44,7 @@ export class OwnPaintForm {
   /** From the first try to save on, the form says when the name is missing. */
   private readonly isChecked = signal(false);
   protected readonly isNameMissing = computed(() => this.isChecked() && this.name().trim() === '');
-  protected readonly isSaving = signal(false);
+  readonly isSaving = signal(false);
   protected readonly hasSaveFailed = signal(false);
 
   private readonly nameField = viewChild.required<ElementRef<HTMLInputElement>>('nameField');

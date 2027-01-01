@@ -11,4 +11,13 @@ describe('Own paint search', () => {
     expect(ofItsKind).toEqual([RUST]);
     expect(ofAnotherKind).toEqual([]);
   });
+
+  it('lists own paints by name', () => {
+    const blood: OwnPaint = { id: 'blood', name: 'dried blood', kind: 'texture', hex: '#5a1a1a' };
+    const verdigris: OwnPaint = { id: 'verdigris', name: 'Verdigris', kind: 'texture', hex: '#4fa08b' };
+
+    const found = searchOwnPaints([verdigris, RUST, blood], ['texture']);
+
+    expect(found).toEqual([blood, RUST, verdigris]);
+  });
 });

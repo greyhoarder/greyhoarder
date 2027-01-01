@@ -58,22 +58,22 @@ export class PaintPicker {
 
   private readonly searchField = viewChild.required<ElementRef<HTMLInputElement>>('searchField');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly ownPaintForm = viewChild(OwnPaintForm);
 
   protected readonly kindLabels = PAINT_KIND_LABELS;
   /** The fields for a paint the catalog does not have. */
   protected readonly isCreating = signal(false);
   /** The own paint whose fields are unfolded. */
-  protected readonly changedId = signal<string | undefined>(undefined);
+  protected readonly changedPaint = signal<Paint | undefined>(undefined);
   /** By range; only the paint being changed as long as its fields are unfolded, so they need no scrolling. */
   protected readonly groups = computed(() => {
-    const changedId = this.changedId();
+    const changedPaint = this.changedPaint();
+    const listed = changedPaint ? [changedPaint] : (this.search.page()?.paints ?? []);
     const groups = new Map<string, PaintGroup>();
 
-    for (const paint of this.search.page()?.paints ?? []) {
-      if (changedId === undefined || paint.id === changedId) {
-        const name = paint.brand === undefined ? 'Your own' : `${paint.brand} · ${paint.range}`;
-        groups.set(name, { name, paints: [...(groups.get(name)?.paints ?? []), paint] });
-      }
+    for (const paint of listed) {
+      const name = paint.brand === undefined ? 'Your own' : `${paint.brand} · ${paint.range}`;
+      groups.set(name, { name, paints: [...(groups.get(name)?.paints ?? []), paint] });
     }
 
     return [...groups.values()];
@@ -86,7 +86,7 @@ export class PaintPicker {
 
   protected type(text: string): void {
     this.search.query.set(text);
-    this.changedId.set(undefined);
+    this.discardChange();
     this.scrollToStart();
 
     if (text.trim() === '') {
@@ -115,15 +115,30 @@ export class PaintPicker {
     this.chosen.emit(paint);
   }
 
+  protected toggleChanging(paint: Paint): void {
+    if (this.changedPaint()) {
+      this.discardChange();
+    } else {
+      this.changedPaint.set(paint);
+    }
+  }
+
+  /** Folds the fields of the own paint up, but not while they are saved: the steps still need the outcome. */
+  private discardChange(): void {
+    if (!this.ownPaintForm()?.isSaving()) {
+      this.changedPaint.set(undefined);
+    }
+  }
+
   protected takeChanged(paint: Paint): void {
     this.paintChanged.emit(paint);
     this.stopChanging();
     this.search.startAgain();
   }
 
-  /** Folds the fields of the own paint up. */
+  /** Folds the fields of the own paint up once it is saved or deleted, or the user cancelled. */
   protected stopChanging(): void {
-    this.changedId.set(undefined);
+    this.changedPaint.set(undefined);
     this.focusSearchAfterRender();
   }
 

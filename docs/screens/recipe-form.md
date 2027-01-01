@@ -153,6 +153,10 @@ and "Save paint"; the list shows only this paint meanwhile.
 - An own paint is saved when it is created and found from then on, also
   when the recipe is not saved. The same goes for changing and deleting
   one.
+- Typing in the search while an own paint is being changed folds its fields
+  and drops what was not saved, without asking. Once "Save paint" was
+  pressed, they stay until the server has answered, and when it does not
+  save, they stay with the message.
 - A changed own paint shows at once in the steps of this form that use it.
   A deleted one is no longer found; it stays in them only when a saved
   recipe uses it, otherwise they are without a paint again.

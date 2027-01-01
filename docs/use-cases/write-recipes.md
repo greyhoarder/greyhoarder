@@ -93,9 +93,10 @@ The system SHALL let a step mix two paints in a ratio of whole parts.
 
 The system SHALL find the paints whose name, brand, range, kind or product
 code contain every word of the search, ignoring case. It SHALL list all of
-them by brand and range after the user's own paints, and show each with its
-color, kind, brand and range. Without a search it SHALL list none. A paint without a known color SHALL be shown as such, not in a
-made-up color.
+them by brand and range, and within a range by name, after the user's own
+paints, which are listed by name as well. It SHALL show each with its
+color, kind, brand and range. Without a search it SHALL list none. A paint
+without a known color SHALL be shown as such, not in a made-up color.
 
 #### Scenario: Own paints first (RECIPES-26)
 

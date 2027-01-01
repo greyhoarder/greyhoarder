@@ -218,6 +218,23 @@ test.describe('Painting', () => {
     await expect(page.getByTestId('paint-result').filter({ hasNotText: 'Metallic' })).toHaveCount(0);
   });
 
+  test('lists the paints found by brand', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+
+    await page.getByTestId('paint-search').fill('copper');
+    const total = await foundPaints(page);
+    await expect(page.getByTestId('paint-result')).toHaveCount(total);
+
+    const groups = await page.getByTestId('paint-group-name').allInnerTexts();
+    const brands = groups.map((name) => name.trim().split(' · ')[0]);
+    // Each brand once: a brand that is listed in two places would show up twice.
+    expect(brands.filter((brand, index) => brand !== brands[index - 1])).toEqual([
+      'Citadel',
+      'The Army Painter',
+      'Vallejo',
+    ]);
+  });
+
   test('lists every paint of a range down to the last one', async ({ page, signedIn }) => {
     await page.goto(`${signedIn.url}/painting/recipes/new`);
     await page.getByTestId('paint-search').fill('citadel base');
