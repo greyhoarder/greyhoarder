@@ -44,14 +44,12 @@ Passed along (may be empty): $ARGUMENTS
    - testing: required tests present, descriptions by the rules of
      `docs/architecture-testing.md`. Whether the user approved the cases
      can't be seen from the code; don't report it.
-5. **Design quality,** only where it hurts readability, changeability or
-   testability: Fowler's smells (long functions, long parameter lists,
-   feature envy, data clumps, primitive obsession, shotgun surgery,
-   duplicated business rules, dead code), SRP, single level of
-   abstraction, Law of Demeter, cohesion, shallow modules, locality of
-   behaviour. Name the smell and the refactoring.
+5. **Design quality:** see "Design quality" below.
 6. **Use case:** the change does what the scenarios of its use case say
    (`docs/use-cases/`), and the tests name or cover them.
+   Where the code does something on purpose that no use case, screen
+   spec, guide, ADR or comment explains, don't guess whether it is right:
+   name it under "Undocumented decisions", with the place it belongs to.
 7. Report in this form:
 
 ```
@@ -66,8 +64,51 @@ Result: OK | Findings
 Weight: must (breaks a rule or risks a bug) · should (makes the next
 change harder) · could (minor).
 
+Undocumented decisions: <what, and where it should be written down>, or "none"
 Notes: <conflicting rules, outdated docs, trade-offs>
 ```
+
+## Design quality
+
+Look with Code Smells and the Refactoring Catalog (Fowler, 2nd edition)
+and the principles below. Each is a judgment call: a smell says where to
+look, not what to do. Report it only when it actually hurts readability,
+changeability or testability here, and say how: what is hard to follow,
+which likely change gets harder, what can't be tested. "It matches the
+smell" is not a reason.
+
+Weigh the refactoring as well: when it adds more than it takes away
+(files, indirection, parameters), leave it out. A few findings that matter
+are worth more than a complete list, and "OK" is a good result.
+
+| Smells | Usual refactoring | Fine here |
+|--------|-------------------|-----------|
+| **Bloaters:** Long Function, Large Class (or component), Long Parameter List, Data Clumps, Primitive Obsession | Extract Function, Extract Class, Introduce Parameter Object, Replace Primitive with Object | Long but flat code that reads from top to bottom: a template, a schema, a mapping |
+| **Change preventers:** Divergent Change, Shotgun Surgery | Split Phase, Extract Class, Move Function | A field that passes through protocol, mapper and schema: those are the layers |
+| **Couplers:** Feature Envy, Insider Trading, Message Chains, Middle Man | Move Function, Hide Delegate, Remove Middle Man | Reading nested plain data; ports, adapters and use cases that are thin by design |
+| **Dispensables:** Dead Code, Speculative Generality, Duplicated Code, comments that repeat or no longer match the code | Remove Dead Code, Inline Function, Extract Function | Two similar pieces of code: extract at the third, but a business rule at the second. Readonly types with pure functions beside them are how models are written here, not Data Classes |
+| **Conditionals and state:** Repeated Switches, Flag Arguments, Temporary Field, Mutable Data | Replace Conditional with Polymorphism or a lookup, Remove Flag Argument, Replace Derived Variable with Query | A single `switch` or `@if` over a union |
+
+Principles:
+
+- **SRP (Martin):** a unit with more than one reason to change.
+- **Single Level of Abstraction (Martin, Clean Code):** a function that
+  mixes the steps of a use case with the details of one of them.
+- **Cohesion Criteria (Constantine & Yourdon):** parts that are together
+  only by chance, by kind or because they run at the same time.
+- **Deep Modules (Ousterhout):** a shallow module, whose interface is as
+  complex as what it hides; also the result of splitting too
+  much ("classitis").
+- **Locality of Behaviour (Gross):** behavior a reader has to collect from
+  many files to understand one use case.
+- **Law of Demeter (Lieberherr & Holland):** reaching through other
+  objects' internals, `a.b().c().d()`.
+
+They pull in different directions: splitting for SRP can cost depth and
+locality. Say so when a finding trades one for another.
+
+Name the smell or principle and the refactoring. A design finding weighs
+at most "should"; "must" is for broken project rules and bugs.
 
 Never change the architecture rules, the coding guidelines or ADRs. If a
 rule seems wrong or two rules conflict, say so under Notes.
