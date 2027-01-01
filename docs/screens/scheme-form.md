@@ -17,15 +17,15 @@ the sidebar, from top to bottom:
 
 1. A back link with a left chevron; below it the title.
 2. The name: a text field over the full width.
-3. "Areas": one bordered card per area in one line: the name as a text
-   field, the recipe as a field with its color bands, name and a chevron,
+3. "Areas": one bordered card per area in one line: the drag handle of
+   the [Workbench](workbench.md#layout), the name as a text field, the recipe as a field with its color bands, name and a chevron,
    and icon buttons to move the area up and down and to remove it. On
    narrow screens the two fields and the three buttons stack. At most one
    area is unfolded: below a border it shows the search over the user's
    recipes, the recipes found with their bands and number of steps, and
    "Leave without a recipe".
-4. "Add an area", and beside it dashed chips with common areas the scheme
-   does not have yet.
+4. "Add an area", and beside it dashed chips with areas the scheme does
+   not have yet: common ones, then those of the user's other schemes.
 5. The [bottom bar](../design-system.md#forms): "Cancel" and the primary
    button "Save scheme", on the right.
 
@@ -47,7 +47,7 @@ the sidebar, from top to bottom:
 | No recipes yet | You have no recipes yet. Save the scheme and add them later. |
 | No recipe button | Leave without a recipe |
 | Add button | Add an area |
-| Common areas | + Skin · + Armour · + Metal · + Cloth · + Leather · + Base |
+| Suggested areas | + Skin · + Armour · + Metal · + Cloth · + Leather · + Base; + {area} of the other schemes |
 | Form buttons | Cancel · Save scheme |
 | Name missing | Give the scheme a name. |
 | Name taken | You already have a scheme with this name. |
@@ -76,14 +76,16 @@ the sidebar, from top to bottom:
 
 ## Behavior
 
-- Typing an area suggests the common areas and those of the user's other
-  schemes; any name can be typed.
-- Pressing a common area names the first area without a name and recipe, or
+- Any name can be typed for an area. At most 12 areas are suggested, those
+  the other schemes have most often first after the common ones.
+- Pressing a suggested area names the first area without a name and recipe, or
   adds one at the end. "Add an area" adds one without a name and puts the
   cursor into it.
 - Choosing a recipe, or "Leave without a recipe", folds the area. The
   search ignores case and finds a recipe by its name and the names of its
   paints.
+- An area is dragged by its handle, with the mouse or by touch. Its name
+  and recipe follow the pointer; a dashed frame shows where it goes.
 - The arrows move an area by one place. Removing one doesn't ask; nothing
   is final before saving.
 - Saving opens the [scheme](scheme.md). "Cancel" and the back link lead
@@ -107,7 +109,8 @@ the sidebar, from top to bottom:
 `scheme-form-back`, `scheme-form-name`, `scheme-form-name-missing`,
 `scheme-form-name-taken`, `scheme-form-leave-dialog`,
 `scheme-form-leave-stay`, `scheme-form-leave-confirm`,
-`scheme-form-area`, `scheme-form-area-name`,
+`scheme-form-area`, `scheme-form-area-handle`,
+`scheme-form-area-preview`, `scheme-form-area-name`,
 `scheme-form-area-recipe`, `scheme-form-area-up`,
 `scheme-form-area-down`, `scheme-form-area-remove`,
 `scheme-form-area-error`, `scheme-form-add-area`,

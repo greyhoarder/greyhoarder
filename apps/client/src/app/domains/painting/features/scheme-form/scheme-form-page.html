@@ -42,16 +42,37 @@
   <section class="flex flex-col gap-4" aria-labelledby="scheme-form-areas">
     <h2 id="scheme-form-areas" class="font-semibold">Areas</h2>
 
-    <ol class="flex flex-col gap-2">
+    <ol
+      cdkDropList
+      cdkDropListLockAxis="y"
+      class="flex flex-col gap-2"
+      (cdkDropListDropped)="putArea($event.previousIndex, $event.currentIndex)"
+    >
       @for (area of areas(); track area.key) {
-        <li data-testid="scheme-form-area">
+        <li cdkDrag data-testid="scheme-form-area">
+          <!-- Only the name and the recipe are dragged, also when the recipes are unfolded. -->
+          <div
+            *cdkDragPreview
+            class="flex h-16 w-80 items-center gap-2 rounded-xl border border-border bg-card pr-4 shadow-lg"
+            data-testid="scheme-form-area-preview"
+          >
+            <span class="flex w-8 shrink-0 items-center justify-center text-muted-foreground">
+              <ng-icon name="lucideGripVertical" size="16" />
+            </span>
+            <span class="min-w-0 flex-1 truncate">
+              <span class="font-semibold">{{ area.name.trim() || 'Area ' + ($index + 1) }}</span>
+              @if (area.recipe; as recipe) {
+                <span class="text-muted-foreground"> · {{ recipe.name }}</span>
+              }
+            </span>
+          </div>
+          <div *cdkDragPlaceholder class="h-16 rounded-xl border border-dashed border-primary bg-primary/5"></div>
           <app-area-row
             [area]="area"
             [number]="$index + 1"
             [isFirst]="$first"
             [isLast]="$last"
             [isOpen]="openKey() === area.key"
-            suggestionsId="scheme-form-suggested-names"
             [error]="areaErrors().get(area.key)"
             (toggled)="toggle(area.key)"
             (changed)="changeArea(area.key, $event)"
@@ -61,11 +82,6 @@
         </li>
       }
     </ol>
-    <datalist id="scheme-form-suggested-names">
-      @for (name of suggestedNames(); track name) {
-        <option [value]="name"></option>
-      }
-    </datalist>
     <p class="sr-only" role="status">{{ movedText() }}</p>
 
     @if (areAreasMissing()) {
@@ -88,12 +104,12 @@
         <ng-icon name="lucidePlus" size="14" />
         Add an area
       </button>
-      @for (name of commonAreas(); track name) {
+      @for (name of suggestedAreas(); track name) {
         <button
           type="button"
           class="inline-flex h-8 items-center rounded-full border border-dashed px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           data-testid="scheme-form-suggested-area"
-          (click)="addCommonArea(name)"
+          (click)="addSuggestedArea(name)"
         >
           + {{ name }}
         </button>

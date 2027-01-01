@@ -13,10 +13,11 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 import { Router, RouterLink } from '@angular/router';
-import { nameKey, repeatedAreas, type Scheme } from '@greyhoarder/domain/painting';
+import { repeatedAreas, type Scheme } from '@greyhoarder/domain/painting';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideGripVertical, lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { PaintedSchemes } from '../../application/schemes/painted-schemes';
@@ -30,9 +31,7 @@ import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { SchemeDeletedError } from '../../util/scheme-deleted.error';
 import { SchemeNameTakenError } from '../../util/scheme-name-taken.error';
 import { AreaRow } from './area-row/area-row';
-
-/** Offered with one press, because most minis have them. */
-const COMMON_AREAS = ['Skin', 'Armour', 'Metal', 'Cloth', 'Leather', 'Base'];
+import { suggestedAreas } from './suggested-areas';
 
 /** An area in the form; its key stays the same while the area is changed or moved. */
 interface FormArea extends AreaWithRecipe {
@@ -47,8 +46,19 @@ interface FormContent {
 /** Putting together a new scheme, copying one or changing one (docs/screens/scheme-form.md). */
 @Component({
   selector: 'app-scheme-form-page',
-  imports: [RouterLink, NgIcon, HlmAlertDialogImports, HlmButton, BottomBar, AreaRow],
-  providers: [provideIcons({ lucideChevronLeft, lucidePlus, lucideTriangleAlert })],
+  imports: [
+    CdkDrag,
+    CdkDragPlaceholder,
+    CdkDragPreview,
+    CdkDropList,
+    RouterLink,
+    NgIcon,
+    HlmAlertDialogImports,
+    HlmButton,
+    BottomBar,
+    AreaRow,
+  ],
+  providers: [provideIcons({ lucideChevronLeft, lucideGripVertical, lucidePlus, lucideTriangleAlert })],
   templateUrl: './scheme-form-page.html',
   host: {
     class: 'flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8 md:min-h-dvh lg:p-10',
@@ -88,16 +98,13 @@ export class SchemeFormPage implements AsksBeforeLeaving {
     () => comparable({ name: this.name(), areas: this.areas() }),
   );
 
-  /** Common areas the scheme does not have yet. */
-  protected readonly commonAreas = computed(() => this.withoutTaken(COMMON_AREAS));
-  /** Names to suggest while typing: common ones and those of the user's other schemes, each once. */
-  protected readonly suggestedNames = computed(() => {
-    const others = this.painted.schemes().filter((scheme) => scheme.id !== this.id());
-    const names = [...COMMON_AREAS, ...others.flatMap((scheme) => scheme.areas.map((area) => area.name))];
-    const keys = names.map(nameKey);
-
-    return this.withoutTaken(names.filter((_, index) => keys.indexOf(keys[index]) === index));
-  });
+  /** Areas to add with one press: common ones, then those the user's other schemes have most often. */
+  protected readonly suggestedAreas = computed(() =>
+    suggestedAreas(
+      this.painted.schemes().filter((scheme) => scheme.id !== this.id()),
+      this.areas().map((area) => area.name),
+    ),
+  );
   protected readonly back = computed(() => {
     const id = this.id();
 
@@ -146,7 +153,7 @@ export class SchemeFormPage implements AsksBeforeLeaving {
   }
 
   /** Names the first area that is still empty, or adds one at the end. Its recipe comes next, so that gets the focus. */
-  protected addCommonArea(name: string): void {
+  protected addSuggestedArea(name: string): void {
     const areas = this.areas();
     const empty = areas.find((area) => area.name.trim() === '' && area.recipe === undefined);
     const named = { key: empty?.key ?? this.nextKey++, name };
@@ -168,14 +175,23 @@ export class SchemeFormPage implements AsksBeforeLeaving {
     this.afterRender(() => this.addButton()?.nativeElement.focus());
   }
 
+  /** Puts the area in another place; dropped where it was, it changes nothing. */
+  protected putArea(from: number, to: number): void {
+    if (from === to) {
+      return;
+    }
+
+    const areas = [...this.areas()];
+    const [moved] = areas.splice(from, 1);
+    areas.splice(to, 0, moved);
+    this.areas.set(areas);
+    this.movedText.set(`${moved.name.trim() || 'The area'} is now area ${to + 1}.`);
+  }
+
   /** Moves the area by one place; the focus stays on its button, or on the other one at either end. */
   protected moveArea(index: number, offset: -1 | 1): void {
     const target = index + offset;
-    const areas = [...this.areas()];
-    const [moved] = areas.splice(index, 1);
-    areas.splice(target, 0, moved);
-    this.areas.set(areas);
-    this.movedText.set(`${moved.name.trim() || 'The area'} is now area ${target + 1}.`);
+    this.putArea(index, target);
     this.afterRender(() => this.rows()[target]?.focusMove(offset));
   }
 
@@ -232,12 +248,6 @@ export class SchemeFormPage implements AsksBeforeLeaving {
   }
 
   /** The names no area of the scheme has yet. */
-  private withoutTaken(names: readonly string[]): string[] {
-    const taken = new Set(this.areas().map((area) => nameKey(area.name)));
-
-    return names.filter((name) => !taken.has(nameKey(name)));
-  }
-
   private async send(): Promise<Scheme> {
     const id = this.id();
 

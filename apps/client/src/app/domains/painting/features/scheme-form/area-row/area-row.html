@@ -1,5 +1,14 @@
-<div class="flex items-center gap-2 p-3">
-  <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+<div class="flex items-center gap-2 pr-3">
+  <span
+    cdkDragHandle
+    class="flex w-8 shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground"
+    role="img"
+    data-testid="scheme-form-area-handle"
+    [attr.aria-label]="'Move ' + label()"
+  >
+    <ng-icon name="lucideGripVertical" size="16" />
+  </span>
+  <div class="flex min-w-0 flex-1 flex-col gap-2 py-3 sm:flex-row">
     <input
       #nameField
       type="text"
@@ -8,7 +17,6 @@
       aria-label="Name of the area"
       class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:w-44 sm:shrink-0"
       data-testid="scheme-form-area-name"
-      [attr.list]="suggestionsId()"
       [value]="area().name"
       [attr.aria-invalid]="error() !== undefined"
       [attr.aria-describedby]="error() ? id + '-error' : null"

@@ -1,5 +1,7 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { Recipe, Scheme } from '@greyhoarder/domain/painting';
@@ -31,13 +33,18 @@ const GOFFS: Scheme = {
 const save = (): Promise<Scheme> => Promise.resolve(GOFFS);
 
 describe('Scheme form', () => {
-  /** The form once the server answered with the user's recipes and only scheme. */
+  /** The form once the server answered with the user's recipes and schemes, usually only one. */
   async function openForm(
-    { id, copyOf, scheme = GOFFS }: { id?: string; copyOf?: string; scheme?: Scheme } = {},
+    {
+      id,
+      copyOf,
+      scheme = GOFFS,
+      others = [],
+    }: { id?: string; copyOf?: string; scheme?: Scheme; others?: readonly Scheme[] } = {},
     { add = save, update = save }: Partial<Pick<HttpSchemesAdapter, 'add' | 'update'>> = {},
   ) {
     const adapter = {
-      list: vi.fn(() => Promise.resolve([scheme])),
+      list: vi.fn(() => Promise.resolve([scheme, ...others])),
       add: vi.fn<HttpSchemesAdapter['add']>(add),
       update: vi.fn<HttpSchemesAdapter['update']>(update),
     };
@@ -77,6 +84,13 @@ describe('Scheme form', () => {
       enter,
       click: async (testId: string, index = 0) => {
         all(testId)[index]?.click();
+        await fixture.whenStable();
+      },
+      /** What the form is told when an area is dropped; without a layout nothing can be dragged. */
+      drop: async (previousIndex: number, currentIndex: number) => {
+        fixture.debugElement
+          .query(By.directive(CdkDropList))
+          .triggerEventHandler('cdkDropListDropped', { previousIndex, currentIndex });
         await fixture.whenStable();
       },
     };
@@ -190,6 +204,15 @@ describe('Scheme form', () => {
     expect(page.querySelector('[role="status"]')?.textContent.trim()).toBe('Armour is now area 1.');
   });
 
+  it('puts an area where it is dropped and tells screen readers its new place', async () => {
+    const { areaNames, drop, page } = await openForm({ id: 'goffs' });
+
+    await drop(0, 1);
+
+    expect(areaNames()).toEqual(['Armour', 'Skin']);
+    expect(page.querySelector('[role="status"]')?.textContent.trim()).toBe('Skin is now area 2.');
+  });
+
   it('adds a common area with one press and no longer offers it', async () => {
     const { all, areaNames, page } = await openForm({ id: 'goffs' });
     const offered = () => all('scheme-form-suggested-area').map((button) => button.textContent.trim());
@@ -216,13 +239,41 @@ describe('Scheme form', () => {
   });
 
   it("suggests the areas of the user's other schemes", async () => {
-    const { all, page } = await openForm({ scheme: { ...GOFFS, areas: [{ name: 'Skin' }, { name: 'Squig' }] } });
+    const { all } = await openForm({ scheme: { ...GOFFS, areas: [{ name: 'Skin' }, { name: 'Squig' }] } });
 
-    const list = all('scheme-form-area-name')[0].getAttribute('list');
-    const suggested = [...page.querySelectorAll<HTMLOptionElement>(`#${list} option`)].map((option) => option.value);
+    const suggested = all('scheme-form-suggested-area').map((button) => button.textContent.trim());
 
-    expect(suggested).toContain('Squig');
-    expect(suggested.filter((name) => name === 'Skin')).toHaveLength(1);
+    expect(suggested).toContain('+ Squig');
+    expect(suggested.filter((name) => name === '+ Skin')).toHaveLength(1);
+  });
+
+  it('offers the areas the other schemes have most often first, after the common ones', async () => {
+    const { all } = await openForm({
+      scheme: { ...GOFFS, areas: [{ name: 'Teeth' }, { name: 'Squig' }] },
+      others: [{ id: 'bad-moons', name: 'Bad Moons', areas: [{ name: 'squig' }] }],
+    });
+
+    const suggested = all('scheme-form-suggested-area').map((button) => button.textContent.trim());
+
+    expect(suggested).toEqual([
+      '+ Skin',
+      '+ Armour',
+      '+ Metal',
+      '+ Cloth',
+      '+ Leather',
+      '+ Base',
+      '+ Squig',
+      '+ Teeth',
+    ]);
+  });
+
+  it('offers at most 12 areas', async () => {
+    const areas = Array.from({ length: 20 }, (_, index) => ({ name: `Area ${index}` }));
+    const { all } = await openForm({ scheme: { ...GOFFS, areas } });
+
+    const suggested = all('scheme-form-suggested-area');
+
+    expect(suggested).toHaveLength(12);
   });
 
   describe('when it is left', () => {

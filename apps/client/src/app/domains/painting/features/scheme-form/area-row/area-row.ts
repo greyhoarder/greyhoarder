@@ -1,7 +1,15 @@
+import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import type { Recipe } from '@greyhoarder/domain/painting';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowDown, lucideArrowUp, lucideChevronDown, lucideChevronUp, lucideX } from '@ng-icons/lucide';
+import {
+  lucideArrowDown,
+  lucideArrowUp,
+  lucideChevronDown,
+  lucideChevronUp,
+  lucideGripVertical,
+  lucideX,
+} from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import type { AreaWithRecipe } from '../../../application/schemes/scheme-with-recipes';
 import { RecipeRamp } from '../../../ui/recipe-ramp/recipe-ramp';
@@ -13,8 +21,10 @@ let nextId = 0;
 /** One area in the form of a scheme: its name and recipe, which unfolds the recipe picker, its place and removing it. */
 @Component({
   selector: 'app-area-row',
-  imports: [NgIcon, HlmButton, RecipePicker, RecipeRamp],
-  providers: [provideIcons({ lucideArrowDown, lucideArrowUp, lucideChevronDown, lucideChevronUp, lucideX })],
+  imports: [CdkDragHandle, NgIcon, HlmButton, RecipePicker, RecipeRamp],
+  providers: [
+    provideIcons({ lucideArrowDown, lucideArrowUp, lucideChevronDown, lucideChevronUp, lucideGripVertical, lucideX }),
+  ],
   templateUrl: './area-row.html',
   host: { class: 'flex flex-col overflow-hidden rounded-xl border bg-card' },
 })
@@ -28,8 +38,6 @@ export class AreaRow {
   readonly isOpen = input(false);
   /** What is wrong with the area. */
   readonly error = input<string>();
-  /** The `datalist` with names to suggest for the area. */
-  readonly suggestionsId = input<string>();
   readonly toggled = output();
   /** Only what the user changed. */
   readonly changed = output<Partial<AreaWithRecipe>>();
