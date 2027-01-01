@@ -36,7 +36,8 @@ export class PaintSearch {
       page: await this.adapter.search(text, offset),
     }),
   });
-  readonly isLoading = this.answer.isLoading;
+  /** The server has not answered the search yet; false while only more paints are missing. */
+  readonly isLoadingFirst = computed(() => this.answer.isLoading() && this.request()?.offset === 0);
   readonly hasFailed = computed(() => this.answer.error() !== undefined && this.request()?.offset === 0);
   /** The paints already listed stay; scrolling on asks for the others again. */
   readonly haveMoreFailed = computed(() => this.answer.error() !== undefined && !this.hasFailed());
@@ -71,7 +72,7 @@ export class PaintSearch {
   takeInMore(): void {
     const page = this.page();
 
-    if (!this.isLoading() && page !== undefined && page.paints.length < page.total) {
+    if (!this.answer.isLoading() && page !== undefined && page.paints.length < page.total) {
       this.request.update((request) => request && { ...request, offset: page.paints.length });
     }
   }

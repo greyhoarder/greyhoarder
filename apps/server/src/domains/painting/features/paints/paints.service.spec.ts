@@ -93,7 +93,7 @@ describe('Paints service', () => {
     const { painting } = fakePaintsOfAnna();
     const service = new PaintsService(painting, fakeCatalog([baseColor(1), baseColor(2)]));
 
-    const found = await service.search('anna', '', 0);
+    const found = await service.search('anna', 'rust', 0);
 
     expect(found.paints).toEqual([RUST, baseColor(1), baseColor(2)]);
     expect(found.total).toBe(3);
@@ -104,8 +104,8 @@ describe('Paints service', () => {
     const catalogPaints = Array.from({ length: 60 }, (_, index) => baseColor(index));
     const service = new PaintsService(painting, fakeCatalog(catalogPaints));
 
-    const first = await service.search('anna', '', 0);
-    const second = await service.search('anna', '', first.paints.length);
+    const first = await service.search('anna', 'rust', 0);
+    const second = await service.search('anna', 'rust', first.paints.length);
 
     expect(first.paints).toHaveLength(50);
     expect([...first.paints, ...second.paints]).toEqual([RUST, ...catalogPaints]);

@@ -219,6 +219,37 @@ describe('Paint picker', () => {
     expect(results()).toHaveLength(50);
   });
 
+  it('lets the user create a paint while more paints are loading', async () => {
+    const paints = Array.from({ length: 60 }, (_, index) => ({ ...GOLD_YELLOW, id: `yellow-${index}` }));
+
+    const { all, searched } = await searchFor('yellow', (text, offset) =>
+      offset === 0 ? searchIn(paints)(text, offset) : new Promise(() => undefined),
+    );
+
+    // The picker is not stable until the missing answer arrives, so it is rendered by hand.
+    all('paint-list')[0]?.dispatchEvent(new Event('scroll'));
+    await vi.waitFor(() => expect(searched).toHaveBeenCalledWith('yellow', 50));
+    TestBed.tick();
+    all('paint-create')[0]?.click();
+    TestBed.tick();
+
+    expect(all('paint-create-form')).toHaveLength(1);
+  });
+
+  it('tells screen readers no number of paints when the search fails', async () => {
+    const { all, type } = await searchFor('green', (text, offset) =>
+      text === 'green' ? searchIn(PAINTS)(text, offset) : Promise.reject(new Error('offline')),
+    );
+
+    const count = () => all('paint-count')[0]?.textContent.trim();
+    const before = count();
+
+    await type('gold');
+
+    expect(before).toBe('2 paints');
+    expect(count()).toBe('');
+  });
+
   it('starts at the top of the list with another search', async () => {
     const { all, type } = await searchFor('green');
     const list = all('paint-list')[0] as HTMLElement;

@@ -101,7 +101,7 @@
         Can't load more paints right now. Try again in a moment.
       </p>
     }
-  } @else if (!search.isLoading()) {
+  } @else if (!search.isLoadingFirst()) {
     <p class="py-4 text-center text-muted-foreground" data-testid="paint-none-found">
       No paints match "{{ search.query().trim() }}".
     </p>
@@ -109,7 +109,7 @@
 }
 
 <p class="sr-only" role="status" data-testid="paint-count">
-  @if (search.page(); as found) {
+  @if (!search.hasFailed() && search.page(); as found) {
     {{ found.total }} {{ found.total === 1 ? 'paint' : 'paints' }}
   }
 </p>
@@ -122,7 +122,7 @@
         type="button"
         class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-dashed border-muted-foreground bg-muted px-3 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         data-testid="paint-create"
-        [disabled]="search.isLoading()"
+        [disabled]="search.isLoadingFirst()"
         [attr.aria-expanded]="isCreating()"
         (click)="isCreating.set(!isCreating())"
       >

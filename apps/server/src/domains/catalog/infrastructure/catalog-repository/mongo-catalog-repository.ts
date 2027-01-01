@@ -42,7 +42,7 @@ function escapeRegExp(text: string): string {
 /** What `distinct` finds in string fields, parsed at the boundary. */
 const distinctStringsSchema = z.array(z.string());
 
-/** The latest paints that have every word somewhere. */
+/** The latest paints that have every word somewhere; there is at least one. */
 function paintsWith(words: readonly string[]) {
   const hasEveryWord = words.map((word) => {
     const pattern = new RegExp(escapeRegExp(word), 'i');
@@ -50,7 +50,7 @@ function paintsWith(words: readonly string[]) {
     return { $or: [{ name: pattern }, { brand: pattern }, { range: pattern }, { kind: pattern }, { code: pattern }] };
   });
 
-  return { ...LATEST, isRemoved: false, ...(words.length > 0 && { $and: hasEveryWord }) };
+  return { ...LATEST, isRemoved: false, $and: hasEveryWord };
 }
 
 /** MongoDB adapter for the catalog ports: the import's repository and the read-only kit and paint queries. */

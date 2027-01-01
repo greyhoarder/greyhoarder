@@ -247,7 +247,6 @@ export class SchemeFormPage implements AsksBeforeLeaving {
     }
   }
 
-  /** The names no area of the scheme has yet. */
   private async send(): Promise<Scheme> {
     const id = this.id();
 

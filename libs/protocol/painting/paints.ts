@@ -6,7 +6,7 @@ const paintKindSchema = z.enum(paintKinds);
 /** Searching the user's own paints and those of the catalog. */
 export const paintSearchRequestSchema = z.object({
   /** Words that all have to be in the name, brand, range, kind or product code. */
-  search: z.string().trim().max(100).default(''),
+  search: z.string().trim().min(1).max(100),
   /** How many of the found paints come before the first one of the answer. */
   offset: z.coerce.number<string | number>().int().nonnegative().default(0),
 });

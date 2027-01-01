@@ -9,7 +9,7 @@ export abstract class CatalogPaintQueries {
 
   /**
    * The latest paints that are not removed and have every word in their name, brand,
-   * range, kind or product code, ignoring case; sorted by brand, range and name.
+   * range, kind or product code, ignoring case; at least one word. Sorted by brand, range and name.
    */
   abstract searchPaints(words: readonly string[], section: CatalogPaintSection): Promise<CatalogPaintPage>;
 }

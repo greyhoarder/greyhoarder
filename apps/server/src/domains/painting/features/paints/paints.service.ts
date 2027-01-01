@@ -19,7 +19,7 @@ export class PaintsService {
 
   /** The page of the paints found that starts after the offset: the user's own first, then those of the catalog. */
   async search(ownerId: string, text: string, offset: number): Promise<PaintPage> {
-    const words = text.split(/\s+/).filter((word) => word !== '');
+    const words = text.split(/\s+/);
     const own = searchOwnPaints(await this.painting.findOwnPaints(ownerId), words);
     const ownPaints = own.slice(offset, offset + PAGE_SIZE);
 

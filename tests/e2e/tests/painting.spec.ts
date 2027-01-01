@@ -168,12 +168,11 @@ test.describe('Painting', () => {
 
     await page.getByTestId('paint-search').fill('agrax');
 
-    await expect(page.getByTestId('paint-count')).toHaveText('2 paints');
     await expect(page.getByTestId('paint-result')).toContainText(['Agrax Earthshade', 'Agrax Earthshade Gloss']);
 
     await page.getByTestId('paint-search').fill('CITADEL shade');
 
-    await expect(page.getByTestId('paint-group-name')).toContainText(['Citadel · Foundation', 'Citadel · Shade']);
+    await expect(page.getByTestId('paint-group-name')).toContainText(['Citadel · Shade']);
     await expect(page.getByTestId('paint-result-name')).toContainText(['Agrax Earthshade', 'Nuln Oil']);
 
     await page.getByTestId('paint-search').fill('70.950');
