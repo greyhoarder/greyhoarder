@@ -1,6 +1,7 @@
 ---
 name: commit-auto
 description: Stage and commit the current changes in greyhoarder with Conventional Commits messages, after showing an overview and getting the user's confirmation. Use when the user asks to commit their changes ("commit-auto", "committe das", "commit the changes").
+model: haiku
 ---
 
 # Commit auto
