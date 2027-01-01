@@ -137,9 +137,11 @@
               </button>
             </div>
           </div>
-          @if (isOpen) {
+          @if (isOpen || unsettledKeys().includes(item.key)) {
             <app-step-editor
               class="border-t p-4 sm:p-5"
+              [hidden]="!isOpen"
+              [key]="item.key"
               [step]="step"
               [number]="$index + 1"
               [isPaintMissing]="stepsWithoutPaint().includes(item)"

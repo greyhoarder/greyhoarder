@@ -60,9 +60,15 @@ export class PaintPicker {
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly ownPaintForm = viewChild(OwnPaintForm);
 
+  protected readonly isSaving = computed(() => this.ownPaintForm()?.isSaving() ?? false);
+  /** An own paint is being saved or could not be saved; its outcome is lost when this picker goes. */
+  readonly hasUnsettledPaint = computed(() => this.isSaving() || (this.ownPaintForm()?.hasSaveFailed() ?? false));
+
   protected readonly kindLabels = PAINT_KIND_LABELS;
   /** The fields for a paint the catalog does not have. */
   protected readonly isCreating = signal(false);
+  /** What was typed as the name of a new paint; typing on does not rename one that is being created. */
+  protected readonly newName = signal('');
   /** The own paint whose fields are unfolded. */
   protected readonly changedPaint = signal<Paint | undefined>(undefined);
   /** By range; only the paint being changed as long as its fields are unfolded, so they need no scrolling. */
@@ -86,11 +92,19 @@ export class PaintPicker {
 
   protected type(text: string): void {
     this.search.query.set(text);
-    this.discardChange();
     this.scrollToStart();
 
-    if (text.trim() === '') {
-      this.isCreating.set(false);
+    if (!(this.isCreating() && this.isSaving())) {
+      this.newName.set(text.trim());
+    }
+
+    // The fields stay while they are saved, as the step still needs the outcome.
+    if (!this.isSaving()) {
+      this.changedPaint.set(undefined);
+
+      if (text.trim() === '') {
+        this.isCreating.set(false);
+      }
     }
   }
 
@@ -112,21 +126,13 @@ export class PaintPicker {
   /** Hands the paint over and ends the search. */
   protected choose(paint: Paint): void {
     this.type('');
+    this.isCreating.set(false);
     this.chosen.emit(paint);
   }
 
   protected toggleChanging(paint: Paint): void {
-    if (this.changedPaint()) {
-      this.discardChange();
-    } else {
-      this.changedPaint.set(paint);
-    }
-  }
-
-  /** Folds the fields of the own paint up, but not while they are saved: the steps still need the outcome. */
-  private discardChange(): void {
-    if (!this.ownPaintForm()?.isSaving()) {
-      this.changedPaint.set(undefined);
+    if (!this.isSaving()) {
+      this.changedPaint.update((changed) => (changed ? undefined : paint));
     }
   }
 

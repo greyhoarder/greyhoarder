@@ -160,7 +160,13 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
   private readonly upButtons = viewChildren('upButton', { read: ElementRef<HTMLButtonElement> });
   private readonly downButtons = viewChildren('downButton', { read: ElementRef<HTMLButtonElement> });
-  private readonly editor = viewChild(StepEditor);
+  private readonly editors = viewChildren(StepEditor);
+  /** The steps whose editor stays when they are folded, hidden, until their own paint is saved. */
+  protected readonly unsettledKeys = computed(() =>
+    this.editors()
+      .filter((editor) => editor.hasUnsettledPaint())
+      .map((editor) => editor.key()),
+  );
 
   /** The steps up to this one, whose paints its surface shows. */
   protected stepsUpTo(index: number): StepDraft[] {
@@ -318,7 +324,11 @@ export class RecipeFormPage implements AsksBeforeLeaving {
     }
 
     this.openKey.set(this.stepsWithoutPaint()[0]?.key);
-    this.afterRender(() => this.editor()?.focusPaintSearch());
+    this.afterRender(() =>
+      this.editors()
+        .find((editor) => editor.key() === this.openKey())
+        ?.focusPaintSearch(),
+    );
   }
 
   private startingDraft(): FormContent {

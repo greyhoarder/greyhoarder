@@ -250,17 +250,61 @@ describe('Recipe form', () => {
       expect(second).toContain('Orange rust');
     });
 
-    it('shows a changed own paint in the step when the user searches on while it is saved', async () => {
-      const { click, enter, paints, stepTexts } = await openOwnPaint();
+    /** The form while the server has not answered yet that it saved the own paint as "Orange rust". */
+    async function startSavingOwnPaint() {
+      const form = await openOwnPaint();
       let finishSaving: () => void = () => undefined;
-      paints.update.mockImplementation((paint) => new Promise((resolve) => (finishSaving = () => resolve(paint))));
+      form.paints.update.mockImplementation((paint) => new Promise((resolve) => (finishSaving = () => resolve(paint))));
+      await form.enter('own-paint-name', 'Orange rust');
+      await form.click('own-paint-submit');
 
-      await enter('own-paint-name', 'Orange rust');
-      await click('own-paint-submit');
+      return { ...form, finishSaving: () => finishSaving() };
+    }
+
+    it('shows a changed own paint in the step when the user searches on while it is saved', async () => {
+      const { enter, finishSaving, stepTexts } = await startSavingOwnPaint();
+
       await enter('paint-search', 'gold');
       finishSaving();
 
       await vi.waitFor(() => expect(stepTexts()[0]).toContain('Orange rust'));
+    });
+
+    it('shows a changed own paint in the step when the step is folded while it is saved', async () => {
+      const { all, click, finishSaving, stepTexts } = await startSavingOwnPaint();
+
+      await click('recipe-form-step-toggle');
+      const isOpen = all('recipe-form-step-toggle')[0]?.getAttribute('aria-expanded');
+      finishSaving();
+
+      await vi.waitFor(() => expect(stepTexts()[0]).toContain('Orange rust'));
+      expect(isOpen).toBe('false');
+    });
+
+    it('drops the unsaved changes of an own paint when the user searches on', async () => {
+      const { all, click, enter, paints, stepTexts } = await openOwnPaint();
+
+      await enter('own-paint-name', 'Orange rust');
+      await enter('paint-search', "grandpa's");
+      const formsAfterSearching = all('paint-edit-form');
+      await click('paint-edit');
+
+      expect(formsAfterSearching).toHaveLength(0);
+      expect((all('own-paint-name')[0] as HTMLInputElement).value).toBe("Grandpa's rust");
+      expect(stepTexts()[0]).toContain("Grandpa's rust");
+      expect(paints.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps an own paint as it was when the user cancels changing it', async () => {
+      const { all, click, enter, paints, stepTexts } = await openOwnPaint();
+
+      await enter('own-paint-name', 'Orange rust');
+      await click('own-paint-cancel');
+
+      expect(all('paint-edit-form')).toHaveLength(0);
+      expect(all('paint-result')[0]?.textContent).toContain("Grandpa's rust");
+      expect(stepTexts()[0]).toContain("Grandpa's rust");
+      expect(paints.update).not.toHaveBeenCalled();
     });
 
     it('deletes an own paint only after the user confirmed it', async () => {

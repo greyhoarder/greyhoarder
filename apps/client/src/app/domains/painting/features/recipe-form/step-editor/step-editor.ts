@@ -30,7 +30,7 @@ import { PaintPicker } from '../paint-picker/paint-picker';
 /** Tells the fields of several editors apart. */
 let nextId = 0;
 
-/** The unfolded step of the recipe form: technique, paint, mix and note. */
+/** What a step of the recipe form unfolds to: technique, paint, mix and note. */
 @Component({
   selector: 'app-step-editor',
   imports: [NgIcon, HlmButton, PaintPicker, PaintSwatch, StepSurface],
@@ -41,6 +41,8 @@ let nextId = 0;
 export class StepEditor {
   private readonly injector = inject(Injector);
 
+  /** Tells the editors of several steps apart, also while steps are moved. */
+  readonly key = input.required<number>();
   readonly step = input.required<StepDraft>();
   /** Its place in the recipe, from 1. */
   readonly number = input.required<number>();
@@ -55,6 +57,8 @@ export class StepEditor {
   readonly paintDeleted = output<string>();
 
   private readonly picker = viewChild.required(PaintPicker);
+  /** An own paint is being saved or could not be saved; its outcome is lost when this editor goes. */
+  readonly hasUnsettledPaint = computed(() => this.picker().hasUnsettledPaint());
   /** The names of the step's own paint and of the one mixed in. */
   private readonly chips = viewChildren<ElementRef<HTMLElement>>('chip');
   private readonly tiles = viewChildren<ElementRef<HTMLButtonElement>>('tile');

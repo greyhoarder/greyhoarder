@@ -114,7 +114,7 @@
   }
 </p>
 
-@if (search.isSearching() && !changedPaint()) {
+@if ((search.isSearching() || isCreating()) && !changedPaint()) {
   <div class="flex flex-col gap-2">
     <span class="text-sm text-muted-foreground">New paint</span>
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -122,12 +122,12 @@
         type="button"
         class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-dashed border-muted-foreground bg-muted px-3 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         data-testid="paint-create"
-        [disabled]="search.isLoadingFirst()"
+        [disabled]="search.isLoadingFirst() || isSaving()"
         [attr.aria-expanded]="isCreating()"
         (click)="isCreating.set(!isCreating())"
       >
         <ng-icon name="lucidePlus" size="14" class="shrink-0" />
-        <span class="truncate">Create “{{ search.query().trim() }}”</span>
+        <span class="truncate">Create “{{ newName() }}”</span>
       </button>
       <span class="text-sm text-muted-foreground">Becomes a paint of your own.</span>
     </div>
@@ -135,7 +135,7 @@
       <app-own-paint-form
         class="pt-2"
         data-testid="paint-create-form"
-        [suggestedName]="search.query().trim()"
+        [suggestedName]="newName()"
         (saved)="choose($event)"
       />
     }

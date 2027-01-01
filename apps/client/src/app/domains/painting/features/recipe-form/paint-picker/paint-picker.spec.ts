@@ -147,6 +147,22 @@ describe('Paint picker', () => {
     expect(all('paint-create-form')).toHaveLength(0);
   });
 
+  it('takes a created paint for the step when the search is emptied while it is saved', async () => {
+    let finishSaving: () => void = () => undefined;
+
+    const add: HttpPaintsAdapter['add'] = (content) =>
+      new Promise((resolve) => (finishSaving = () => resolve({ ...content, id: 'rust' })));
+
+    const { chosen, click, type } = await searchFor("Grandpa's rust", searchIn(PAINTS), add);
+
+    await click('paint-create');
+    await click('own-paint-submit');
+    await type('');
+    finishSaving();
+
+    await vi.waitFor(() => expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ name: "Grandpa's rust" })));
+  });
+
   it('lets the user create a paint only once the search has answered', async () => {
     let answer: (page: PaintPage) => void = () => undefined;
     const search = () => new Promise<PaintPage>((resolve) => (answer = resolve));

@@ -45,7 +45,7 @@ export class OwnPaintForm {
   private readonly isChecked = signal(false);
   protected readonly isNameMissing = computed(() => this.isChecked() && this.name().trim() === '');
   readonly isSaving = signal(false);
-  protected readonly hasSaveFailed = signal(false);
+  readonly hasSaveFailed = signal(false);
 
   private readonly nameField = viewChild.required<ElementRef<HTMLInputElement>>('nameField');
 
