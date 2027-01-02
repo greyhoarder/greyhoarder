@@ -121,4 +121,21 @@ test.describe('Hoard', () => {
 
     await expect(page.getByTestId('hoard-box')).toHaveCount(1);
   });
+
+  test('opens adding minis from the hoard', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/hoard`);
+
+    await page.getByTestId('hoard-add-minis').click();
+
+    await expect(page.getByTestId('add-minis-search')).toBeVisible();
+  });
+
+  test('opens adding custom minis from the menu of the hoard', async ({ page, signedIn }) => {
+    await page.goto(`${signedIn.url}/hoard`);
+    await page.getByTestId('hoard-add-menu').click();
+
+    await page.getByTestId('hoard-add-custom').click();
+
+    await expect(page.getByTestId('add-custom-submit')).toBeVisible();
+  });
 });

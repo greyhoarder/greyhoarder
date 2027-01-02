@@ -14,7 +14,6 @@
       class="h-10 px-4 text-sm font-semibold"
       routerLink="/painting/recipes/new"
       data-testid="painting-new-recipe"
-      [variant]="isOnSchemes() ? 'outline' : 'default'"
     >
       <ng-icon name="lucidePlus" size="16" />
       New recipe
@@ -24,7 +23,7 @@
       class="h-10 px-4 text-sm font-semibold"
       routerLink="/painting/schemes/new"
       data-testid="painting-new-scheme"
-      [variant]="isOnSchemes() ? 'default' : 'outline'"
+      variant="outline"
     >
       <ng-icon name="lucidePlus" size="16" />
       New scheme

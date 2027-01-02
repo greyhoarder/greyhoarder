@@ -21,8 +21,8 @@ Inside the [shell](shell.md), one content column over the full width beside
 the sidebar, from top to bottom:
 
 1. Header: title and summary on the left; on the right "New recipe" and
-   "New scheme" side by side on both tabs. The button of the open tab is
-   the primary one, the other is outline.
+   "New scheme" side by side, the same on both tabs: "New recipe" is the
+   primary one, "New scheme" is outline.
 2. Tab bar over the full width with a bottom border, as on the
    [hoard](hoard.md#layout): "Recipes" and "Schemes" as links to their
    routes, with their counts as badges, the active one underlined in gold.

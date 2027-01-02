@@ -136,26 +136,18 @@ describe('Hoard layout', () => {
   const menuItems = (menu: HTMLElement | null): (string | null)[] =>
     [...(menu?.querySelectorAll('[role="menuitem"]') ?? [])].map((item) => item.getAttribute('data-testid'));
 
-  const primaryAction = (): HTMLElement | null =>
-    (fixture.nativeElement as HTMLElement).querySelector('header a[hlmBtn]');
+  const addButtons = (): (string | undefined)[] =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('header a[hlmBtn]')].map((button) =>
+      button.textContent?.trim(),
+    );
 
-  it('offers adding minis first on the Minis tab', async () => {
+  it('offers adding boxes and minis, and sprues and custom minis in the menu', async () => {
     await showHoard({ boxes: BOXES, minis: MINIS });
 
     const menu = await openAddMenu();
 
-    expect(primaryAction()?.textContent?.trim()).toBe('Add minis');
-    expect(menuItems(menu)).toEqual(['hoard-add-boxes', 'hoard-add-sprues', 'hoard-add-custom']);
-  });
-
-  it('offers adding boxes first on the Boxes tab', async () => {
-    vi.spyOn(Router.prototype, 'url', 'get').mockReturnValue('/hoard/boxes');
-    await showHoard({ boxes: BOXES, minis: MINIS });
-
-    const menu = await openAddMenu();
-
-    expect(primaryAction()?.textContent?.trim()).toBe('Add boxes');
-    expect(menuItems(menu)).toEqual(['hoard-add-sprues', 'hoard-add-minis', 'hoard-add-custom']);
+    expect(addButtons()).toEqual(['Add boxes', 'Add minis']);
+    expect(menuItems(menu)).toEqual(['hoard-add-sprues', 'hoard-add-custom']);
   });
 
   it('leads to adding sprues', async () => {

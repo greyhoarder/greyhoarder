@@ -9,16 +9,21 @@
       </p>
     }
   </div>
-  <!-- The way into the hoard that fits the open tab as a button, the others in a menu. -->
+  <!-- The common ways into the hoard as buttons, the others in a menu; the same on both tabs. -->
   <div class="flex flex-wrap gap-3">
+    <a hlmBtn class="h-10 px-4 text-sm font-semibold" routerLink="/hoard/add/box" data-testid="hoard-add-boxes">
+      <ng-icon name="lucidePlus" size="16" />
+      Add boxes
+    </a>
     <a
       hlmBtn
+      variant="outline"
       class="h-10 px-4 text-sm font-semibold"
-      [routerLink]="primaryAdd().link"
-      [attr.data-testid]="primaryAdd().testId"
+      routerLink="/hoard/add/minis"
+      data-testid="hoard-add-minis"
     >
       <ng-icon name="lucidePlus" size="16" />
-      {{ primaryAdd().label }}
+      Add minis
     </a>
     <hlm-popover align="end" sideOffset="6">
       <button
@@ -34,7 +39,7 @@
         <ng-icon name="lucideChevronDown" size="16" />
       </button>
       <ul hlmPopoverContent class="w-48 gap-0 p-1" role="menu" aria-label="Add" *hlmPopoverPortal="let menu">
-        @for (item of addItems(); track item.testId; let first = $first) {
+        @for (item of moreAdditions; track item.testId; let first = $first) {
           <li role="none">
             <a
               role="menuitem"

@@ -22,11 +22,10 @@ what was bought: each box with its progress, date and tags.
 Inside the [shell](shell.md), one content column over the full width beside
 the sidebar, from top to bottom:
 
-1. Header: title and summary on the left; on the right the primary action
-   of the open tab, "Add minis" on Minis and "Add boxes" on Boxes, and
-   "Add…" (outline, with a chevron down), which opens a menu with the ways
-   into the hoard the tab does not show as its button: "Add boxes", "Add
-   sprues", "Add minis" or "Add custom".
+1. Header: title and summary on the left; on the right, the same on
+   both tabs, the primary action "Add boxes", "Add minis" (outline) and
+   "Add…" (outline, with a chevron down), which opens a menu with the
+   other ways into the hoard: "Add sprues" and "Add custom".
 2. Tab bar over the full width with a bottom border: the tabs "Minis" and
    "Boxes" as links to their routes, with their counts as badges, the
    active one underlined in gold; switching tabs keeps search, filters and
@@ -111,8 +110,8 @@ summary line.
 | Browser tab title | Hoard · Greyhoarder |
 | Title | Hoard |
 | Summary | {minis} minis from {boxes} boxes · {painted} painted |
-| Add buttons | Add minis (Minis tab) · Add boxes (Boxes tab) · Add… |
-| Add menu | Minis tab: Add boxes · Add sprues · Add custom; Boxes tab: Add sprues · Add minis · Add custom |
+| Add buttons | Add boxes · Add minis · Add… |
+| Add menu | Add sprues · Add custom |
 | Tabs | Minis {count} · Boxes {count}; while a search or filter narrows the list: Minis {shown} of {all} |
 | View switch (accessible names) | Cards / Table |
 | Search placeholder | Search name, part or box |
@@ -295,11 +294,10 @@ summary line.
   tag filter when it carries any of the ticked tags.
 - Until the hoard comes from the server, the screen shows placeholder rows
   and boxes.
-- "Add boxes" opens [Add box](add-box.md). "Add…" opens its menu with the
-  ways the tab does not offer as its button:
-  "Add sprues" opens [Add box](add-box.md) for sprues
-  (`/hoard/add/sprues`), "Add minis" opens [Add minis](add-minis.md) and
-  "Add custom" opens [Add custom](add-custom.md).
+- "Add boxes" opens [Add box](add-box.md) and "Add minis" opens
+  [Add minis](add-minis.md). In the menu of "Add…", "Add sprues" opens
+  [Add box](add-box.md) for sprues (`/hoard/add/sprues`) and "Add custom"
+  opens [Add custom](add-custom.md).
 - The kind icon stands before a box's kit line in muted text: the box icon
   for a box, four squares with one corner lifted out for sprues
   ([domain](../domains/hoard.md#boxes-and-kits)); its accessible name is
