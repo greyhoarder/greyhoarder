@@ -23,7 +23,7 @@ to bottom in the sidebar:
 3. Settings and "Sign out", pushed to the bottom, in the style of the
    entries.
 4. Below a border: the button that collapses or expands the sidebar, an
-   icon only, on the right.
+   icon only, in the middle; collapsed, that is the axis of the icons.
 5. The user row, a link to [Profile](profile.md): the user's picture, or
    the first letter of their name; the display name, or else the username;
    and the role.
