@@ -8,11 +8,9 @@ import {
   lucideCircleAlert,
   lucideDroplet,
   lucideHouse,
-  lucideLock,
   lucideLogOut,
   lucidePanelLeftClose,
   lucidePanelLeftOpen,
-  lucideShield,
   lucideSlidersHorizontal,
   lucideX,
 } from '@ng-icons/lucide';
@@ -27,8 +25,7 @@ import { Logo } from '../shared/ui/logo/logo';
 interface NavigationEntry {
   readonly label: string;
   readonly icon: string;
-  /** Without a link, the entry is shown disabled until its screen exists. */
-  readonly link?: string;
+  readonly link: string;
 }
 
 const MAIN_ENTRIES: readonly NavigationEntry[] = [
@@ -36,7 +33,6 @@ const MAIN_ENTRIES: readonly NavigationEntry[] = [
   { label: 'Hoard', icon: 'lucideBox', link: '/hoard' },
   { label: 'Workbench', icon: 'lucideBrush', link: '/workbench' },
   { label: 'Painting', icon: 'lucideDroplet', link: '/painting' },
-  { label: 'Armies', icon: 'lucideShield' },
 ];
 
 const SETTINGS_ENTRY: NavigationEntry = { label: 'Settings', icon: 'lucideSlidersHorizontal', link: '/settings' };
@@ -52,11 +48,9 @@ const SETTINGS_ENTRY: NavigationEntry = { label: 'Settings', icon: 'lucideSlider
       lucideCircleAlert,
       lucideDroplet,
       lucideHouse,
-      lucideLock,
       lucideLogOut,
       lucidePanelLeftClose,
       lucidePanelLeftOpen,
-      lucideShield,
       lucideSlidersHorizontal,
       lucideX,
     }),

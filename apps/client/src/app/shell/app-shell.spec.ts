@@ -182,17 +182,4 @@ describe('Shell', () => {
     expect(painting?.tagName).toBe('A');
     expect(painting?.getAttribute('href')).toBe('/painting');
   });
-
-  it('marks entries whose screen does not exist yet as not available', () => {
-    const [armies, hoard] = ['shell-nav-armies', 'shell-nav-hoard'].map((testId) =>
-      shell.querySelector<HTMLElement>(`[data-testid="${testId}"]`),
-    );
-
-    expect(armies?.tagName).not.toBe('A');
-    expect(armies?.getAttribute('aria-disabled')).toBe('true');
-    expect(armies?.textContent).toContain('not available yet');
-    expect(armies?.querySelector('[data-testid="shell-nav-lock"]')).not.toBeNull();
-    expect(hoard?.tagName).toBe('A');
-    expect(hoard?.querySelector('[data-testid="shell-nav-lock"]')).toBeNull();
-  });
 });

@@ -11,8 +11,8 @@ Compose stack (server, MongoDB, Redis) on the user's own hardware, shared by
 a household with local accounts.
 
 **Current scope:** boxes, the minis they contain, per-mini hobby status, and
-painting recipes and schemes. Army lists and rules data come later and must
-not shape the core data model prematurely.
+painting recipes and schemes. Army lists and rules data are out of scope for
+good: the rules data of the games may not be used for legal reasons (DMCA).
 
 ## Architecture
 

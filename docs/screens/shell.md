@@ -24,8 +24,7 @@ to bottom in the sidebar:
 3. Settings and "Sign out", pushed to the bottom, in the style of the
    entries.
 4. Below a border: the button that collapses or expands the sidebar, an
-   icon only, on the right, in line with the locks of the entries;
-   collapsed, on the axis of the icons.
+   icon only, on the right; collapsed, on the axis of the icons.
 5. The user row, a link to [Profile](profile.md): the user's picture, or
    the first letter of their name; the display name, or else the username;
    and the role.
@@ -51,7 +50,7 @@ row. It cannot be collapsed there.
 
 | Element | Text or content |
 |---------|-----------------|
-| Main entries | Dashboard, Hoard, Workbench, Painting, Armies |
+| Main entries | Dashboard, Hoard, Workbench, Painting |
 | Bottom entry | Settings |
 | Role | Admin / Member |
 | Sign-out entry | Sign out |
@@ -67,14 +66,13 @@ Each entry has an outline icon before its label.
 | State | When | What the user sees |
 |-------|------|--------------------|
 | Current entry | Its page is open | Entry on the accent background, icon in gold |
-| Not available yet | The entry's screen does not exist | Entry dimmed with a small lock after its label (collapsed: on the corner of its icon), not a link; its tooltip and screen readers say "{label}: not available yet" (currently only Armies) |
 | Collapsed | Collapse button pressed (wide screens only) | Only icons; each entry shows its label as a tooltip; the sidebar stays collapsed until it is expanded or the page is reloaded |
 | Something not saved | Saving failed after the user had left the page | A save-failed bar above the page they are on, announced to screen readers, until they dismiss it or sign out; several failures each have their own |
 | Signed out | "Sign out" pressed | The session ends and the user is taken to the [login](login.md). A page with something unsaved asks first; when the user stays, they stay signed in |
 
 ## Behavior
 
-- The entries are a fixed list in the shell; an entry becomes a link once
+- The entries are a fixed list in the shell; an area gets its entry once
   its screen exists.
 - The current entry is marked for screen readers (`aria-current="page"`).
 - The reasons of the save-failed bar are those of every screen: {reason}
@@ -94,4 +92,3 @@ the save-failed bars.
 - Whether the sidebar opens as a drawer on narrow screens instead of the
   bar.
 - Whether the collapsed state is remembered across reloads.
-- Whether Armies stays in the list before it is in scope.

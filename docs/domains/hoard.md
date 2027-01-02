@@ -290,8 +290,8 @@ Filtering by faction depends on what the list is for:
 
 ## Not part of this domain
 
-- Rules data, datasheets, points and army lists. They may later refer to
-  minis; the hoard never refers to them.
+- Rules data, datasheets, points and army lists: they are not part of
+  Greyhoarder.
 - The community kit catalog; it belongs to the [catalog](catalog.md)
   domain. Users' own kits stay in the hoard.
 - Spare parts and leftover sprues.

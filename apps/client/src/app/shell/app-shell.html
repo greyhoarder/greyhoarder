@@ -1,48 +1,15 @@
 <ng-template #entry let-entry>
-  @if (entry.link) {
-    <a
-      [routerLink]="entry.link"
-      [attr.data-testid]="'shell-nav-' + entry.label.toLowerCase()"
-      [attr.title]="collapsed() ? entry.label : null"
-      routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground [&_ng-icon]:text-primary"
-      ariaCurrentWhenActive="page"
-      class="flex shrink-0 items-center gap-3 rounded-lg px-3.75 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-    >
-      <ng-icon [name]="entry.icon" size="18" class="shrink-0" />
-      <span class="transition-opacity duration-200" [class.md:opacity-0]="collapsed()">{{ entry.label }}</span>
-    </a>
-  } @else {
-    <span
-      aria-disabled="true"
-      [attr.title]="entry.label + ': not available yet'"
-      [attr.data-testid]="'shell-nav-' + entry.label.toLowerCase()"
-      class="flex shrink-0 cursor-not-allowed items-center gap-3 rounded-lg px-3.75 py-2 text-sm whitespace-nowrap text-muted-foreground/60"
-    >
-      <span class="relative shrink-0">
-        <ng-icon [name]="entry.icon" size="18" class="block" />
-        <!-- Collapsed, the lock sits on the icon's corner instead of after the label. -->
-        @if (collapsed()) {
-          <ng-icon
-            name="lucideLock"
-            size="10"
-            class="absolute -right-1.5 -bottom-1 hidden rounded-full bg-sidebar md:block"
-            aria-hidden="true"
-          />
-        }
-      </span>
-      <span class="flex-1 transition-opacity duration-200" [class.md:opacity-0]="collapsed()"
-        >{{ entry.label }}<span class="sr-only">: not available yet</span></span
-      >
-      <ng-icon
-        name="lucideLock"
-        size="14"
-        class="shrink-0 transition-opacity duration-200"
-        [class.md:opacity-0]="collapsed()"
-        aria-hidden="true"
-        data-testid="shell-nav-lock"
-      />
-    </span>
-  }
+  <a
+    [routerLink]="entry.link"
+    [attr.data-testid]="'shell-nav-' + entry.label.toLowerCase()"
+    [attr.title]="collapsed() ? entry.label : null"
+    routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground [&_ng-icon]:text-primary"
+    ariaCurrentWhenActive="page"
+    class="flex shrink-0 items-center gap-3 rounded-lg px-3.75 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+  >
+    <ng-icon [name]="entry.icon" size="18" class="shrink-0" />
+    <span class="transition-opacity duration-200" [class.md:opacity-0]="collapsed()">{{ entry.label }}</span>
+  </a>
 </ng-template>
 
 <aside
@@ -55,8 +22,7 @@
     [class.md:[&_span]:opacity-0]="collapsed()"
   />
 
-  <!-- `relative` keeps the entries' screen reader texts inside the scrolling row, so they don't widen the page. -->
-  <nav aria-label="Main" class="relative flex gap-1 overflow-x-auto md:flex-1 md:flex-col md:overflow-visible">
+  <nav aria-label="Main" class="flex gap-1 overflow-x-auto md:flex-1 md:flex-col md:overflow-visible">
     @for (item of mainEntries; track item.label) {
       <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item }" />
     }
@@ -77,11 +43,10 @@
   </nav>
 
   <div class="flex flex-col gap-2 md:border-t md:border-sidebar-border md:pt-2">
-    <!-- Its icon stands below the locks of the entries; collapsed, on the axis of their icons. -->
+    <!-- On the right; collapsed, its icon stands on the axis of the entries' icons. -->
     <button
       type="button"
-      class="hidden size-9 cursor-pointer items-center justify-center self-end rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:inline-flex"
-      [class]="collapsed() ? 'mr-1.25' : 'mr-1'"
+      class="mr-1.25 hidden size-9 cursor-pointer items-center justify-center self-end rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:inline-flex"
       [attr.aria-label]="collapsed() ? 'Expand navigation' : 'Collapse navigation'"
       [attr.aria-expanded]="!collapsed()"
       data-testid="shell-collapse"
