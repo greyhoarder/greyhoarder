@@ -68,7 +68,7 @@ the plates, an edge highlight on their edges.
 | Recipe | The recipe was loaded | The layout above |
 | Not found | No recipe of the user has this ID | The back link and the not-found message in a dashed box |
 | Load failed | The server does not answer | The back link and the load-failed message |
-| Deleting | The delete button pressed | The delete dialog; its button shows the busy stripes until the server answers; when it does not, nothing is deleted and the delete-failed message appears in the dialog |
+| Deleting | The delete button pressed | The delete dialog; its button shows the busy stripes and "Deleting…" until the server answers; when it does not, nothing is deleted and the delete-failed message appears in the dialog |
 
 ## Behavior
 

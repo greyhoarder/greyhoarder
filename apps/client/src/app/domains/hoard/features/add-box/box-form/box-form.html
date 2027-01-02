@@ -130,7 +130,7 @@
       [attr.aria-busy]="isAdding()"
       (click)="submit()"
     >
-      {{ addLabel() }}
+      {{ isAdding() ? 'Adding…' : addLabel() }}
     </button>
   </div>
 </div>

@@ -37,7 +37,11 @@
         [attr.data-testid]="screen() + '-delete-confirm'"
         (click)="confirmed.emit()"
       >
-        {{ count() === 1 ? 'Delete mini' : 'Delete ' + count() + ' minis' }}
+        @if (isDeleting()) {
+          Deleting…
+        } @else {
+          {{ count() === 1 ? 'Delete mini' : 'Delete ' + count() + ' minis' }}
+        }
       </button>
     </hlm-alert-dialog-footer>
     <!-- Last, so the focus starts on "Cancel" and not here. -->

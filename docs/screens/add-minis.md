@@ -100,6 +100,7 @@ border:
 | No results | The search matches no mini | The no-results message in place of the list |
 | Failed | The server does not answer the search | The search-failed message in `destructive`, announced to screen readers |
 | Open | A mini card was opened | Its form below its header; every other card is closed |
+| Adding | The add button pressed | The add button shows the busy stripes and "Adding…" until the server answers |
 | Added | Minis were added | The status bar below the search; the card stays open with what was chosen |
 | Add failed | The server does not add the minis | The add-failed message in `destructive` below the search, announced to screen readers; the card stays open with what was chosen |
 

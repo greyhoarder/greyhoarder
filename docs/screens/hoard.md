@@ -181,13 +181,13 @@ summary line.
 | Selecting | A mini's check ticked, or a mini's line pressed long on a touch screen | Every mini line shows its check; the selection bar appears |
 | Only gone selected | Every selected mini is gone | "Leave the hoard…" is disabled |
 | Confirming delete | "Delete…" pressed | The delete dialog over the dimmed screen |
-| Deleting | "Delete {n} minis" pressed | The button shows the busy stripes until the server answers; when it does not, nothing is deleted and the delete-failed message appears in the dialog, announced to screen readers |
-| Boxes emptied | The deleted minis were the last minis of boxes, gone ones included | The empty boxes dialog; deleting the boxes shows the busy stripes and, when the server does not answer, the delete-failed message as the delete dialog does |
+| Deleting | "Delete {n} minis" pressed | The button shows the busy stripes and "Deleting…" until the server answers; when it does not, nothing is deleted and the delete-failed message appears in the dialog, announced to screen readers |
+| Boxes emptied | The deleted minis were the last minis of boxes, gone ones included | The empty boxes dialog; deleting the boxes shows the busy stripes and "Deleting…" and, when the server does not answer, the delete-failed message as the delete dialog does |
 | Selected | A mini is selected | Its check is filled gold and its line gets a faint gold background; a group card with selected minis gets a gold border |
 | Boxes | The "Boxes" tab is active | The boxes as cards or table, depending on the view switch |
 | Boxes filtered | Search text or ticked values on the Boxes tab | Only matching boxes; the table's summary counts what is shown |
 | Confirming delete of boxes | "Delete…" pressed on the Boxes tab | The delete boxes dialog over the dimmed screen |
-| Deleting boxes | A delete button of the dialog pressed | The button shows the busy stripes until the server answers; when it does not, no box is deleted and the delete-failed message appears in the dialog, announced to screen readers |
+| Deleting boxes | A delete button of the dialog pressed | The button shows the busy stripes and "Deleting…" until the server answers; when it does not, no box is deleted and the delete-failed message appears in the dialog, announced to screen readers |
 
 ## Behavior
 

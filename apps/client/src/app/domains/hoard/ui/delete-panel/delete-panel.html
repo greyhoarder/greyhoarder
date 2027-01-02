@@ -26,6 +26,6 @@
     [attr.aria-busy]="isDeleting()"
     (click)="deleted.emit(count())"
   >
-    Delete
+    {{ isDeleting() ? 'Deleting…' : 'Delete' }}
   </button>
 </div>

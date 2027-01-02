@@ -199,7 +199,7 @@ count stepper.
 | Nothing gone | No mini of the box is gone | No "Gone" section |
 | Empty | The box has no minis | The progress badge "Empty", no percentage, an empty bar; no "Minis", "On the sprue" or "Gone" section; the no-minis message in their place |
 | Boxes emptied | The minis deleted from the box were its last, gone ones included | The empty boxes dialog of the [hoard](hoard.md#states) for this box |
-| Deleting the box | "Delete box…" chosen in the box menu | The delete box dialog; the chosen button shows the busy stripes until the server answers; when it does not, nothing is deleted and the delete-box-failed message appears in the dialog |
+| Deleting the box | "Delete box…" chosen in the box menu | The delete box dialog; the chosen button shows the busy stripes and "Deleting…" until the server answers; when it does not, nothing is deleted and the delete-box-failed message appears in the dialog |
 | All gone | Every mini of the box is gone | The progress badge "All gone", no percentage, an empty bar; no "Minis" and no "On the sprue" section; the "Gone" section open |
 | Not found | No box with this id in the user's hoard, also one of another user | The not-found message below the back link |
 | Load failed | The server does not answer | The load-failed message in `destructive` below the back link, announced to screen readers |

@@ -83,6 +83,7 @@ the sidebar, as wide as the hoard, from top to bottom:
 | Suggesting | Text in the name field | The suggestions whose name contains the text, at most 10 per group; a group without matches is left out |
 | Choosing a faction | "+ Faction" pressed | The faction search in a popover below "+ Faction", the field focused; Escape or a click outside closes it |
 | Name missing | "Add" pressed with an empty name | The name-missing message below the name field, announced to screen readers; nothing is added |
+| Adding | The add button pressed | The add button shows the busy stripes and "Adding…" until the server answers |
 | Added | Minis were added | The status bar above the form; the form keeps what was chosen |
 | Add failed | The server does not add the minis | The add-failed message in `destructive` in the bottom bar, announced to screen readers; the form keeps what was chosen |
 

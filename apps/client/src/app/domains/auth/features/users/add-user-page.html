@@ -78,7 +78,7 @@
       [disabled]="isAdding()"
       [attr.aria-busy]="isAdding()"
     >
-      Add user
+      {{ isAdding() ? 'Adding…' : 'Add user' }}
     </button>
   </div>
 </form>

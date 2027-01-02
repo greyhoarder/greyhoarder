@@ -90,6 +90,17 @@ describe('Delete box dialog', () => {
     expect(find('box-delete-box-confirm')?.textContent?.trim()).toBe('Delete boxes');
   });
 
+  it('shows only on the pressed button that the box is being deleted', async () => {
+    const { fixture, find } = await render();
+
+    find('box-delete-box-keep-minis')?.click();
+    fixture.componentRef.setInput('isDeleting', true);
+    await fixture.whenStable();
+
+    expect(find('box-delete-box-keep-minis')?.textContent?.trim()).toBe('Deleting…');
+    expect(find('box-delete-box-confirm')?.textContent?.trim()).toBe('Delete with minis');
+  });
+
   it('closes without deleting when cancelled', async () => {
     const { fixture, find } = await render();
     const confirmed = vi.fn();

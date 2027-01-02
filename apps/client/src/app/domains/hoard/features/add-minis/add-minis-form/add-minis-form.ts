@@ -51,9 +51,10 @@ import { StatusChoice } from '../../../ui/status-choice/status-choice';
           class="h-10 px-4 text-sm font-semibold"
           data-testid="add-minis-submit"
           [disabled]="addition.isAdding()"
+          [attr.aria-busy]="addition.isAdding()"
           (click)="addition.add()"
         >
-          {{ addition.addLabel() }}
+          {{ addition.isAdding() ? 'Adding…' : addition.addLabel() }}
         </button>
       </div>
     </div>

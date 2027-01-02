@@ -106,6 +106,10 @@
     [attr.aria-busy]="isLeaving()"
     (click)="leave()"
   >
-    {{ count() > 1 ? 'Leave the hoard (' + count() + ')' : 'Leave the hoard' }}
+    @if (isLeaving()) {
+      Saving…
+    } @else {
+      {{ count() > 1 ? 'Leave the hoard (' + count() + ')' : 'Leave the hoard' }}
+    }
   </button>
 </div>

@@ -86,7 +86,7 @@
       [attr.aria-busy]="isSaving()"
       (click)="submit()"
     >
-      Save paint
+      {{ isSaving() ? 'Saving…' : 'Save paint' }}
     </button>
   </div>
 } @else {
@@ -100,6 +100,6 @@
     [attr.aria-busy]="isSaving()"
     (click)="submit()"
   >
-    Create paint
+    {{ isSaving() ? 'Creating…' : 'Create paint' }}
   </button>
 }

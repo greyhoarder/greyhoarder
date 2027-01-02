@@ -71,7 +71,7 @@ the sidebar, from top to bottom:
 | Incomplete | "Save scheme" pressed with something missing or an area twice | The message below the field or the areas; nothing is saved |
 | Name taken | The user has another scheme of that name | After "Save scheme", the name-taken message below the name; nothing is saved |
 | Leaving | The form is left with something changed | The leave dialog, as on the [recipe form](recipe-form.md) |
-| Saving | "Save scheme" pressed | The button shows the busy stripes |
+| Saving | "Save scheme" pressed | The button shows the busy stripes and "Saving…" |
 | Save failed | The server does not save | The save-failed message in `destructive` in the bar; everything entered stays |
 
 ## Behavior

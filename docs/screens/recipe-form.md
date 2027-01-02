@@ -85,12 +85,12 @@ and "Save paint"; the list shows only this paint meanwhile.
 | Create paint group | New paint |
 | Create paint chip | Create “{typed name}” |
 | Create paint hint | Becomes a paint of your own. |
-| Create paint form | Name · Kind · Color · Create paint |
-| Change paint form | Name · Kind · Color · Delete paint · Cancel · Save paint |
+| Create paint form | Name · Kind · Color · Create paint, while creating: Creating… |
+| Change paint form | Name · Kind · Color · Delete paint · Cancel · Save paint, while saving: Saving… |
 | Change paint hint | Changes show in every recipe that uses it. |
 | Delete paint dialog | Delete {name} for good? |
 | Delete paint text | You won't find it for new steps. Recipes that use it keep it as it is now. |
-| Delete paint buttons | Cancel · Delete paint |
+| Delete paint buttons | Cancel · Delete paint, while deleting: Deleting… |
 | Leave dialog | Leave without saving? |
 | Leave text | What you changed in this recipe will be lost. |
 | Leave buttons | Keep editing · Leave |
@@ -126,7 +126,7 @@ and "Save paint"; the list shows only this paint meanwhile.
 | Incomplete | "Save recipe" pressed with a name, step or paint missing | The message below the name, below the steps or in the step, which unfolds; nothing is saved |
 | Name taken | The user has another recipe of that name | After "Save recipe", the name-taken message below the name; nothing is saved |
 | Leaving | The form is left with something changed | The leave dialog |
-| Saving | "Save recipe" pressed | The button shows the busy stripes |
+| Saving | "Save recipe" pressed | The button shows the busy stripes and "Saving…" |
 | Save failed | The server does not save | The save-failed message in `destructive` in the bar; everything entered stays |
 
 ## Behavior

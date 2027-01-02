@@ -190,7 +190,7 @@
       [attr.aria-busy]="isSaving()"
       (click)="save()"
     >
-      Save recipe
+      {{ isSaving() ? 'Saving…' : 'Save recipe' }}
     </button>
   </div>
 

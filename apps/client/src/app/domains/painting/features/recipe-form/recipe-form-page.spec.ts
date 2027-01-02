@@ -93,6 +93,22 @@ describe('Recipe form', () => {
     expect(navigate).toHaveBeenCalledWith(['/painting/recipes', 'ork-skin']);
   });
 
+  it('shows on the button that the recipe is being saved', async () => {
+    let finishSaving: (recipe: Recipe) => void = () => undefined;
+
+    const { click, textOf } = await openForm(
+      { id: 'ork-skin' },
+      { update: () => new Promise((resolve) => (finishSaving = resolve)) },
+    );
+
+    await click('recipe-form-save');
+    const whileSaving = textOf('recipe-form-save');
+    finishSaving(ORK_SKIN);
+
+    expect(whileSaving).toBe('Saving…');
+    await vi.waitFor(() => expect(textOf('recipe-form-save')).toBe('Save recipe'));
+  });
+
   it('says "Give the recipe a name." when the name is missing', async () => {
     const { adapter, click, enterName, textOf } = await openForm({ id: 'ork-skin' });
 

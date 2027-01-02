@@ -149,7 +149,7 @@
           data-testid="recipe-delete-confirm"
           (click)="delete()"
         >
-          Delete recipe
+          {{ isDeleting() ? 'Deleting…' : 'Delete recipe' }}
         </button>
       </hlm-alert-dialog-footer>
       <!-- Last, so the focus starts on "Cancel" and not here. -->

@@ -134,7 +134,7 @@
           data-testid="scheme-delete-confirm"
           (click)="delete()"
         >
-          Delete scheme
+          {{ isDeleting() ? 'Deleting…' : 'Delete scheme' }}
         </button>
       </hlm-alert-dialog-footer>
       <!-- Last, so the focus starts on "Cancel" and not here. -->

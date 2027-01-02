@@ -223,7 +223,7 @@
         [attr.aria-busy]="isDeleting()"
         (click)="delete()"
       >
-        Delete account
+        {{ isDeleting() ? 'Deleting…' : 'Delete account' }}
       </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>

@@ -100,9 +100,10 @@
       class="h-10 px-4 text-sm font-semibold"
       data-testid="add-custom-submit"
       [disabled]="addition.isAdding()"
+      [attr.aria-busy]="addition.isAdding()"
       (click)="add()"
     >
-      {{ addition.addLabel() }}
+      {{ addition.isAdding() ? 'Adding…' : addition.addLabel() }}
     </button>
   </div>
 </div>

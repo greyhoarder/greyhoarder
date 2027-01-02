@@ -51,6 +51,7 @@ new password", at most 448 px wide and without a card, and the
 | Theme | Theme: System · Light · Dark |
 | Language | Language: English · Deutsch |
 | Password row | Password · Change password |
+| Password form buttons | Cancel · Change password, while changing: Changing… |
 | Other devices | Other devices; hint: Signs you out everywhere except here. · Sign out other devices |
 | Signed out others | Other devices are signed out. |
 | Save failed | Can't save right now. Try again in a moment. |

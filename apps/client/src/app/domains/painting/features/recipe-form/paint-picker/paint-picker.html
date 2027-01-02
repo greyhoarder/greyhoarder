@@ -177,7 +177,7 @@
         data-testid="paint-delete-confirm"
         (click)="delete()"
       >
-        Delete paint
+        {{ isDeleting() ? 'Deleting…' : 'Delete paint' }}
       </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>

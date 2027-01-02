@@ -177,8 +177,8 @@ muted line, the "or" is plain.
 | Reasons | Sold · Given away · Stripped for parts · Lost or broken |
 | Date field | Day; today at first |
 | Recipients field | Parts went to; placeholder: Search your minis |
-| Leave buttons | Cancel · Leave the hoard |
-| Delete dialog | Delete this mini for good? · This can't be undone. · {name} · Cancel · Delete mini |
+| Leave buttons | Cancel · Leave the hoard, while saving: Saving… |
+| Delete dialog | Delete this mini for good? · This can't be undone. · {name} · Cancel · Delete mini, while deleting: Deleting… |
 | Delete buttons | Cancel · Delete |
 | Gone bar | Sold on {date} · Given away on {date} · Stripped for parts on {date} · Lost or broken on {date} |
 | Recipients line | Parts went to {names} |

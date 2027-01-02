@@ -135,7 +135,7 @@
       [attr.aria-busy]="isSaving()"
       (click)="save()"
     >
-      Save scheme
+      {{ isSaving() ? 'Saving…' : 'Save scheme' }}
     </button>
   </div>
 

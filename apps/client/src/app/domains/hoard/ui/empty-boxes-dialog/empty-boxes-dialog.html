@@ -29,7 +29,11 @@
         [attr.data-testid]="screen() + '-empty-boxes-delete'"
         (click)="confirmed.emit()"
       >
-        {{ isOne() ? 'Delete box' : 'Delete boxes' }}
+        @if (isDeleting()) {
+          Deleting…
+        } @else {
+          {{ isOne() ? 'Delete box' : 'Delete boxes' }}
+        }
       </button>
     </hlm-alert-dialog-footer>
     <!-- Last, so the focus starts on "Keep box" and not here. -->

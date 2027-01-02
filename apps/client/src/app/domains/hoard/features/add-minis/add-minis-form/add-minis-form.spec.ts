@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { Mini } from '@greyhoarder/domain/hoard';
 import { HttpCatalogPartsAdapter } from '../../../../catalog/api';
 import { MinisAddition } from '../../../application/minis/minis-addition';
 import { HttpMinisAdapter } from '../../../infrastructure/http-minis-adapter';
@@ -70,5 +71,18 @@ describe('Add minis form', () => {
       parts: [],
       count: 3,
     });
+  });
+
+  it('shows on the button that the minis are being added', async () => {
+    let finishAdding: (minis: readonly Mini[]) => void = () => undefined;
+    addMinis.mockImplementation(() => new Promise((resolve) => (finishAdding = resolve)));
+    const button = () => byTestId('add-minis-submit')[0];
+
+    await click('add-minis-submit');
+    const whileAdding = { text: button()?.textContent?.trim(), busy: button()?.getAttribute('aria-busy') };
+    finishAdding([]);
+
+    expect(whileAdding).toEqual({ text: 'Adding…', busy: 'true' });
+    await vi.waitFor(() => expect(button()?.textContent?.trim()).toBe('Add 1 mini'));
   });
 });

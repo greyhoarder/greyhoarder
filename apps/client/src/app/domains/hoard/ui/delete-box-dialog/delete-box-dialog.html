@@ -29,7 +29,7 @@
           data-testid="box-delete-box-keep-minis"
           (click)="keep()"
         >
-          Keep built minis
+          {{ isDeleting() && chosen() === 'keep' ? 'Deleting…' : 'Keep built minis' }}
         </button>
       }
       <button
@@ -41,7 +41,7 @@
         data-testid="box-delete-box-confirm"
         (click)="delete()"
       >
-        {{ deleteLabel() }}
+        {{ isDeleting() && chosen() === 'delete' ? 'Deleting…' : deleteLabel() }}
       </button>
     </hlm-alert-dialog-footer>
     <!-- Last, so the focus starts on "Cancel" and not here. -->

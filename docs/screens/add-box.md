@@ -147,7 +147,7 @@ border:
 | Rows changed | Not for sprues: a row differs from what the kit puts there | "of {kit count}" after that row; the edited note and the reset button |
 | Nothing counted | Every row is at 0 | The add button disabled |
 | Name missing | The name input is empty | The name-missing message below the input in `destructive`; the add button disabled |
-| Adding | The add button pressed | The add button shows the busy stripes; no other boxes can be added meanwhile |
+| Adding | The add button pressed | The add button shows the busy stripes and "Adding…"; no other boxes can be added meanwhile |
 | Added | Boxes were added | The status bar below the search; all cards closed |
 | Add failed | The server does not add the boxes | The add-failed message in `destructive` below the search, announced to screen readers; the card stays open with what was chosen |
 
