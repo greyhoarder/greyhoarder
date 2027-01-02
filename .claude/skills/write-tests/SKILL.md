@@ -20,13 +20,14 @@ or deleted. Never skip a step, and never edit a spec file before step 4.
 
    | # | Change | it(...) | What is checked, in plain words |
    |---|--------|---------|---------------------------------|
-   | 1 | new    | shows "Enter your username." when the form is sent without a username | Given an empty form, when the user signs in, the username error appears. |
+   | 1 | new    | says that the username is missing when the form is sent without one | Given an empty form, when the user signs in, "Enter your username." appears. |
    | 2 | change | old: '<old text>' → new: '<new text>' | <why> |
    | 3 | delete | '<text>' | <why> |
    ```
 
    - Write each `it` for a reader who has not seen the code: one sentence,
-     one behavior, no "should", no implementation terms.
+     one behavior, no "should", no implementation terms, no quoted texts of
+     the UI; exact texts go into the last column.
    - Only propose behaviors; no tests for private members or framework
      internals.
 4. Wait for the user's decision on **each** case: approved, rejected or

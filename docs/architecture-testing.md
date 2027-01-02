@@ -54,12 +54,14 @@ _(derived from [ADR-0012](adr/0012-unit-tests-with-vitest.md))_
   selectors, method or class names).
 - Start with the same verb for the same kind of check:
   - `says …` for text the user reads: messages, errors, hints, empty
-    states (`says that …`, `says "<text>" when …`);
+    states (`says that …`, `says which …`);
   - `shows …` for visible content and elements: rows, cards,
     placeholders, images;
   - `tells screen readers …` for what only screen readers announce;
   - `names …` for a value put into words (a status, a progress).
-- Good: `it('says "Enter your username." when the form is sent without a username')`.
+- Never quote texts of the UI in a title; say what they tell the user. The
+  exact text is in the assertion only, so a reworded text keeps the title.
+- Good: `it('says that the username is missing when the form is sent without one')`.
   Bad: `it('should set username error')`.
 
 _(derived from [ADR-0012](adr/0012-unit-tests-with-vitest.md))_
