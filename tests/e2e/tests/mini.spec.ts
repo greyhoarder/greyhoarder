@@ -47,11 +47,16 @@ async function addBuiltOrk(page: Page, url: string, name: string): Promise<strin
   return ((await added.json()) as { minis: { id: string }[] }).minis[0]?.id;
 }
 
-/** On an open mini, creates a faction of the user's own with that name from "+ Faction". */
+/** On an open mini, creates a faction of the user's own with that name from "+ Faction"; done once it is saved. */
 async function createOwnFaction(page: Page, name: string): Promise<void> {
   await page.getByTestId('mini-add-faction').click();
   await page.getByTestId('mini-faction-search').fill(name);
+  // The page shows the faction before it is saved; leaving it in between would abort the request.
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && response.url().endsWith('/api/hoard/minis'),
+  );
   await page.getByTestId('mini-faction-create').click();
+  expect((await saved).ok()).toBe(true);
   await expect(page.getByTestId('mini-faction').filter({ hasText: name })).toHaveCount(1);
 }
 
