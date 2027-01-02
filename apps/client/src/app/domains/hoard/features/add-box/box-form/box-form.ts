@@ -29,6 +29,8 @@ export class BoxForm {
   readonly kit = input.required<Kit>();
   /** Sprues bought without their box. */
   readonly areSprues = input(false);
+  /** Boxes are being added; no others can be added meanwhile. */
+  readonly isAdding = input(false);
   /** The rows whose minis can be built as what was searched for. */
   readonly matchedRows = input<readonly number[]>([]);
   /** The names of the kit's factions, by id. */

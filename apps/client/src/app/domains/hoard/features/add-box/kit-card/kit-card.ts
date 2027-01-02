@@ -143,6 +143,7 @@ interface ArmyChoice {
         [id]="formId"
         [kit]="kit()"
         [areSprues]="areSprues()"
+        [isAdding]="isAdding()"
         [matchedRows]="matchedRows()"
         [factionNames]="factionNames()"
         [onlyArmy]="onlyArmy()"
@@ -171,6 +172,8 @@ export class KitCard {
   readonly search = input('');
   /** Sprues bought without their box. */
   readonly areSprues = input(false);
+  /** Boxes are being added; no others can be added meanwhile. */
+  readonly isAdding = input(false);
   readonly toggled = output();
   readonly add = output<BoxesToAdd>();
 

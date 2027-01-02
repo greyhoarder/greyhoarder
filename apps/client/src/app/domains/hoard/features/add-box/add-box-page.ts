@@ -42,6 +42,7 @@ export class AddBoxPage {
   protected readonly openKitId = signal<string | undefined>(undefined);
   /** What was added last, for the status bar. */
   protected readonly added = signal<string | undefined>(undefined);
+  protected readonly isAdding = signal(false);
   protected readonly hasAddFailed = signal(false);
 
   /** Idle while the search is empty; a newer search replaces the answer of an older one. */
@@ -84,8 +85,13 @@ export class AddBoxPage {
 
   /** The server creates the boxes and their minis; the stores then fetch the hoard again. */
   protected async add(kit: Kit, boxesToAdd: BoxesToAdd): Promise<void> {
+    if (this.isAdding()) {
+      return;
+    }
+
     this.added.set(undefined);
     this.hasAddFailed.set(false);
+    this.isAdding.set(true);
     let addedBoxes;
 
     try {
@@ -95,6 +101,8 @@ export class AddBoxPage {
       this.hasAddFailed.set(true);
 
       return;
+    } finally {
+      this.isAdding.set(false);
     }
 
     const { boxes, minis } = addedBoxes;

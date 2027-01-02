@@ -189,6 +189,21 @@ describe('Add box page', () => {
     );
   });
 
+  it('adds the boxes only once when the button is pressed twice', async () => {
+    let finishAdding: () => void = () => undefined;
+    addBoxes.mockImplementation(
+      () => new Promise((resolve) => (finishAdding = () => resolve({ boxes: [{}], minis: [] }))),
+    );
+    await openBoyz();
+
+    await click('add-box-submit');
+    await click('add-box-submit');
+    finishAdding();
+
+    await vi.waitFor(() => expect(byTestId('add-box-added')).not.toBeNull());
+    expect(addBoxes).toHaveBeenCalledOnce();
+  });
+
   it('moves the focus to the search with its text selected after adding', async () => {
     addBoxes.mockResolvedValue({ boxes: [], minis: [] });
     await openBoyz();

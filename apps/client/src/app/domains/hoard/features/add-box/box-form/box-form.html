@@ -126,7 +126,8 @@
       type="button"
       class="h-10 px-4 text-sm font-semibold"
       data-testid="add-box-submit"
-      [disabled]="!canAdd()"
+      [disabled]="!canAdd() || isAdding()"
+      [attr.aria-busy]="isAdding()"
       (click)="submit()"
     >
       {{ addLabel() }}
