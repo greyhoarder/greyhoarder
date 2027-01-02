@@ -8,6 +8,12 @@ import type { WorkbenchCard as Card } from '../workbench-board';
 /** A long press starts dragging by touch, so that swiping still scrolls the board. */
 export const DRAG_START_DELAY = { touch: 250, mouse: 0 };
 
+/** A point in the window, in pixels. */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
 /**
  * A single mini or a group of alike minis on the workbench: drag handle, photo, name and box, and
  * the count of a group. The lines of an opened group are dragged on their own
@@ -26,6 +32,8 @@ export class WorkbenchCard {
   readonly card = input.required<Card>();
   /** Whether a line of the opened group is being dragged. */
   readonly lineDragged = output<boolean>();
+  /** Where the pointer that drags a line is in the window. */
+  readonly lineMoved = output<Point>();
   /** The id of the mini whose screen to open. */
   readonly opened = output<string>();
 

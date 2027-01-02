@@ -27,8 +27,8 @@ async function putBoysOnWorkbench(page: Page, url: string, count: number): Promi
   expect(built.ok()).toBe(true);
 }
 
-/** Drags with single mouse moves, which the board needs to notice a drag. */
-async function drag(page: Page, card: Locator, column: Locator): Promise<void> {
+/** Drags with single mouse moves, which the board needs to notice a drag; on to another place before the drop when given. */
+async function drag(page: Page, card: Locator, column: Locator, dropPlace?: Locator): Promise<void> {
   const from = await card.boundingBox();
   const to = await column.boundingBox();
   if (!from || !to) {
@@ -38,6 +38,10 @@ async function drag(page: Page, card: Locator, column: Locator): Promise<void> {
   await page.mouse.down();
   await page.mouse.move(from.x + 24, from.y + from.height / 2 + 8, { steps: 4 });
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  const place = await dropPlace?.boundingBox();
+  if (place) {
+    await page.mouse.move(place.x + place.width / 2, place.y + place.height / 2, { steps: 12 });
+  }
   await page.mouse.up();
 }
 
@@ -66,6 +70,28 @@ test.describe('Workbench', () => {
     await page.reload();
     await expect(column(page, 'primed').getByTestId('workbench-card')).toHaveCount(1);
     await expect(column(page, 'built').getByTestId('workbench-card')).toHaveCount(0);
+  });
+
+  test('keeps a mini in its column when it is dropped outside the board', async ({ page, signedIn }) => {
+    await putBoysOnWorkbench(page, signedIn.url, 1);
+    await page.goto(`${signedIn.url}/workbench`);
+    const changes: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() === 'PATCH') {
+        changes.push(request.url());
+      }
+    });
+
+    await drag(
+      page,
+      page.getByTestId('workbench-card'),
+      column(page, 'primed').getByTestId('workbench-column-cards'),
+      page.getByTestId('workbench-search'),
+    );
+
+    await expect(page.getByTestId('workbench-take-off')).toBeHidden();
+    await expect(column(page, 'built').getByTestId('workbench-card')).toHaveCount(1);
+    expect(changes).toEqual([]);
   });
 
   test('lets a mini dragged to Done leave the workbench', async ({ page, signedIn }) => {

@@ -60,6 +60,7 @@
         class="flex items-stretch gap-2 rounded-lg bg-card pr-2"
         data-testid="workbench-mini"
         (cdkDragStarted)="lineDragged.emit(true)"
+        (cdkDragMoved)="lineMoved.emit($event.pointerPosition)"
         (cdkDragEnded)="lineDragged.emit(false)"
       >
         <div *cdkDragPlaceholder class="h-12 rounded-lg"></div>

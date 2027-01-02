@@ -100,7 +100,12 @@
     </p>
   } @else {
     <!-- Scrolls sideways on its own when the columns don't fit; the page never does. -->
-    <div cdkDropListGroup class="flex min-w-0 flex-col gap-4">
+    <div
+      #board
+      cdkDropListGroup
+      class="flex min-w-0 flex-col gap-4"
+      [class]="isOutside() ? '[&_.cdk-drag-placeholder]:invisible [&_.cdk-drag-placeholder]:absolute' : ''"
+    >
       <div
         class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
       >
@@ -126,8 +131,8 @@
               [class.border-primary]="dropTarget() === column.status"
               [class.bg-primary/5]="dropTarget() === column.status"
               data-testid="workbench-column-cards"
-              (cdkDropListEntered)="dropTarget.set(column.status)"
-              (cdkDropListExited)="dropTarget.set(undefined)"
+              (cdkDropListEntered)="lastTarget.set(column.status)"
+              (cdkDropListExited)="lastTarget.set(undefined)"
               (cdkDropListDropped)="dropped($event)"
             >
               @for (card of column.cards; track card.id) {
@@ -137,8 +142,10 @@
                   [cdkDragStartDelay]="dragStartDelay"
                   [card]="card"
                   (cdkDragStarted)="isDragging.set(true)"
+                  (cdkDragMoved)="follow($event.pointerPosition)"
                   (cdkDragEnded)="isDragging.set(false)"
                   (lineDragged)="isDragging.set($event)"
+                  (lineMoved)="follow($event)"
                   (opened)="open($event)"
                 >
                   <div *cdkDragPlaceholder class="h-16"></div>
@@ -147,7 +154,7 @@
                 <!-- Makes way for the place of a card held over the column. -->
                 <p
                   class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
-                  [class.hidden]="dropTarget() === column.status"
+                  [hidden]="dropTarget() === column.status"
                   data-testid="workbench-column-empty"
                 >
                   @if (column.status === 'done') {
@@ -173,8 +180,8 @@
         [style.visibility]="isDragging() ? 'visible' : 'hidden'"
         [attr.aria-hidden]="!isDragging()"
         data-testid="workbench-take-off"
-        (cdkDropListEntered)="dropTarget.set(off)"
-        (cdkDropListExited)="dropTarget.set(undefined)"
+        (cdkDropListEntered)="lastTarget.set(off)"
+        (cdkDropListExited)="lastTarget.set(undefined)"
         (cdkDropListDropped)="dropped($event)"
       >
         <ng-icon name="lucideArrowDownToLine" size="16" />

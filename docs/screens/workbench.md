@@ -98,7 +98,7 @@ taking the full width.
 | Empty | No mini is on the workbench | The "Empty workbench" text in a dashed frame with its link in place of the board; no filter row |
 | Board | Minis are on the workbench | The four columns; a column without minis shows its empty text in a dashed frame |
 | No results | Search or filter match nothing | The "No results" text in a dashed frame in place of the board; "Reset" in the filter row |
-| Dragging | A card or a line is being dragged | The dragged card follows the pointer; an empty dashed place shows the column it goes to, in an empty column instead of its text; the column under the pointer has a dashed `primary` border and a faint `primary` surface; the take-off zone shows, with a `primary` border and text while the pointer is over it |
+| Dragging | A card or a line is being dragged | The dragged card follows the pointer; an empty dashed place shows the column it goes to, in an empty column instead of its text, and is gone while the pointer is outside the board; the column under the pointer has a dashed `primary` border and a faint `primary` surface; the take-off zone shows, with a `primary` border and text while the pointer is over it |
 | Just done | A mini was moved to Done on this visit | Its card stays in Done, like every other card, until the user leaves the screen |
 | Saving failed | The server did not save a move | The card is back in its column; the "Saving failed" text in `destructive` above the board, announced to screen readers, until the next move |
 | Loading failed | The minis can't be loaded | The "Loading failed" text in `destructive` in place of the board |
@@ -113,8 +113,10 @@ taking the full width.
   the mouse or by touch after a long press; dropping it on another column
   moves the mini, or every mini of a group, to that status, saved at once.
   A line of an opened group moves that one mini. Dropping on the same
-  column or outside the board changes nothing. The order within a column
-  can't be changed.
+  column or outside the board changes nothing. On the header of a column,
+  between two columns or in the margin beside them, the card goes to the
+  column with the dashed border.
+  The order within a column can't be changed.
 - **Taking off:** dropping a card or a line on the take-off zone removes
   the mini, or every mini of the group, from the board and keeps its
   status.

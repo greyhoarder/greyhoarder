@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragPlaceholder, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { HobbyStatus } from '@greyhoarder/domain/hoard';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -25,14 +25,14 @@ import {
   type WorkbenchCard as WorkbenchCardView,
   workbenchCounts,
 } from './workbench-board';
-import { DRAG_START_DELAY, WorkbenchCard } from './workbench-card/workbench-card';
+import { DRAG_START_DELAY, type Point, WorkbenchCard } from './workbench-card/workbench-card';
 
 const OFF = 'off';
 
 /** Where a card is dropped: a column, or the place that takes minis off the workbench. */
 type DropTarget = HobbyStatus | typeof OFF;
 
-/** What a drop tells: the ids of the dragged minis and where they landed. */
+/** What a drop tells: the ids of the dragged minis and where they landed, or were last when dropped outside. */
 interface Dropped {
   readonly item: { readonly data: readonly string[] };
   readonly container: { readonly data: DropTarget };
@@ -83,8 +83,14 @@ export class WorkbenchPage {
   protected readonly saveFailure = signal<string | undefined>(undefined);
   /** What was moved last, for screen readers. */
   protected readonly announcement = signal('');
-  /** Where a dragged card is over. */
-  protected readonly dropTarget = signal<DropTarget | undefined>(undefined);
+  private readonly page = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly board = viewChild<ElementRef<HTMLElement>>('board');
+  /** Where a dragged card was last; the CDK keeps that as the target when the card leaves the board. */
+  protected readonly lastTarget = signal<DropTarget | undefined>(undefined);
+  /** Whether a card is dragged outside the board, where dropping it changes nothing. */
+  protected readonly isOutside = signal(false);
+  /** Where a dragged card goes when it is dropped. */
+  protected readonly dropTarget = computed(() => (this.isOutside() ? undefined : this.lastTarget()));
   /** The place that takes minis off the workbench shows only meanwhile. */
   protected readonly isDragging = signal(false);
   protected readonly off: DropTarget = OFF;
@@ -143,13 +149,30 @@ export class WorkbenchPage {
     this.factionFilter.set(new Set());
   }
 
-  /** A card or a line was dropped on a column or on the place that takes minis off the workbench. */
+  /**
+   * Notices when the pointer that drags a card or a line leaves the board or comes back. The margins of the page beside
+   * the board count as the board, as a column can reach into them.
+   */
+  protected follow({ x, y }: Point): void {
+    const board = this.board()?.nativeElement.getBoundingClientRect();
+    const isLevelWithBoard = board !== undefined && y >= board.top && y <= board.bottom;
+
+    this.isOutside.set(!isLevelWithBoard || !this.page.contains(document.elementFromPoint(x, y)));
+  }
+
+  /** A card or a line was dropped on a column, on the place that takes minis off the workbench or outside the board. */
   protected dropped(drop: Dropped): void {
     const ids = drop.item.data;
     const target = drop.container.data;
+    const isOutside = this.isOutside();
 
-    this.dropTarget.set(undefined);
+    this.lastTarget.set(undefined);
+    this.isOutside.set(false);
     this.isDragging.set(false);
+
+    if (isOutside) {
+      return;
+    }
 
     if (target === OFF) {
       void this.takeOff(ids);

@@ -117,17 +117,27 @@ describe('Workbench page', () => {
 
   const counts = (): string[] => byTestId('workbench-column-count').map((count) => count.textContent?.trim() ?? '');
 
-  /** What the board is told when the card or the line of a group is dropped on a column or on "Take off the workbench". */
+  /**
+   * What the board is told when the card or the line of a group is dropped on a column or on "Take off the workbench",
+   * or outside the board after it was there.
+   */
   async function drop(
     testId: 'workbench-card' | 'workbench-mini',
     index: number,
     target: HobbyStatus | 'off',
+    { isOutside = false } = {},
   ): Promise<void> {
     const dragged = fixture.debugElement.queryAll(By.css(`[data-testid="${testId}"]`))[index];
 
     const list = fixture.debugElement
       .queryAll(By.directive(CdkDropList))
       .find((candidate) => candidate.injector.get(CdkDropList).data === target);
+
+    if (isOutside) {
+      // jsdom has no layout, so it does not know what is at a point.
+      document.elementFromPoint = () => document.body;
+      dragged?.triggerEventHandler('cdkDragMoved', { pointerPosition: { x: 0, y: 0 } });
+    }
 
     list?.triggerEventHandler('cdkDropListDropped', {
       item: dragged?.injector.get(CdkDrag),
@@ -194,6 +204,34 @@ describe('Workbench page', () => {
     expect(change).toHaveBeenCalledWith(['d1'], { status: 'primed' });
     expect(cardsIn('primed')).toEqual(['Deff Dread']);
     expect(counts()).toEqual(['0', '1', '0', '0']);
+  });
+
+  it('changes nothing when a mini is dropped outside the board', async () => {
+    await showPage([DREAD]);
+
+    await drop('workbench-card', 0, 'primed', { isOutside: true });
+
+    expect(change).not.toHaveBeenCalled();
+    expect(cardsIn('built')).toEqual(['Deff Dread']);
+  });
+
+  it('hides the text of an empty column while a card is held over it', async () => {
+    await showPage([DREAD]);
+    const text = column('primed')?.querySelector<HTMLElement>('[data-testid="workbench-column-empty"]');
+
+    const list = fixture.debugElement
+      .queryAll(By.directive(CdkDropList))
+      .find((candidate) => candidate.injector.get(CdkDropList).data === 'primed');
+
+    const atRest = text?.hidden;
+
+    list?.triggerEventHandler('cdkDropListEntered');
+    await fixture.whenStable();
+    const whileOver = text?.hidden;
+    list?.triggerEventHandler('cdkDropListExited');
+    await fixture.whenStable();
+
+    expect([atRest, whileOver, text?.hidden]).toEqual([false, true, false]);
   });
 
   it('moves every mini of a group together', async () => {
