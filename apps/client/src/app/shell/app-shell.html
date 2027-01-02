@@ -77,9 +77,11 @@
   </nav>
 
   <div class="flex flex-col gap-2 md:border-t md:border-sidebar-border md:pt-2">
+    <!-- Its icon stands below the locks of the entries; collapsed, on the axis of their icons. -->
     <button
       type="button"
-      class="hidden size-9 cursor-pointer items-center justify-center self-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:inline-flex"
+      class="hidden size-9 cursor-pointer items-center justify-center self-end rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:inline-flex"
+      [class]="collapsed() ? 'mr-1.25' : 'mr-1'"
       [attr.aria-label]="collapsed() ? 'Expand navigation' : 'Collapse navigation'"
       [attr.aria-expanded]="!collapsed()"
       data-testid="shell-collapse"
