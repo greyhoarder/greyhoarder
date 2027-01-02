@@ -137,7 +137,7 @@ the user chose.
 
 - **Given** the server can't save
 - **When** the user builds 3 minis
-- **Then** the user is told that it can't be saved right now, all 3 are
+- **Then** the user is told that it was not saved and why, all 3 are
   still on the sprue, and the chosen name, parts and count stay
 
 ## Open questions

@@ -106,7 +106,7 @@ user chose.
 
 - **Given** the server can't add minis
 - **When** the user adds them
-- **Then** the user is told that the minis can't be added right now, no
+- **Then** the user is told that the minis were not added and why, no
   mini is added, and the chosen mini, status, parts and count stay
 
 ## Open questions

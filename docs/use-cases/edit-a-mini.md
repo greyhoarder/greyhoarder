@@ -119,14 +119,14 @@ The system SHALL keep what the user entered when saving fails.
 
 - **Given** the server can't save
 - **When** the user changes the notes of a mini
-- **Then** the user is told that it can't be saved right now, and the
+- **Then** the user is told that it was not saved and why, and the
   typed notes stay
 
 #### Scenario: Parts are not saved (EDIT-MINI-11)
 
 - **Given** the server can't save
 - **When** the user adds a part or a faction to a mini
-- **Then** the user is told that it can't be saved right now, and the
+- **Then** the user is told that it was not saved and why, and the
   added part or faction stays
 
 ## Open questions

@@ -128,7 +128,7 @@ The system SHALL show the stored status again when saving a status fails.
 
 - **Given** the server can't save
 - **When** the user sets a built mini to primed
-- **Then** the user is told that it can't be saved right now, and the mini
+- **Then** the user is told that it was not saved and why, and the mini
   shows built again
 
 ## Open questions

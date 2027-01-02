@@ -153,7 +153,7 @@ user chose.
 
 - **Given** the server can't add boxes
 - **When** the user adds them
-- **Then** the user is told that the boxes can't be added right now, no
+- **Then** the user is told that the boxes were not added and why, no
   box is added, and the kit stays open with the chosen count and tags
 
 ## Open questions

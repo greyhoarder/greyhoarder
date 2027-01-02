@@ -129,7 +129,7 @@ the user entered.
 
 - **Given** the server can't save
 - **When** the user lets a mini leave the hoard
-- **Then** the user is told that it can't be saved right now, and the mini
+- **Then** the user is told that it was not saved and why, and the mini
   is not gone
 
 ## Open questions

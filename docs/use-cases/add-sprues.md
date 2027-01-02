@@ -120,7 +120,7 @@ the user chose.
 
 - **Given** the server can't add boxes
 - **When** the user adds the sprues
-- **Then** the user is told that they can't be added right now, no box is
+- **Then** the user is told that they were not added and why, no box is
   added, and the kit stays open with the counted rows, name and tags
 
 ## Open questions

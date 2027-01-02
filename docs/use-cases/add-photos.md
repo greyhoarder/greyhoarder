@@ -233,7 +233,7 @@ tell the user.
 
 - **Given** the server can't save
 - **When** the user chooses a photo for a mini
-- **Then** the user is told that the photo can't be saved right now, and
+- **Then** the user is told that the photo was not saved and why, and
   the mini shows what it showed before
 
 ## Open questions

@@ -76,7 +76,7 @@ MUST NOT create an account then. The strength meter only informs.
 
 - **Given** the server can't save
 - **When** an administrator adds an account
-- **Then** the user is told that it can't be added right now, no account
+- **Then** the user is told that it was not added and why, no account
   is created, and the form stays filled in
 
 ## Open questions

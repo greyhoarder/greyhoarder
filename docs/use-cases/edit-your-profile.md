@@ -96,5 +96,5 @@ tell the user.
 
 - **Given** the server can't save
 - **When** the user changes the display name, the language or the picture
-- **Then** the user is told that it can't be saved right now, and the
+- **Then** the user is told that it was not saved and why, and the
   stored value is shown again

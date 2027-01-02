@@ -91,7 +91,7 @@ tell the administrator.
 
 - **Given** the server can't save
 - **When** an administrator turns a game system off
-- **Then** the administrator is told that it can't be changed right now,
+- **Then** the administrator is told that it was not changed and why,
   and the game system stays on
 
 ## Open questions

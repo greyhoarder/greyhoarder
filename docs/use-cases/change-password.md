@@ -61,7 +61,7 @@ the old password otherwise. The strength meter only informs.
 
 - **Given** the server can't save
 - **When** the user changes the password
-- **Then** the user is told that it can't be changed right now, and the
+- **Then** the user is told that it was not changed and why, and the
   password stays
 
 ### Requirement: Other sessions end

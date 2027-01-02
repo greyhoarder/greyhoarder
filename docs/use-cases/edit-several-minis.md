@@ -152,7 +152,7 @@ applying fails.
 
 - **Given** the server can't save
 - **When** the user applies the changes
-- **Then** the user is told that the minis can't be changed right now, no
+- **Then** the user is told that the minis were not changed and why, no
   mini is changed, and the changes on the page stay
 
 ## Open questions

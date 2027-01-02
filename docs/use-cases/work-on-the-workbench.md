@@ -186,7 +186,7 @@ The system SHALL show a mini in its stored column again when saving fails.
 
 - **Given** the server can't save
 - **When** the user drags a built mini to Primed
-- **Then** the user is told that it can't be saved right now, and the mini
+- **Then** the user is told that it was not saved and why, and the mini
   is shown in Built again
 
 ## Open questions
