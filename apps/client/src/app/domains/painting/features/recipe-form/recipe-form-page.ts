@@ -15,14 +15,7 @@ import {
 } from '@angular/core';
 import { CdkDrag, CdkDragHandle, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 import { Router, RouterLink } from '@angular/router';
-import {
-  type Paint,
-  paintsOf,
-  type Recipe,
-  type StepDraft,
-  withChangedPaint,
-  withoutPaint,
-} from '@greyhoarder/domain/painting';
+import type { Recipe, StepDraft } from '@greyhoarder/domain/painting';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowDown,
@@ -47,18 +40,8 @@ import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { RecipeDeletedError } from '../../util/recipe-deleted.error';
 import { RecipeNameTakenError } from '../../util/recipe-name-taken.error';
 import { TECHNIQUE_LABELS } from '../../util/technique-labels';
+import { type DraftContent, RecipeEditor } from './recipe-editor';
 import { StepEditor } from './step-editor/step-editor';
-
-/** A step in the form; its key stays the same while the step is changed or moved. */
-interface FormStep {
-  readonly key: number;
-  readonly step: StepDraft;
-}
-
-interface FormContent {
-  readonly name: string;
-  readonly steps: readonly FormStep[];
-}
 
 /** Writing a new recipe, copying one or changing one, one step unfolded at a time (docs/screens/recipe-form.md). */
 @Component({
@@ -79,6 +62,7 @@ interface FormContent {
     StepSurface,
   ],
   providers: [
+    RecipeEditor,
     provideIcons({
       lucideArrowDown,
       lucideArrowUp,
@@ -98,6 +82,7 @@ interface FormContent {
 })
 export class RecipeFormPage implements AsksBeforeLeaving {
   protected readonly store = inject(RecipesStore);
+  protected readonly recipe = inject(RecipeEditor);
   private readonly adapter = inject(HttpRecipesAdapter);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -120,11 +105,10 @@ export class RecipeFormPage implements AsksBeforeLeaving {
 
     return this.isReady() ? untracked(() => this.startingDraft()) : { name: '', steps: [] };
   });
-  protected readonly name = linkedSignal(() => this.initial().name);
-  protected readonly steps = linkedSignal<readonly FormStep[]>(() => this.initial().steps);
+  protected readonly name = this.recipe.name;
+  protected readonly steps = this.recipe.steps;
   /** The key of the unfolded step. */
   protected readonly openKey = linkedSignal<number | undefined>(() => this.initial().steps[0]?.key);
-  private nextKey = 0;
 
   protected readonly unsaved = new UnsavedChanges(
     () => comparable(this.initial()),
@@ -160,13 +144,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
   private readonly upButtons = viewChildren('upButton', { read: ElementRef<HTMLButtonElement> });
   private readonly downButtons = viewChildren('downButton', { read: ElementRef<HTMLButtonElement> });
-  private readonly editors = viewChildren(StepEditor);
-  /** The steps whose editor stays when they are folded, hidden, until their own paint is saved. */
-  protected readonly unsettledKeys = computed(() =>
-    this.editors()
-      .filter((editor) => editor.hasUnsettledPaint())
-      .map((editor) => editor.key()),
-  );
+  private readonly editor = viewChild(StepEditor);
 
   /** The steps up to this one, whose paints its surface shows. */
   protected stepsUpTo(index: number): StepDraft[] {
@@ -180,38 +158,16 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   }
 
   protected addStep(): void {
-    const added = this.toFormStep({ technique: 'layer' });
-    this.steps.update((steps) => [...steps, added]);
-    this.openKey.set(added.key);
-  }
-
-  protected changeStep(key: number, changes: Partial<StepDraft>): void {
-    this.steps.update((steps) =>
-      steps.map((item) => (item.key === key ? { key, step: { ...item.step, ...changes } } : item)),
-    );
+    this.openKey.set(this.recipe.addStep({ technique: 'layer' }));
   }
 
   protected removeStep(key: number): void {
-    this.steps.update((steps) => steps.filter((step) => step.key !== key));
+    this.recipe.removeStep(key);
     this.afterRender(() => this.addButton()?.nativeElement.focus());
   }
 
-  /** Shows an own paint as the user changed it, here and in the saved recipes. */
-  protected applyPaint(paint: Paint): void {
-    this.steps.update((steps) => steps.map(({ key, step }) => ({ key, step: withChangedPaint(step, paint) })));
-    this.store.applyPaint(paint);
-  }
-
-  /** Takes a deleted own paint out of the steps, unless a saved recipe keeps it: only then can it still be saved. */
-  protected takeOutPaint(paintId: string): void {
-    const isKept = this.store.recipes().some((recipe) => paintsOf(recipe).some((paint) => paint.id === paintId));
-
-    if (!isKept) {
-      this.steps.update((steps) => steps.map(({ key, step }) => ({ key, step: withoutPaint(step, paintId) })));
-    }
-  }
-
   constructor() {
+    this.recipe.startWith(this.initial);
     this.store.reload();
 
     effect(() => {
@@ -222,7 +178,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   }
 
   /** Starts over with what is stored now, but only as long as the user entered nothing. */
-  private takeInNewer(stored: FormContent): void {
+  private takeInNewer(stored: DraftContent): void {
     if (!this.unsaved.hasChanges() && comparable(stored) !== comparable(this.initial())) {
       this.initial.set(stored);
     }
@@ -238,11 +194,9 @@ export class RecipeFormPage implements AsksBeforeLeaving {
       return;
     }
 
-    const steps = [...this.steps()];
-    const [moved] = steps.splice(from, 1);
-    steps.splice(to, 0, moved);
-    this.steps.set(steps);
-    this.movedText.set(`${TECHNIQUE_LABELS[moved.step.technique]} is now step ${to + 1}.`);
+    const { technique } = this.steps()[from].step;
+    this.recipe.moveStep(from, to);
+    this.movedText.set(`${TECHNIQUE_LABELS[technique]} is now step ${to + 1}.`);
   }
 
   /** Moves the step by one place; the focus stays on its button, or on the other one at either end. */
@@ -324,28 +278,20 @@ export class RecipeFormPage implements AsksBeforeLeaving {
     }
 
     this.openKey.set(this.stepsWithoutPaint()[0]?.key);
-    this.afterRender(() =>
-      this.editors()
-        .find((editor) => editor.key() === this.openKey())
-        ?.focusPaintSearch(),
-    );
+    this.afterRender(() => this.editor()?.focusPaintSearch());
   }
 
-  private startingDraft(): FormContent {
+  private startingDraft(): DraftContent {
     const original = this.original();
 
     if (original === undefined) {
-      return { name: '', steps: [this.toFormStep({ technique: 'basecoat' })] };
+      return { name: '', steps: [this.recipe.toKeyedStep({ technique: 'basecoat' })] };
     }
 
     return {
       name: this.id() === undefined ? `${original.name} copy` : original.name,
-      steps: original.steps.map((step) => this.toFormStep(step)),
+      steps: original.steps.map((step) => this.recipe.toKeyedStep(step)),
     };
-  }
-
-  private toFormStep(step: StepDraft): FormStep {
-    return { key: this.nextKey++, step };
   }
 
   private afterRender(callback: () => void): void {
@@ -354,7 +300,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
 }
 
 /** The content as text to compare; paints count by which one they are, as changing an own paint saves it at once. */
-function comparable({ name, steps }: FormContent): string {
+function comparable({ name, steps }: DraftContent): string {
   const uses = steps.map(({ step: { technique, paint, mix, note } }) => ({
     technique,
     paintId: paint?.id,

@@ -84,7 +84,7 @@
       data-testid="own-paint-submit"
       [disabled]="isSaving()"
       [attr.aria-busy]="isSaving()"
-      (click)="save()"
+      (click)="submit()"
     >
       Save paint
     </button>
@@ -98,7 +98,7 @@
     data-testid="own-paint-submit"
     [disabled]="isSaving()"
     [attr.aria-busy]="isSaving()"
-    (click)="save()"
+    (click)="submit()"
   >
     Create paint
   </button>

@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, linkedSignal, resource, signal } from '@angular/core';
 import type { PaintPage } from '@greyhoarder/domain/painting';
 import { HttpPaintsAdapter } from '../../../infrastructure/http-paints-adapter';
+import { RecipeEditor } from '../recipe-editor';
 
 /** Which paints of a search the server is asked for. */
 interface PaintRequest {
@@ -18,11 +19,13 @@ interface PaintAnswer {
 @Injectable()
 export class PaintSearch {
   private readonly adapter = inject(HttpPaintsAdapter);
+  private readonly recipe = inject(RecipeEditor);
 
   /** As the user typed it. */
   readonly query = signal('');
-  /** What the server is asked for, nothing without a text; another text starts with the first paints again. */
+  /** What the server is asked for, nothing without a text; another text or a changed own paint starts with the first paints again. */
   private readonly request = linkedSignal<PaintRequest | undefined>(() => {
+    this.recipe.ownPaintsVersion();
     const text = this.query().trim();
 
     return text === '' ? undefined : { text, offset: 0 };
@@ -75,10 +78,5 @@ export class PaintSearch {
     if (!this.answer.isLoading() && page !== undefined && page.paints.length < page.total) {
       this.request.update((request) => request && { ...request, offset: page.paints.length });
     }
-  }
-
-  /** Asks for the first paints of the search again, after one of the user's own changed. */
-  startAgain(): void {
-    this.request.update((request) => request && { ...request, offset: 0 });
   }
 }

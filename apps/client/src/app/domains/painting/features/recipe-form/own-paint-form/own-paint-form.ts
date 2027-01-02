@@ -1,11 +1,11 @@
-import { Component, computed, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { type PaintKind, paintKinds } from '@greyhoarder/domain/catalog';
-import type { OwnPaint, Paint } from '@greyhoarder/domain/painting';
+import type { Paint } from '@greyhoarder/domain/painting';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HttpPaintsAdapter } from '../../../infrastructure/http-paints-adapter';
 import { PAINT_KIND_LABELS } from '../../../util/paint-kind-labels';
+import type { OwnPaintContent, UnsavedPaint } from '../recipe-editor';
 
 /** The color field always has a color; a new paint starts with a neutral gray. */
 const NEW_PAINT_HEX = '#808080';
@@ -13,7 +13,7 @@ const NEW_PAINT_HEX = '#808080';
 /** Tells the fields of several forms apart. */
 let nextId = 0;
 
-/** The fields of an own paint, to create one or to change it. Saves it at once, whatever happens to the recipe. */
+/** The fields of an own paint, to create one or to change it. */
 @Component({
   selector: 'app-own-paint-form',
   imports: [NgIcon, HlmButton],
@@ -22,14 +22,13 @@ let nextId = 0;
   host: { class: 'flex flex-wrap items-end gap-4' },
 })
 export class OwnPaintForm {
-  private readonly adapter = inject(HttpPaintsAdapter);
-
   /** The own paint to change; undefined to create one. */
   readonly paint = input<Paint>();
   /** The name a new paint starts with. */
   readonly suggestedName = input('');
-  /** The paint as the server saved it. */
-  readonly saved = output<OwnPaint>();
+  /** The paint as it was entered before, while the server has not saved it. */
+  readonly unsaved = input<UnsavedPaint>();
+  readonly submitted = output<OwnPaintContent>();
   readonly cancelled = output();
   readonly deletePressed = output();
 
@@ -37,15 +36,17 @@ export class OwnPaintForm {
   protected readonly kinds = paintKinds;
   protected readonly kindLabels = PAINT_KIND_LABELS;
 
-  protected readonly name = linkedSignal(() => this.paint()?.name ?? this.suggestedName());
-  protected readonly kind = linkedSignal<PaintKind>(() => this.paint()?.kind ?? paintKinds[0]);
-  protected readonly hex = linkedSignal(() => this.paint()?.hex ?? NEW_PAINT_HEX);
+  /** Stays the same when saving fails, so what was entered meanwhile is kept. */
+  private readonly entered = computed(() => this.unsaved()?.content);
+  protected readonly name = linkedSignal(() => this.entered()?.name ?? this.paint()?.name ?? this.suggestedName());
+  protected readonly kind = linkedSignal<PaintKind>(() => this.entered()?.kind ?? this.paint()?.kind ?? paintKinds[0]);
+  protected readonly hex = linkedSignal(() => this.entered()?.hex ?? this.paint()?.hex ?? NEW_PAINT_HEX);
 
   /** From the first try to save on, the form says when the name is missing. */
   private readonly isChecked = signal(false);
   protected readonly isNameMissing = computed(() => this.isChecked() && this.name().trim() === '');
-  readonly isSaving = signal(false);
-  readonly hasSaveFailed = signal(false);
+  protected readonly isSaving = computed(() => this.unsaved()?.hasFailed === false);
+  protected readonly hasSaveFailed = computed(() => this.unsaved()?.hasFailed === true);
 
   private readonly nameField = viewChild.required<ElementRef<HTMLInputElement>>('nameField');
 
@@ -53,31 +54,13 @@ export class OwnPaintForm {
     this.kind.set(paintKinds[index]);
   }
 
-  protected async save(): Promise<void> {
+  protected submit(): void {
     this.isChecked.set(true);
-    this.hasSaveFailed.set(false);
 
     if (this.isNameMissing()) {
       this.nameField().nativeElement.focus();
-
-      return;
+    } else {
+      this.submitted.emit({ name: this.name(), kind: this.kind(), hex: this.hex() });
     }
-
-    this.isSaving.set(true);
-
-    try {
-      this.saved.emit(await this.send());
-    } catch {
-      this.hasSaveFailed.set(true);
-    } finally {
-      this.isSaving.set(false);
-    }
-  }
-
-  private send(): Promise<OwnPaint> {
-    const id = this.paint()?.id;
-    const content = { name: this.name(), kind: this.kind(), hex: this.hex() };
-
-    return id === undefined ? this.adapter.add(content) : this.adapter.update({ ...content, id });
   }
 }

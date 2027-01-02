@@ -127,10 +127,11 @@
     </p>
   }
   <app-paint-picker
+    [stepKey]="key()"
+    [isMixing]="isMixing()"
     [chosenId]="isMixing() ? undefined : step().paint?.id"
     (chosen)="choosePaint($event)"
-    (paintChanged)="paintChanged.emit($event)"
-    (paintDeleted)="paintDeleted.emit($event)"
+    (created)="focusPaint($event)"
   />
 </div>
 

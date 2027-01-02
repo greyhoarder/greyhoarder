@@ -8,6 +8,7 @@ import {
   input,
   linkedSignal,
   output,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
@@ -21,16 +22,18 @@ import {
   type PaintMix,
   type StepDraft,
   techniques,
+  withAddedPaint,
 } from '@greyhoarder/domain/painting';
 import { PaintSwatch } from '../../../ui/paint-swatch/paint-swatch';
 import { StepSurface } from '../../../ui/step-surface/step-surface';
 import { TECHNIQUE_LABELS } from '../../../util/technique-labels';
 import { PaintPicker } from '../paint-picker/paint-picker';
+import { RecipeEditor } from '../recipe-editor';
 
 /** Tells the fields of several editors apart. */
 let nextId = 0;
 
-/** What a step of the recipe form unfolds to: technique, paint, mix and note. */
+/** The unfolded step of the recipe form: technique, paint, mix and note. */
 @Component({
   selector: 'app-step-editor',
   imports: [NgIcon, HlmButton, PaintPicker, PaintSwatch, StepSurface],
@@ -40,8 +43,9 @@ let nextId = 0;
 })
 export class StepEditor {
   private readonly injector = inject(Injector);
+  private readonly recipe = inject(RecipeEditor);
 
-  /** Tells the editors of several steps apart, also while steps are moved. */
+  /** Which step of the draft this is, also while steps are moved. */
   readonly key = input.required<number>();
   readonly step = input.required<StepDraft>();
   /** Its place in the recipe, from 1. */
@@ -51,22 +55,17 @@ export class StepEditor {
   /** Only what the user changed: the step shown here may already be outdated when changes follow quickly. */
   readonly changed = output<Partial<StepDraft>>();
   readonly removed = output();
-  /** An own paint as it is now, after the user changed it; other steps may use it too. */
-  readonly paintChanged = output<Paint>();
-  /** The id of an own paint the user deleted; other steps may use it too. */
-  readonly paintDeleted = output<string>();
 
   private readonly picker = viewChild.required(PaintPicker);
-  /** An own paint is being saved or could not be saved; its outcome is lost when this editor goes. */
-  readonly hasUnsettledPaint = computed(() => this.picker().hasUnsettledPaint());
   /** The names of the step's own paint and of the one mixed in. */
   private readonly chips = viewChildren<ElementRef<HTMLElement>>('chip');
   private readonly tiles = viewChildren<ElementRef<HTMLButtonElement>>('tile');
 
-  /** The next chosen paint is mixed in instead of replacing the paint of the step; ends when the step loses its paint. */
+  /** The next chosen paint is mixed in instead of replacing the paint of the step; ends when the step can't be mixed any more. */
   protected readonly isMixing = linkedSignal({
-    source: () => this.step().paint === undefined,
-    computation: () => false,
+    source: () => this.step().paint !== undefined && this.step().mix === undefined,
+    computation: (canBeMixed) =>
+      canBeMixed && untracked(() => this.recipe.unsavedPaintOf(this.key())?.isMixing ?? false),
   });
   protected readonly minParts = MIN_PARTS;
   protected readonly maxParts = MAX_PARTS;
@@ -89,16 +88,19 @@ export class StepEditor {
   }
 
   protected choosePaint(paint: Paint): void {
-    const index = this.isMixing() ? 1 : 0;
-    this.changed.emit(this.isMixing() ? { mix: { paint, ratio: [1, 1] } } : { paint });
-    this.isMixing.set(false);
-    // The pressed result is gone, so the focus needs a new place.
-    afterNextRender(() => this.chips()[index]?.nativeElement.focus(), { injector: this.injector });
+    const isMixing = this.isMixing();
+    const added = withAddedPaint(this.step(), paint, isMixing);
+    this.changed.emit({ paint: added.paint, mix: added.mix });
+    this.focusPaint(isMixing);
+  }
+
+  /** The pressed result or button is gone, so the focus moves to the name of the paint the step has now. */
+  protected focusPaint(isMixedIn: boolean): void {
+    afterNextRender(() => this.chips()[isMixedIn ? 1 : 0]?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** Takes the step's own paint out; one mixed in takes its place. */
   protected removePaint(): void {
-    this.isMixing.set(false);
     this.changed.emit({ paint: this.step().mix?.paint, mix: undefined });
     this.focusPaintSearch();
   }

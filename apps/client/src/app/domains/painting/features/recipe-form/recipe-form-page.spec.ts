@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { OwnPaint, Recipe } from '@greyhoarder/domain/painting';
+import type { OwnPaint, Paint, Recipe } from '@greyhoarder/domain/painting';
 import { RecipesStore } from '../../data/recipes-store';
 import { HttpPaintsAdapter } from '../../infrastructure/http-paints-adapter';
 import { HttpRecipesAdapter } from '../../infrastructure/http-recipes-adapter';
@@ -204,17 +204,26 @@ describe('Recipe form', () => {
       ],
     };
 
-    /** The form with the own paint found in the open step. */
-    async function findOwnPaint(opened: Parameters<typeof openForm>[0]) {
+    const MEDIUM: Paint = {
+      id: 'contrast-medium',
+      name: 'Contrast Medium',
+      kind: 'clear',
+      brand: 'Citadel',
+      range: 'Technical',
+    };
+
+    /** The form with the own paint found in the open step, and after it those of the catalog. */
+    async function findOwnPaint(opened: Parameters<typeof openForm>[0], ...catalog: Paint[]) {
       let ownPaints = [RUST];
 
       const paints = {
         search: vi.fn(() =>
           Promise.resolve({
-            paints: ownPaints,
-            total: ownPaints.length,
+            paints: [...ownPaints, ...catalog],
+            total: ownPaints.length + catalog.length,
           }),
         ),
+        add: vi.fn<HttpPaintsAdapter['add']>((content) => Promise.resolve({ ...content, id: 'new-rust' })),
         update: vi.fn((paint: OwnPaint) => Promise.resolve(paint)),
         delete: vi.fn((id: string) => {
           ownPaints = ownPaints.filter((paint) => paint.id !== id);
@@ -237,6 +246,70 @@ describe('Recipe form', () => {
 
       return form;
     }
+
+    /** A new recipe whose first step gets a new paint; its fields are unfolded. */
+    async function startCreatingPaint() {
+      const form = await findOwnPaint({});
+      await form.enter('paint-search', "Grandpa's rust");
+      await form.click('paint-create');
+
+      return form;
+    }
+
+    it("creates a paint of the user's own and takes it for the step", async () => {
+      const { all, click, paints, stepTexts } = await startCreatingPaint();
+      const before = stepTexts()[0];
+
+      await click('own-paint-submit');
+
+      expect(before).toContain('No paint yet');
+      expect(paints.add).toHaveBeenCalledWith(expect.objectContaining({ name: "Grandpa's rust" }));
+      expect(stepTexts()[0]).toContain("Grandpa's rust");
+      expect(all('paint-create-form')).toHaveLength(0);
+    });
+
+    it('takes a created paint for the step when the search is emptied while it is saved', async () => {
+      const { click, enter, paints, stepTexts } = await startCreatingPaint();
+      let finishSaving: () => void = () => undefined;
+      paints.add.mockImplementation(
+        (content) => new Promise((resolve) => (finishSaving = () => resolve({ ...content, id: 'new-rust' }))),
+      );
+
+      await click('own-paint-submit');
+      await enter('paint-search', '');
+      finishSaving();
+
+      await vi.waitFor(() => expect(stepTexts()[0]).toContain("Grandpa's rust"));
+    });
+
+    it("says that the paint can't be saved when the server does not answer", async () => {
+      const { all, click, enter, paints, textOf } = await startCreatingPaint();
+      paints.add.mockRejectedValue(new Error('offline'));
+
+      await enter('own-paint-name', 'Orange rust');
+      await click('own-paint-submit');
+
+      expect(textOf('own-paint-error')).toBe("Can't create the paint right now. Try again in a moment.");
+      expect((all('own-paint-name')[0] as HTMLInputElement).value).toBe('Orange rust');
+    });
+
+    it("takes the next paint as the step's own when the paint to mix with was deleted", async () => {
+      const { adapter, click, clickInDialog, enter, enterName } = await findOwnPaint({}, MEDIUM);
+      await enterName('Rusty blades');
+      await click('paint-result');
+
+      await click('step-mix');
+      await enter('paint-search', 'rust');
+      await click('paint-edit');
+      await click('own-paint-delete');
+      await clickInDialog('paint-delete-confirm');
+      await click('paint-result');
+      await click('recipe-form-save');
+
+      const [saved] = adapter.add.mock.calls[0] ?? [];
+
+      expect(saved?.steps).toEqual([{ technique: 'basecoat', paint: MEDIUM }]);
+    });
 
     it('shows a changed own paint in every step that uses it', async () => {
       const { click, enter, stepTexts } = await openOwnPaint();

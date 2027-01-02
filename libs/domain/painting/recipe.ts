@@ -49,6 +49,14 @@ export function withChangedPaint<Step extends StepDraft>(step: Step, paint: Pain
   return { ...step, ...(step.paint?.id === paint.id && { paint }), ...(mix && { mix }) };
 }
 
+/**
+ * The step with this paint in place of its own, or mixed into it at 1:1. A step without a paint of its own has
+ * nothing to mix with, so there the paint becomes its own.
+ */
+export function withAddedPaint(step: StepDraft, paint: Paint, isMixing: boolean): StepDraft {
+  return isMixing && step.paint !== undefined ? { ...step, mix: { paint, ratio: [1, 1] } } : { ...step, paint };
+}
+
 /** The step without this paint; one mixed into it takes its place. */
 export function withoutPaint(step: StepDraft, paintId: string): StepDraft {
   const mix = step.mix?.paint.id === paintId ? undefined : step.mix;

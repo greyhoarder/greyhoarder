@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import type { OwnPaint, Paint, PaintPage } from '@greyhoarder/domain/painting';
+import { RecipesStore } from '../../../data/recipes-store';
 import { HttpPaintsAdapter } from '../../../infrastructure/http-paints-adapter';
+import { RecipeEditor } from '../recipe-editor';
 import { PaintPicker } from './paint-picker';
 
 const BLACK_GREEN: Paint = {
@@ -54,18 +56,19 @@ function searchIn(paints: readonly Paint[]): HttpPaintsAdapter['search'] {
 
 describe('Paint picker', () => {
   /** The picker after the user searched for the text. */
-  async function searchFor(
-    text: string,
-    search: HttpPaintsAdapter['search'] = searchIn(PAINTS),
-    add?: HttpPaintsAdapter['add'],
-  ) {
+  async function searchFor(text: string, search: HttpPaintsAdapter['search'] = searchIn(PAINTS)) {
     const searched = vi.fn(search);
 
     TestBed.configureTestingModule({
-      providers: [{ provide: HttpPaintsAdapter, useValue: { search: searched, add } }],
+      providers: [
+        RecipeEditor,
+        { provide: RecipesStore, useValue: {} },
+        { provide: HttpPaintsAdapter, useValue: { search: searched } },
+      ],
     });
 
     const fixture = TestBed.createComponent(PaintPicker);
+    fixture.componentRef.setInput('stepKey', 0);
     const chosen = vi.fn<(paint: Paint) => void>();
     fixture.componentInstance.chosen.subscribe(chosen);
     await fixture.whenStable();
@@ -133,34 +136,6 @@ describe('Paint picker', () => {
       "Can't search the paints right now. Try again in a moment.",
     );
     expect(all('paint-none-found')).toHaveLength(0);
-  });
-
-  it("creates a paint of the user's own and takes it for the step", async () => {
-    const add = vi.fn<HttpPaintsAdapter['add']>((content) => Promise.resolve({ ...content, id: 'rust' }));
-    const { all, chosen, click } = await searchFor("Grandpa's rust", searchIn(PAINTS), add);
-
-    await click('paint-create');
-    await click('own-paint-submit');
-
-    expect(add).toHaveBeenCalledWith(expect.objectContaining({ name: "Grandpa's rust" }));
-    expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ id: 'rust', name: "Grandpa's rust" }));
-    expect(all('paint-create-form')).toHaveLength(0);
-  });
-
-  it('takes a created paint for the step when the search is emptied while it is saved', async () => {
-    let finishSaving: () => void = () => undefined;
-
-    const add: HttpPaintsAdapter['add'] = (content) =>
-      new Promise((resolve) => (finishSaving = () => resolve({ ...content, id: 'rust' })));
-
-    const { chosen, click, type } = await searchFor("Grandpa's rust", searchIn(PAINTS), add);
-
-    await click('paint-create');
-    await click('own-paint-submit');
-    await type('');
-    finishSaving();
-
-    await vi.waitFor(() => expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ name: "Grandpa's rust" })));
   });
 
   it('lets the user create a paint only once the search has answered', async () => {

@@ -15,6 +15,7 @@ export {
   type RecipeStep,
   type StepDraft,
   withChangedPaint,
+  withAddedPaint,
   withoutPaint,
 } from './recipe.js';
 export { parseScheme, repeatedAreas, type Scheme, type SchemeArea } from './scheme.js';

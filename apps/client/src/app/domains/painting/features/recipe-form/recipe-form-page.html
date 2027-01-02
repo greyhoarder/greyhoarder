@@ -137,18 +137,15 @@
               </button>
             </div>
           </div>
-          @if (isOpen || unsettledKeys().includes(item.key)) {
+          @if (isOpen) {
             <app-step-editor
               class="border-t p-4 sm:p-5"
-              [hidden]="!isOpen"
               [key]="item.key"
               [step]="step"
               [number]="$index + 1"
               [isPaintMissing]="stepsWithoutPaint().includes(item)"
-              (changed)="changeStep(item.key, $event)"
+              (changed)="recipe.changeStep(item.key, $event)"
               (removed)="removeStep(item.key)"
-              (paintChanged)="applyPaint($event)"
-              (paintDeleted)="takeOutPaint($event)"
             />
           }
         </li>

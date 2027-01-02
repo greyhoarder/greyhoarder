@@ -74,7 +74,7 @@
                       data-testid="paint-edit"
                       [attr.aria-label]="'Change ' + paint.name"
                       [attr.aria-expanded]="changedPaint()?.id === paint.id"
-                      (click)="toggleChanging(paint)"
+                      (click)="toggleFields(paint)"
                     >
                       <ng-icon name="lucidePencil" size="16" />
                     </button>
@@ -85,7 +85,8 @@
                     class="my-2 rounded-lg bg-muted/50 p-3"
                     data-testid="paint-edit-form"
                     [paint]="paint"
-                    (saved)="takeChanged($event)"
+                    [unsaved]="unsaved()"
+                    (submitted)="save($event, paint)"
                     (cancelled)="stopChanging()"
                     (deletePressed)="askToDelete(paint)"
                   />
@@ -122,9 +123,9 @@
         type="button"
         class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-dashed border-muted-foreground bg-muted px-3 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         data-testid="paint-create"
-        [disabled]="search.isLoadingFirst() || isSaving()"
+        [disabled]="search.isLoadingFirst() || unsaved()?.hasFailed === false"
         [attr.aria-expanded]="isCreating()"
-        (click)="isCreating.set(!isCreating())"
+        (click)="toggleFields('new')"
       >
         <ng-icon name="lucidePlus" size="14" class="shrink-0" />
         <span class="truncate">Create “{{ newName() }}”</span>
@@ -136,7 +137,8 @@
         class="pt-2"
         data-testid="paint-create-form"
         [suggestedName]="newName()"
-        (saved)="choose($event)"
+        [unsaved]="unsaved()"
+        (submitted)="save($event)"
       />
     }
   </div>
