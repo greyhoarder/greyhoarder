@@ -65,7 +65,7 @@ has none, "Users" has "Add user".
 | Delete dialog buttons | Cancel · Delete account, while deleting: Deleting… |
 | Add buttons | Cancel · Add user, while adding: Adding… |
 | Change failed | Can't change this account. {reason} |
-| Delete failed | Can't change this account right now. Try again in a moment. |
+| Delete failed | Can't delete this account. {reason} |
 | Add errors | Enter a username. · Use 3 to 32 characters. · Use only letters, digits, dots, underscores and hyphens. · This username is taken. · Enter a password. · Can't add the user. {reason} |
 | Load failed | Can't load the users right now. Try again in a moment. |
 

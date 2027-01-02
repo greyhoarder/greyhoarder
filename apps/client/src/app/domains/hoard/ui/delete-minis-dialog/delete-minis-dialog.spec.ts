@@ -2,17 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { DeleteMinisDialog } from './delete-minis-dialog';
 
 describe('Delete minis dialog', () => {
-  const render = async ({
-    isDeleting = false,
-    hasFailed = false,
-  }: { isDeleting?: boolean; hasFailed?: boolean } = {}) => {
+  const render = async ({ isDeleting = false, failure }: { isDeleting?: boolean; failure?: string } = {}) => {
     const fixture = TestBed.createComponent(DeleteMinisDialog);
     fixture.componentRef.setInput('screen', 'hoard');
     fixture.componentRef.setInput('isOpen', true);
     fixture.componentRef.setInput('count', 3);
     fixture.componentRef.setInput('names', 'Boy ×2, Nob');
     fixture.componentRef.setInput('isDeleting', isDeleting);
-    fixture.componentRef.setInput('hasFailed', hasFailed);
+    fixture.componentRef.setInput('failure', failure);
     await fixture.whenStable();
 
     // The dialog opens in an overlay outside the component.
@@ -71,10 +68,10 @@ describe('Delete minis dialog', () => {
     expect(confirmed).not.toHaveBeenCalled();
   });
 
-  it('says that deleting failed', async () => {
-    const { find } = await render({ hasFailed: true });
+  it('says why deleting failed', async () => {
+    const { find } = await render({ failure: "Can't reach the server." });
 
-    expect(find('hoard-delete-error')).not.toBeNull();
+    expect(find('hoard-delete-error')?.textContent?.trim()).toBe("Can't delete the minis. Can't reach the server.");
   });
 
   it('cannot be confirmed again while deleting', async () => {

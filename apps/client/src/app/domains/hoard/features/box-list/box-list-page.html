@@ -144,7 +144,7 @@
   [builtMiniCount]="deletion.builtMiniCount()"
   [sprueMiniCount]="deletion.sprueMiniCount()"
   [isDeleting]="deletion.isDeleting()"
-  [hasFailed]="deletion.hasFailed()"
+  [failure]="deletion.failure()"
   (confirmed)="delete()"
   (keptBuiltMinis)="deleteKeepingBuiltMinis()"
   (closed)="deletion.cancel()"

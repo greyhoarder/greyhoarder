@@ -216,6 +216,7 @@ muted line, the "or" is plain.
 | Not found | This mini isn't in your hoard. |
 | Load failed | Can't load this mini right now. Try again in a moment. |
 | Save failed | Your change was not saved. {reason} |
+| Delete failed | Can't delete the mini. {reason} |
 
 ## States
 
@@ -231,7 +232,7 @@ muted line, the "or" is plain.
 | Load failed | The server does not answer | The load-failed message in `destructive` below the back link, announced to screen readers |
 | Save failed | A change or the build is not saved | The save-failed message in `destructive` in place of the save note, announced to screen readers; what was entered stays |
 | Leaving | "Leave the hoard…" chosen in the mini menu | The leave panel; "Leave the hoard" disabled until a reason is chosen |
-| Deleting | "Delete mini…" chosen in the mini menu | The delete dialog |
+| Deleting | "Delete mini…" chosen in the mini menu | The delete dialog; when the server does not delete the mini, the delete-failed message appears in the dialog, and in place of the save note until the next change is saved |
 | Gone | The mini is gone | The gone bar; no workbench toggle; on the sprue no build bar; everything else as for minis on the sprue or past it, saved at once |
 | Parts from | Stripped minis name this mini as a recipient | The "Parts from" card |
 | Picking a photo | "Add photo" or "Change" pressed, or an image pasted on the page | The photo picker; with a pasted image, that image as its preview |

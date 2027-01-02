@@ -20,7 +20,8 @@ export class EmptyBoxesDialog {
   /** The names of the empty boxes. */
   readonly names = input.required<readonly string[]>();
   readonly isDeleting = input(false);
-  readonly hasFailed = input(false);
+  /** Why the server did not delete them; undefined without a failure. */
+  readonly failure = input<string>();
   readonly confirmed = output();
   /** Kept, or closed once the boxes are deleted. */
   readonly closed = output();

@@ -22,7 +22,8 @@ export class DeleteBoxDialog {
   /** How many of their minis are on the sprue: those that always go with them. */
   readonly sprueMiniCount = input.required<number>();
   readonly isDeleting = input(false);
-  readonly hasFailed = input(false);
+  /** Why the server did not delete them; undefined without a failure. */
+  readonly failure = input<string>();
   /** Delete with all their minis. */
   readonly confirmed = output();
   /** Delete, keeping their minis past the sprue without a box. */
@@ -34,7 +35,7 @@ export class DeleteBoxDialog {
   protected readonly chosen = signal<'keep' | 'delete'>('delete');
   protected readonly canKeep = computed(() => this.builtMiniCount() > 0);
 
-  private readonly isOne = computed(() => this.names().length === 1);
+  protected readonly isOne = computed(() => this.names().length === 1);
 
   protected readonly title = computed(() => {
     const [first] = this.names();

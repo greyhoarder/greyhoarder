@@ -414,6 +414,18 @@ describe('Recipe form', () => {
       expect(stepTexts()[0]).toContain("Grandpa's rust");
     });
 
+    it('says why the paint was not deleted', async () => {
+      const { click, clickInDialog, paints } = await openOwnPaint();
+      paints.delete.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
+
+      await click('own-paint-delete');
+      await clickInDialog('paint-delete-confirm');
+
+      const error = document.querySelector('[data-testid="paint-delete-error"]');
+
+      expect(error?.textContent.trim()).toBe("Can't delete the paint. Can't reach the server.");
+    });
+
     it('takes a deleted own paint out of a step when no saved recipe uses it', async () => {
       const { adapter, click, clickInDialog, enter, enterName, stepTexts, textOf } = await findOwnPaint({});
       await enterName('Rusty blades');

@@ -344,7 +344,7 @@
     [count]="deletion.count()"
     [names]="deletion.names()"
     [isDeleting]="deletion.isDeleting()"
-    [hasFailed]="deletion.hasFailed()"
+    [failure]="deletion.failure()"
     (confirmed)="deleteSelected()"
     (closed)="deletion.cancel()"
   />
@@ -353,7 +353,7 @@
     [isOpen]="boxesDeletion.isAsking() && boxQuestion() === 'emptied'"
     [names]="boxesDeletion.names()"
     [isDeleting]="boxesDeletion.isDeleting()"
-    [hasFailed]="boxesDeletion.hasFailed()"
+    [failure]="boxesDeletion.failure()"
     (confirmed)="deleteBox()"
     (closed)="boxesDeletion.cancel()"
   />
@@ -363,7 +363,7 @@
     [builtMiniCount]="boxesDeletion.builtMiniCount()"
     [sprueMiniCount]="boxesDeletion.sprueMiniCount()"
     [isDeleting]="boxesDeletion.isDeleting()"
-    [hasFailed]="boxesDeletion.hasFailed()"
+    [failure]="boxesDeletion.failure()"
     (confirmed)="deleteBox()"
     (keptBuiltMinis)="deleteBoxKeepingBuiltMinis()"
     (closed)="boxesDeletion.cancel()"

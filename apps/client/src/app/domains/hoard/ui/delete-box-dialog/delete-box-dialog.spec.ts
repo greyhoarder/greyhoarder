@@ -101,6 +101,15 @@ describe('Delete box dialog', () => {
     expect(find('box-delete-box-confirm')?.textContent?.trim()).toBe('Delete with minis');
   });
 
+  it('says why deleting failed', async () => {
+    const { fixture, find } = await render();
+
+    fixture.componentRef.setInput('failure', "Can't reach the server.");
+    await fixture.whenStable();
+
+    expect(find('box-delete-box-error')?.textContent?.trim()).toBe("Can't delete the box. Can't reach the server.");
+  });
+
   it('closes without deleting when cancelled', async () => {
     const { fixture, find } = await render();
     const confirmed = vi.fn();

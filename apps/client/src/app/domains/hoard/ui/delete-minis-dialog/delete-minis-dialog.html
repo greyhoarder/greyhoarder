@@ -18,9 +18,9 @@
       <p class="flex min-h-24 items-center justify-center rounded-lg bg-muted px-4 py-3 text-center text-sm">
         {{ names() }}
       </p>
-      @if (hasFailed()) {
+      @if (failure(); as reason) {
         <p class="text-sm text-destructive" role="alert" [attr.data-testid]="screen() + '-delete-error'">
-          Can't delete right now. Try again in a moment.
+          Can't delete the {{ count() === 1 ? 'mini' : 'minis' }}. {{ reason }}
         </p>
       }
     </div>

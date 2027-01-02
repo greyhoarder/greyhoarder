@@ -43,6 +43,15 @@ export interface PartDraft {
 
 export type SaveState = 'saved' | 'saving' | 'failed';
 
+/** What deleting minis came to. */
+export interface MinisDeleted {
+  readonly isDeleted: boolean;
+  /** The boxes left without any minis. */
+  readonly emptiedBoxIds: readonly string[];
+  /** Why the server did not delete them. */
+  readonly failure?: string;
+}
+
 /** Another mini named on the screen, e.g. as a recipient of parts or as their source. */
 export interface MiniLink {
   readonly id: string;
@@ -273,8 +282,8 @@ export class MiniEditor {
   readonly isBuilding = signal(false);
   /** Of the mini shown; another one starts anew. */
   readonly saveState = linkedSignal<string, SaveState>({ source: this.miniId, computation: () => 'saved' });
-  /** Why the last change was not saved, while `saveState` is `failed`. */
-  readonly failureReason = signal('');
+  /** What failed and why, while `saveState` is `failed`. */
+  readonly failureText = signal('');
 
   /** Past the sprue; building is what takes minis off it. */
   setStatus(status: HobbyStatus): void {
@@ -421,12 +430,8 @@ export class MiniEditor {
     void this.save({ departure: null });
   }
 
-  /**
-   * Deletes as many minis of the row as given for good, the first one first.
-   *
-   * @returns whether they are deleted, and the ids of the boxes left without any minis; boxes stay
-   */
-  async delete(count: number): Promise<{ readonly isDeleted: boolean; readonly emptiedBoxIds: readonly string[] }> {
+  /** Deletes as many minis of the row as given for good, the first one first; boxes stay, also those left without any minis. */
+  async delete(count: number): Promise<MinisDeleted> {
     const ids = this.firstOfRow(count);
     this.saveState.set('saving');
 
@@ -437,9 +442,10 @@ export class MiniEditor {
 
       return { isDeleted: true, emptiedBoxIds };
     } catch (error) {
-      this.markFailed(saveFailureReason(error));
+      const failure = saveFailureReason(error);
+      this.markFailed(`Can't delete the ${ids.length === 1 ? 'mini' : 'minis'}. ${failure}`);
 
-      return { isDeleted: false, emptiedBoxIds: [] };
+      return { isDeleted: false, emptiedBoxIds: [], failure };
     }
   }
 
@@ -490,7 +496,7 @@ export class MiniEditor {
       const failure = { what: unsavedChangesText(ids, this.minisStore.minis()), reason };
 
       if (isStillShown()) {
-        this.markFailed(reason);
+        this.markFailed(`Your change was not saved. ${reason}`);
         this.reportIfLeft(failure);
       } else {
         this.saveFailures.record(failure);
@@ -500,9 +506,9 @@ export class MiniEditor {
     }
   }
 
-  private markFailed(reason: string): void {
+  private markFailed(text: string): void {
     this.saveState.set('failed');
-    this.failureReason.set(reason);
+    this.failureText.set(text);
   }
 
   private links(minis: readonly Mini[]): MiniLink[] {

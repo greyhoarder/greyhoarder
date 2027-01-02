@@ -161,9 +161,9 @@
     <p hlmAlertDialogDescription class="px-6 pt-7 text-center">
       You won't find it for new steps. Recipes that use it keep it as it is now.
     </p>
-    @if (hasDeleteFailed()) {
+    @if (deleteFailure(); as reason) {
       <p class="px-6 pt-5 text-sm text-destructive" role="alert" data-testid="paint-delete-error">
-        Can't delete right now. Try again in a moment.
+        Can't delete the paint. {{ reason }}
       </p>
     }
     <hlm-alert-dialog-footer>

@@ -11,9 +11,9 @@
       </hlm-alert-dialog-media>
       <h2 hlmAlertDialogTitle>{{ question() }}</h2>
     </hlm-alert-dialog-header>
-    @if (hasFailed()) {
+    @if (failure(); as reason) {
       <p class="px-6 pt-5 text-sm text-destructive" role="alert" [attr.data-testid]="screen() + '-empty-boxes-error'">
-        Can't delete right now. Try again in a moment.
+        Can't delete the {{ isOne() ? 'box' : 'boxes' }}. {{ reason }}
       </p>
     }
     <hlm-alert-dialog-footer>

@@ -133,9 +133,9 @@
         }
         This can't be undone.
       </p>
-      @if (hasDeleteFailed()) {
+      @if (deleteFailure(); as reason) {
         <p class="px-6 pt-5 text-sm text-destructive" role="alert" data-testid="recipe-delete-error">
-          Can't delete right now. Try again in a moment.
+          Can't delete the recipe. {{ reason }}
         </p>
       }
       <hlm-alert-dialog-footer>

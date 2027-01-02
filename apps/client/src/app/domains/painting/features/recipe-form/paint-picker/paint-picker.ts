@@ -20,6 +20,7 @@ import type { Paint } from '@greyhoarder/domain/painting';
 import { PaintSwatch } from '../../../ui/paint-swatch/paint-swatch';
 import { PAINT_KIND_LABELS } from '../../../util/paint-kind-labels';
 import { OwnPaintForm } from '../own-paint-form/own-paint-form';
+import { saveFailureReason } from '../../../../../shared/save-failures/save-failure-reason';
 import { type OwnPaintContent, RecipeEditor } from '../recipe-editor';
 import { PaintSearch } from './paint-search';
 
@@ -102,7 +103,8 @@ export class PaintPicker {
   protected readonly toDelete = signal<Paint | undefined>(undefined);
   protected readonly isAskingToDelete = signal(false);
   protected readonly isDeleting = signal(false);
-  protected readonly hasDeleteFailed = signal(false);
+  /** Why the server did not delete the paint. */
+  protected readonly deleteFailure = signal<string | undefined>(undefined);
 
   protected type(text: string): void {
     this.search.query.set(text);
@@ -173,7 +175,7 @@ export class PaintPicker {
 
   protected askToDelete(paint: Paint): void {
     this.toDelete.set(paint);
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
     this.isAskingToDelete.set(true);
   }
 
@@ -185,14 +187,14 @@ export class PaintPicker {
     }
 
     this.isDeleting.set(true);
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
 
     try {
       await this.recipe.deletePaint(paint.id);
       this.isAskingToDelete.set(false);
       this.stopChanging();
-    } catch {
-      this.hasDeleteFailed.set(true);
+    } catch (error) {
+      this.deleteFailure.set(saveFailureReason(error));
     } finally {
       this.isDeleting.set(false);
     }

@@ -115,7 +115,7 @@
   [count]="deletion.count()"
   [names]="deletion.names()"
   [isDeleting]="deletion.isDeleting()"
-  [hasFailed]="deletion.hasFailed()"
+  [failure]="deletion.failure()"
   (confirmed)="deleteSelected()"
   (closed)="deletion.cancel()"
 />
@@ -124,7 +124,7 @@
   [isOpen]="boxesDeletion.isAsking()"
   [names]="boxesDeletion.names()"
   [isDeleting]="boxesDeletion.isDeleting()"
-  [hasFailed]="boxesDeletion.hasFailed()"
+  [failure]="boxesDeletion.failure()"
   (confirmed)="deleteEmptyBoxes()"
   (closed)="boxesDeletion.cancel()"
 />

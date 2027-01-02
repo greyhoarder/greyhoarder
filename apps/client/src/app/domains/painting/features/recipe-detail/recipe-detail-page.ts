@@ -5,6 +5,7 @@ import { lucideChevronLeft, lucideCopy, lucidePencil, lucideTrash2, lucideX } fr
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { PaintedSchemes } from '../../application/schemes/painted-schemes';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { RecipesStore } from '../../data/recipes-store';
 import { paintsOf } from '@greyhoarder/domain/painting';
 import { HttpRecipesAdapter } from '../../infrastructure/http-recipes-adapter';
@@ -53,20 +54,21 @@ export class RecipeDetailPage {
 
   protected readonly isAskingToDelete = signal(false);
   protected readonly isDeleting = signal(false);
-  protected readonly hasDeleteFailed = signal(false);
+  /** Why the server did not delete it. */
+  protected readonly deleteFailure = signal<string | undefined>(undefined);
 
   constructor() {
     this.painted.reload();
   }
 
   protected askToDelete(): void {
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
     this.isAskingToDelete.set(true);
   }
 
   protected async delete(): Promise<void> {
     this.isDeleting.set(true);
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
 
     try {
       await this.adapter.delete(this.id());
@@ -74,8 +76,8 @@ export class RecipeDetailPage {
       await this.router.navigate(['/painting/recipes']);
       // Only now, or this page would say for a moment that the recipe does not exist.
       this.store.remove(this.id());
-    } catch {
-      this.hasDeleteFailed.set(true);
+    } catch (error) {
+      this.deleteFailure.set(saveFailureReason(error));
     } finally {
       this.isDeleting.set(false);
     }

@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { hasStatus, isUnreachable } from '../http/http-status';
 
-/** Why the server did not save something, for the user; refusals a page knows better it words itself. */
+/** Why the server did not save or delete something, for the user; refusals a page knows better it words itself. */
 export function saveFailureReason(cause: unknown): string {
   if (isUnreachable(cause)) {
     return "Can't reach the server.";

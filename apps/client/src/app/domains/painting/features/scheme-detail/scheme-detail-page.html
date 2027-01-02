@@ -118,9 +118,9 @@
         <h2 hlmAlertDialogTitle>Delete {{ scheme.name }} for good?</h2>
       </hlm-alert-dialog-header>
       <p hlmAlertDialogDescription class="px-6 pt-7 text-center">Its recipes stay. This can't be undone.</p>
-      @if (hasDeleteFailed()) {
+      @if (deleteFailure(); as reason) {
         <p class="px-6 pt-5 text-sm text-destructive" role="alert" data-testid="scheme-delete-error">
-          Can't delete right now. Try again in a moment.
+          Can't delete the scheme. {{ reason }}
         </p>
       }
       <hlm-alert-dialog-footer>

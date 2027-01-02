@@ -77,7 +77,8 @@ Each entry has an outline icon before its label.
   its screen exists.
 - The current entry is marked for screen readers (`aria-current="page"`).
 - The reasons of the save-failed bar are those of every screen: {reason}
-  after something that was not saved, in a screen spec, is one of them.
+  after something that was not saved or deleted, in a screen spec, is one of
+  them.
 - "Settings" opens [Settings](settings.md), the user row opens
   [Profile](profile.md).
 

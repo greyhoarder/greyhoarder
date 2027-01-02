@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Box, Mini } from '@greyhoarder/domain/hoard';
 import { HttpCatalogPartsAdapter, HttpKitsAdapter } from '../../../../catalog/api';
@@ -61,7 +62,10 @@ describe('Card on the sprue', () => {
   let update: ReturnType<typeof vi.fn>;
 
   /** The card opens and closes its panels as the box page would. */
-  async function showCard(saves: () => Promise<readonly Mini[]> = () => Promise.resolve([])): Promise<void> {
+  async function showCard(
+    saves: () => Promise<readonly Mini[]> = () => Promise.resolve([]),
+    deletes: () => Promise<never> = () => Promise.reject(new Error('No deletion expected.')),
+  ): Promise<void> {
     update = vi.fn(saves);
     TestBed.configureTestingModule({
       providers: [
@@ -78,6 +82,7 @@ describe('Card on the sprue', () => {
               systemNames: new Map(),
             })),
             update,
+            delete: vi.fn(deletes),
           },
         },
         { provide: HttpPartsAdapter, useValue: { list: vi.fn(async () => []) } },
@@ -160,5 +165,18 @@ describe('Card on the sprue', () => {
 
     expect(all('box-sprue-panel')).toHaveLength(1);
     expect(all('mini-save-error')).toHaveLength(1);
+  });
+
+  it('says that the minis were not deleted and why', async () => {
+    await showCard(undefined, () => Promise.reject(new HttpErrorResponse({ status: 0 })));
+    await click(all('box-sprue-menu')[0]);
+    await click(document.querySelector<HTMLElement>('[data-testid="box-sprue-delete"]') ?? undefined);
+    await click(all('mini-delete-more')[0]);
+
+    await click(all('mini-delete-confirm')[0]);
+
+    expect(all('mini-save-error').map((error) => error.textContent?.trim())).toEqual([
+      "Can't delete the minis. Can't reach the server.",
+    ]);
   });
 });

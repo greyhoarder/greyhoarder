@@ -105,7 +105,7 @@ and "Save paint"; the list shows only this paint meanwhile.
 | Paint name missing | Give the paint a name. |
 | Create paint failed | Can't create the paint. {reason} |
 | Change paint failed | Can't save the paint. {reason} |
-| Delete paint failed | Can't delete right now. Try again in a moment. |
+| Delete paint failed | Can't delete the paint. {reason} |
 | Save failed | Can't save the recipe. {reason} |
 
 ## States

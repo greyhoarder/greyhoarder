@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { Recipe, Scheme } from '@greyhoarder/domain/painting';
@@ -116,13 +117,13 @@ describe('Recipe page', () => {
 
   it("says that the recipe can't be deleted when the server does not answer", async () => {
     const { click, find, navigate } = await showRecipe('old-metal', {
-      delete: () => Promise.reject(new Error('offline')),
+      delete: () => Promise.reject(new HttpErrorResponse({ status: 0 })),
     });
 
     await click('recipe-delete');
     await click('recipe-delete-confirm');
 
-    expect(find('recipe-delete-error')?.textContent.trim()).toBe("Can't delete right now. Try again in a moment.");
+    expect(find('recipe-delete-error')?.textContent.trim()).toBe("Can't delete the recipe. Can't reach the server.");
     expect(find('recipe-delete-dialog')).not.toBeNull();
     expect(navigate).not.toHaveBeenCalled();
     expect(TestBed.inject(RecipesStore).recipes()).toEqual([OLD_METAL]);

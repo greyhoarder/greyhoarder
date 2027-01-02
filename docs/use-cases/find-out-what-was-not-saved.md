@@ -23,10 +23,10 @@ when they have moved on to another page in the meantime.
 
 ### Requirement: Say why something was not saved
 
-Wherever the user is told that something was not saved, the system SHALL name
-the reason: the server can't be reached, the user is signed out, or the server
-refused it, for example because a name is taken. It SHALL say so when the
-server gives no reason, and MUST NOT guess one.
+Wherever the user is told that something was not saved or deleted, the system
+SHALL name the reason: the server can't be reached, the user is signed out, or
+the server refused it, for example because a name is taken. It SHALL say so
+when the server gives no reason, and MUST NOT guess one.
 
 #### Scenario: The server can't be reached (NOT-SAVED-01)
 

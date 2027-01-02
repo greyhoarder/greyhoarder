@@ -18,7 +18,8 @@ export class DeleteMinisDialog {
   /** The minis' names with their counts, e.g. "Boy ×2, Nob". */
   readonly names = input.required<string>();
   readonly isDeleting = input(false);
-  readonly hasFailed = input(false);
+  /** Why the server did not delete them; undefined without a failure. */
+  readonly failure = input<string>();
   readonly confirmed = output();
   /** Cancelled, or closed once the minis are deleted. */
   readonly closed = output();

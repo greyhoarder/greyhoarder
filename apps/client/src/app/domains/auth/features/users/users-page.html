@@ -207,9 +207,9 @@
     <p hlmAlertDialogDescription class="px-6 pt-7 text-center">
       Their whole hoard is deleted with them. This can't be undone.
     </p>
-    @if (hasDeleteFailed()) {
+    @if (deleteFailure(); as reason) {
       <p class="px-6 pt-5 text-sm text-destructive" role="alert" data-testid="users-delete-error">
-        Can't change this account right now. Try again in a moment.
+        Can't delete this account. {{ reason }}
       </p>
     }
     <hlm-alert-dialog-footer>

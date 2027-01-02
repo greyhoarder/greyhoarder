@@ -2,15 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { EmptyBoxesDialog } from './empty-boxes-dialog';
 
 describe('Empty boxes dialog', () => {
-  const render = async ({
-    names = ['Boyz'],
-    hasFailed = false,
-  }: { names?: readonly string[]; hasFailed?: boolean } = {}) => {
+  const render = async ({ names = ['Boyz'], failure }: { names?: readonly string[]; failure?: string } = {}) => {
     const fixture = TestBed.createComponent(EmptyBoxesDialog);
     fixture.componentRef.setInput('screen', 'hoard');
     fixture.componentRef.setInput('isOpen', true);
     fixture.componentRef.setInput('names', names);
-    fixture.componentRef.setInput('hasFailed', hasFailed);
+    fixture.componentRef.setInput('failure', failure);
     await fixture.whenStable();
 
     // The dialog opens in an overlay outside the component.
@@ -79,10 +76,10 @@ describe('Empty boxes dialog', () => {
     expect(confirmed).not.toHaveBeenCalled();
   });
 
-  it('says that deleting failed', async () => {
-    const { find } = await render({ hasFailed: true });
+  it('says why deleting failed', async () => {
+    const { find } = await render({ failure: "Can't reach the server." });
 
-    expect(find('hoard-empty-boxes-error')).not.toBeNull();
+    expect(find('hoard-empty-boxes-error')?.textContent?.trim()).toBe("Can't delete the box. Can't reach the server.");
   });
 
   it('starts with the focus on keeping', async () => {

@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { MinisStore } from '../../data/minis-store';
 import { HoardChanges } from '../hoard-changes';
@@ -25,7 +26,9 @@ export class MinisDeletion {
   }>({ ids: [], count: 0, names: '' });
   readonly isAsking = signal(false);
   readonly isDeleting = signal(false);
-  readonly hasFailed = signal(false);
+  /** Why the server did not delete them. */
+  readonly failure = signal<string | undefined>(undefined);
+  readonly hasFailed = computed(() => this.failure() !== undefined);
 
   readonly count = computed(() => this.asked().count);
   /** Each name once with how many have it, in the order they come, e.g. "Boy ×2, Nob". */
@@ -38,7 +41,7 @@ export class MinisDeletion {
       count: minis.length,
       names: namesOf(minis),
     });
-    this.hasFailed.set(false);
+    this.failure.set(undefined);
     this.isAsking.set(true);
   }
 
@@ -57,7 +60,7 @@ export class MinisDeletion {
   }> {
     const { ids } = this.asked();
     this.isDeleting.set(true);
-    this.hasFailed.set(false);
+    this.failure.set(undefined);
 
     try {
       const { emptiedBoxIds, minis } = await this.adapter.delete(ids);
@@ -65,8 +68,8 @@ export class MinisDeletion {
       this.isAsking.set(false);
 
       return { isDeleted: true, emptiedBoxIds };
-    } catch {
-      this.hasFailed.set(true);
+    } catch (error) {
+      this.failure.set(saveFailureReason(error));
 
       return { isDeleted: false, emptiedBoxIds: [] };
     } finally {

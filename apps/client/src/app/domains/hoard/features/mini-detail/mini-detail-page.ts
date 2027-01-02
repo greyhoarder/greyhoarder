@@ -154,7 +154,8 @@ export class MiniDetailPage {
   protected readonly isPickerOpen = signal(false);
   protected readonly isLeaving = signal(false);
   protected readonly isDeleting = signal(false);
-  protected readonly hasDeleteFailed = signal(false);
+  /** Why the server did not delete the mini. */
+  protected readonly deleteFailure = signal<string | undefined>(undefined);
   /** The leave or the delete panel; at most one is open. */
   protected readonly openPanel = signal<'leave' | 'delete' | undefined>(undefined);
 
@@ -212,7 +213,7 @@ export class MiniDetailPage {
   /** Back to the menu button. */
   protected closePanel(): void {
     this.openPanel.set(undefined);
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
     this.menuButton()?.nativeElement.focus();
   }
 
@@ -230,9 +231,10 @@ export class MiniDetailPage {
   protected async delete(): Promise<void> {
     const boxId = this.editor.box()?.id;
     this.isDeleting.set(true);
-    const { isDeleted, emptiedBoxIds } = await this.editor.delete(1);
+    this.deleteFailure.set(undefined);
+    const { isDeleted, emptiedBoxIds, failure } = await this.editor.delete(1);
     this.isDeleting.set(false);
-    this.hasDeleteFailed.set(!isDeleted);
+    this.deleteFailure.set(failure);
 
     if (isDeleted) {
       this.openPanel.set(undefined);

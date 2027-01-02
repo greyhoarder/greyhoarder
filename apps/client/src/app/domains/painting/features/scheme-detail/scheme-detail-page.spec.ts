@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { Paint, Recipe, Scheme } from '@greyhoarder/domain/painting';
@@ -105,13 +106,13 @@ describe('Scheme page', () => {
 
   it("says that the scheme can't be deleted when the server does not answer", async () => {
     const { click, find, navigate } = await showScheme('goffs', {
-      delete: () => Promise.reject(new Error('offline')),
+      delete: () => Promise.reject(new HttpErrorResponse({ status: 0 })),
     });
 
     await click('scheme-delete');
     await click('scheme-delete-confirm');
 
-    expect(find('scheme-delete-error')?.textContent.trim()).toBe("Can't delete right now. Try again in a moment.");
+    expect(find('scheme-delete-error')?.textContent.trim()).toBe("Can't delete the scheme. Can't reach the server.");
     expect(find('scheme-delete-dialog')).toBeDefined();
     expect(navigate).not.toHaveBeenCalled();
     expect(TestBed.inject(SchemesStore).schemes()).toEqual([GOFFS]);

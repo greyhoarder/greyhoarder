@@ -57,7 +57,7 @@ the plates, an edge highlight on their edges.
 | Delete dialog | Delete {name} for good? |
 | Delete text | This can't be undone. When schemes use it, before that: Used in {schemes, separated by commas}; their areas stay without a recipe. While the schemes can't be loaded: Can't check right now which schemes use it. |
 | Delete buttons | Cancel · Delete recipe |
-| Delete failed | Can't delete right now. Try again in a moment. |
+| Delete failed | Can't delete the recipe. {reason} |
 | Not found | This recipe does not exist. |
 | Load failed | Can't load this recipe right now. Try again in a moment. |
 

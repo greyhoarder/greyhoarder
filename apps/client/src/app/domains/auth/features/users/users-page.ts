@@ -55,7 +55,8 @@ export class UsersPage {
   protected readonly resettingId = signal<string | undefined>(undefined);
   protected readonly deleting = signal<Account | undefined>(undefined);
   protected readonly isDeleting = signal(false);
-  protected readonly hasDeleteFailed = signal(false);
+  /** Why the server did not delete the account. */
+  protected readonly deleteFailure = signal<string | undefined>(undefined);
 
   protected isLast(account: Account): boolean {
     return isLastActiveAdministrator(account, this.list());
@@ -137,7 +138,7 @@ export class UsersPage {
   }
 
   protected askToDelete(account: Account): void {
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
     this.deleting.set(account);
   }
 
@@ -149,15 +150,15 @@ export class UsersPage {
     }
 
     this.isDeleting.set(true);
-    this.hasDeleteFailed.set(false);
+    this.deleteFailure.set(undefined);
 
     try {
       await this.accounts.remove(account.id);
       this.users.update((users) => users?.filter(({ id }) => id !== account.id));
       this.deleting.set(undefined);
       await this.confirmOwnSession();
-    } catch {
-      this.hasDeleteFailed.set(true);
+    } catch (error) {
+      this.deleteFailure.set(saveFailureReason(error));
     } finally {
       this.isDeleting.set(false);
     }

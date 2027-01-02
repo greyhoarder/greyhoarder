@@ -44,7 +44,7 @@ the sidebar, from top to bottom:
 | Delete dialog | Delete {name} for good? |
 | Delete text | Its recipes stay. This can't be undone. |
 | Delete buttons | Cancel · Delete scheme |
-| Delete failed | Can't delete right now. Try again in a moment. |
+| Delete failed | Can't delete the scheme. {reason} |
 | Not found | This scheme does not exist. |
 | Load failed | Can't load this scheme right now. Try again in a moment. |
 

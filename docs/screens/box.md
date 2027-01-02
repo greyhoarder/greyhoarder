@@ -171,7 +171,8 @@ count stepper.
 | Delete box dialog | Delete {box name} for good? |
 | Delete box text | Its {n} built minis can stay in your hoard without a box, or be deleted with it, gone ones included. — one: Its built mini can stay in your hoard without a box, or be deleted with it. — none: leaves the sentence out. Then, when it has minis on the sprue: Its {m} minis on the sprue are deleted with it. — one: Its mini on the sprue is deleted with it. Then: This can't be undone. |
 | Delete box buttons | Cancel · Keep built minis · Delete with minis; for a box without minis past the sprue: Cancel · Delete box |
-| Delete box failed | Can't delete right now. Try again in a moment. |
+| Delete box failed | Can't delete the box. {reason} |
+| Delete from a card failed | Can't delete the minis. {reason} — one: Can't delete the mini. {reason} |
 | Not found | This box isn't in your hoard. |
 | Load failed | Can't load this box right now. Try again in a moment. |
 | Kit failed | Can't load the kit right now. Try again in a moment. |

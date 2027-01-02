@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { HttpBoxesAdapter } from '../../infrastructure/http-boxes-adapter';
 import { eitherOrText } from '../../util/either-or';
 import { BoxesStore } from '../../data/boxes-store';
@@ -27,7 +28,9 @@ export class BoxesDeletion {
   }>({ names: [], builtMiniCount: 0, sprueMiniCount: 0 });
   readonly isAsking = signal(false);
   readonly isDeleting = signal(false);
-  readonly hasFailed = signal(false);
+  /** Why the server did not delete them. */
+  readonly failure = signal<string | undefined>(undefined);
+  readonly hasFailed = computed(() => this.failure() !== undefined);
 
   /** The boxes' names as plain text, in the order asked. */
   readonly names = computed(() => this.asked().names);
@@ -46,7 +49,7 @@ export class BoxesDeletion {
       builtMiniCount: minis.filter((mini) => mini.status !== 'sprue').length,
       sprueMiniCount: minis.filter((mini) => mini.status === 'sprue').length,
     });
-    this.hasFailed.set(false);
+    this.failure.set(undefined);
     this.isAsking.set(true);
   }
 
@@ -78,7 +81,7 @@ export class BoxesDeletion {
     remove: (ids: readonly string[]) => ReturnType<HttpBoxesAdapter['delete']>,
   ): Promise<boolean> {
     this.isDeleting.set(true);
-    this.hasFailed.set(false);
+    this.failure.set(undefined);
 
     try {
       const { deletedMiniIds, minis } = await remove(this.ids());
@@ -88,8 +91,8 @@ export class BoxesDeletion {
       this.isAsking.set(false);
 
       return true;
-    } catch {
-      this.hasFailed.set(true);
+    } catch (error) {
+      this.failure.set(saveFailureReason(error));
 
       return false;
     } finally {

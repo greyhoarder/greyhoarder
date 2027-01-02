@@ -211,6 +211,23 @@ describe('Users page', () => {
     expect(within<HTMLButtonElement>(0, 'users-delete')?.disabled).toBe(true);
   });
 
+  it('says why the account was not deleted', async () => {
+    remove.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
+    const { dialog, within, open, rows, settled } = await render();
+    await open(1);
+    within(1, 'users-delete')?.click();
+    await settled(() => expect(dialog('users-delete-confirm')).not.toBeNull());
+
+    dialog('users-delete-confirm')?.click();
+
+    await settled(() =>
+      expect(dialog('users-delete-error')?.textContent?.trim()).toBe(
+        "Can't delete this account. Can't reach the server.",
+      ),
+    );
+    expect(rows()).toHaveLength(2);
+  });
+
   it('says when a change fails', async () => {
     update.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     const { within, open, settled } = await render();

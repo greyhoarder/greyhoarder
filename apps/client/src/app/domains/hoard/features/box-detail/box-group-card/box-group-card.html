@@ -92,7 +92,7 @@
   <div class="flex flex-col gap-6 border-t p-4" data-testid="box-group-panel">
     @if (editor.saveState() === 'failed') {
       <p class="text-sm text-destructive" role="alert" data-testid="mini-save-error">
-        Your change was not saved. {{ editor.failureReason() }}
+        {{ editor.failureText() }}
       </p>
     }
     <app-leave-panel

@@ -126,7 +126,7 @@ summary line.
 | Delete dialog | Delete {n} minis for good? — one: Delete this mini for good? |
 | Delete dialog text | The names with their counts, e.g. "Boy ×2, Nob". This can't be undone. |
 | Delete dialog buttons | Cancel · Delete {n} minis — one: Delete mini |
-| Delete failed | Can't delete right now. Try again in a moment. |
+| Delete failed | Can't delete the minis. {reason} — one: Can't delete the mini. {reason} — boxes: Can't delete the box. {reason}, several: Can't delete the boxes. {reason} |
 | Empty boxes dialog | {box name} has no minis left. Delete the box as well? — several: {n} boxes have no minis left: {box names}. Delete them as well? |
 | Empty boxes buttons | Keep box · Delete box — several: Keep boxes · Delete boxes |
 | Group origin line (cards) | {factions} · {box, kit, "{n} boxes", "{n} kits", "{n} boxes, {n} kits" or "Without box"}; one: "1 box", "1 kit" |
