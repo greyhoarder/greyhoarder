@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures.js';
+import { untilSaved } from '../until-saved.js';
 
 /** Builds minis of the hoard on the sprue whose name `matches`, at most `count`, through the API; renames them when asked. */
 async function buildThroughApi(
@@ -45,18 +46,6 @@ async function addBuiltOrk(page: Page, url: string, name: string): Promise<strin
   });
   expect(added.ok()).toBe(true);
   return ((await added.json()) as { minis: { id: string }[] }).minis[0]?.id;
-}
-
-/**
- * Does `change` and waits until the server has saved the mini. The page shows a change before
- * it is saved; leaving it in between would abort the request.
- */
-async function untilSaved(page: Page, change: () => Promise<void>): Promise<void> {
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === 'PATCH' && response.url().endsWith('/api/hoard/minis'),
-  );
-  await change();
-  expect((await saved).ok()).toBe(true);
 }
 
 /** On an open mini, creates a faction of the user's own with that name from "+ Faction"; done once it is saved. */

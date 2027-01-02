@@ -134,9 +134,8 @@ describe('Workbench page', () => {
       .find((candidate) => candidate.injector.get(CdkDropList).data === target);
 
     if (isOutside) {
-      // jsdom has no layout, so it does not know what is at a point.
-      document.elementFromPoint = () => document.body;
-      dragged?.triggerEventHandler('cdkDragMoved', { pointerPosition: { x: 0, y: 0 } });
+      // jsdom has no layout, so the board has no size and ends at 0.
+      dragged?.triggerEventHandler('cdkDragMoved', { pointerPosition: { x: 0, y: 1 } });
     }
 
     list?.triggerEventHandler('cdkDropListDropped', {
@@ -202,6 +201,16 @@ describe('Workbench page', () => {
     await drop('workbench-card', 0, 'primed');
 
     expect(change).toHaveBeenCalledWith(['d1'], { status: 'primed' });
+    expect(cardsIn('primed')).toEqual(['Deff Dread']);
+    expect(counts()).toEqual(['0', '1', '0', '0']);
+  });
+
+  it('shows a dropped mini in its new column before the server has answered', async () => {
+    await showPage([DREAD]);
+    change.mockReturnValueOnce(new Promise(() => undefined));
+
+    await drop('workbench-card', 0, 'primed');
+
     expect(cardsIn('primed')).toEqual(['Deff Dread']);
     expect(counts()).toEqual(['0', '1', '0', '0']);
   });
@@ -284,6 +293,26 @@ describe('Workbench page', () => {
     expect(change).toHaveBeenCalledWith(['n1'], { workbench: 'take-off' });
     expect(cardsIn('primed')).toEqual([]);
     expect(cardsIn('built')).toEqual(['Deff Dread']);
+  });
+
+  it('takes a mini off the workbench before the server has answered', async () => {
+    await showPage([DREAD, NOB]);
+    change.mockReturnValueOnce(new Promise(() => undefined));
+
+    await drop('workbench-card', 1, 'off');
+
+    expect(cardsIn('primed')).toEqual([]);
+    expect(cardsIn('built')).toEqual(['Deff Dread']);
+  });
+
+  it('puts a mini back on the workbench when taking it off was not saved', async () => {
+    await showPage([DREAD]);
+    change.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
+
+    await drop('workbench-card', 0, 'off');
+
+    expect(cardsIn('built')).toEqual(['Deff Dread']);
+    expect(textOf('workbench-save-error')).toBe("Your change was not saved. Can't reach the server.");
   });
 
   it('shows the place that takes minis off the workbench only while a card is dragged', async () => {

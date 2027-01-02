@@ -19,18 +19,17 @@ import { FilterChip, type FilterOption } from '../../ui/filter-chip/filter-chip'
 import { STATUS_COLORS } from '../../util/status-colors';
 import { STATUS_LABELS } from '../../util/status-labels';
 import {
+  type DropTarget,
   matchesWorkbenchSearch,
+  type Move,
+  OFF,
   onWorkbench,
   toWorkbenchColumns,
   type WorkbenchCard as WorkbenchCardView,
+  withMoves,
   workbenchCounts,
 } from './workbench-board';
 import { DRAG_START_DELAY, type Point, WorkbenchCard } from './workbench-card/workbench-card';
-
-const OFF = 'off';
-
-/** Where a card is dropped: a column, or the place that takes minis off the workbench. */
-type DropTarget = HobbyStatus | typeof OFF;
 
 /** What a drop tells: the ids of the dragged minis and where they landed, or were last when dropped outside. */
 interface Dropped {
@@ -89,6 +88,8 @@ export class WorkbenchPage {
   protected readonly lastTarget = signal<DropTarget | undefined>(undefined);
   /** Whether a card is dragged outside the board, where dropping it changes nothing. */
   protected readonly isOutside = signal(false);
+  /** The largest height of the board during a drag: it gets shorter when the place of the card leaves a column. */
+  private boardHeight = 0;
   /** Where a dragged card goes when it is dropped. */
   protected readonly dropTarget = computed(() => (this.isOutside() ? undefined : this.lastTarget()));
   /** The place that takes minis off the workbench shows only meanwhile. */
@@ -97,9 +98,12 @@ export class WorkbenchPage {
   protected readonly isOverOff = computed(() => this.dropTarget() === OFF);
 
   /** Minis moved to Done on this visit stay on the board until the user leaves it. */
-  private readonly keptDoneIds = signal<ReadonlySet<string>>(new Set());
+  private readonly storedDoneIds = signal<ReadonlySet<string>>(new Set());
+  /** Where minis were dropped while the server stores that, by their id, so that they don't jump back meanwhile. */
+  private readonly moves = signal<ReadonlyMap<string, Move>>(new Map());
 
-  private readonly rows = computed(() => onWorkbench(this.list.rows(), this.keptDoneIds()));
+  private readonly keptDoneIds = computed(() => withDoneMoves(this.storedDoneIds(), this.moves()));
+  private readonly rows = computed(() => onWorkbench(withMoves(this.list.rows(), this.moves()), this.keptDoneIds()));
   protected readonly counts = computed(() => workbenchCounts(this.rows(), this.keptDoneIds()));
   private readonly visibleRows = computed(() =>
     this.rows().filter(
@@ -155,9 +159,14 @@ export class WorkbenchPage {
    */
   protected follow({ x, y }: Point): void {
     const board = this.board()?.nativeElement.getBoundingClientRect();
-    const isLevelWithBoard = board !== undefined && y >= board.top && y <= board.bottom;
 
-    this.isOutside.set(!isLevelWithBoard || !this.page.contains(document.elementFromPoint(x, y)));
+    if (board === undefined) {
+      return;
+    }
+
+    const page = this.page.getBoundingClientRect();
+    this.boardHeight = Math.max(this.boardHeight, board.height);
+    this.isOutside.set(x < page.left || x > page.right || y < board.top || y > board.top + this.boardHeight);
   }
 
   /** A card or a line was dropped on a column, on the place that takes minis off the workbench or outside the board. */
@@ -168,6 +177,7 @@ export class WorkbenchPage {
 
     this.lastTarget.set(undefined);
     this.isOutside.set(false);
+    this.boardHeight = 0;
     this.isDragging.set(false);
 
     if (isOutside) {
@@ -195,7 +205,7 @@ export class WorkbenchPage {
     const hasSaved = await this.save(
       moved.map((row) => row.id),
       { status, ...(comeBack ? { workbench: 'put-on' as const } : {}) },
-      status === 'done',
+      status,
     );
 
     if (hasSaved) {
@@ -204,26 +214,23 @@ export class WorkbenchPage {
   }
 
   private async takeOff(ids: readonly string[]): Promise<void> {
-    if (await this.save(ids, { workbench: 'take-off' }, false)) {
-      this.keptDoneIds.update((kept) => new Set([...kept].filter((id) => !ids.includes(id))));
-    }
+    await this.save(ids, { workbench: 'take-off' }, OFF);
   }
 
   protected open(id: string): void {
     void this.router.navigate(['/hoard/minis', id], { queryParams: { from: 'workbench' } });
   }
 
-  /** Whether the server stored the changes; `areKept` keeps the minis on the board once done. */
-  private async save(ids: readonly string[], changes: ChangesToSelectedMinis, areKept: boolean): Promise<boolean> {
+  /** Whether the server stored the changes; the board shows the minis at the target at once, and back when it did not. */
+  private async save(ids: readonly string[], changes: ChangesToSelectedMinis, target: DropTarget): Promise<boolean> {
+    const move: Move = { target };
     this.saveFailure.set(undefined);
+    this.moves.update((moves) => new Map([...moves, ...ids.map((id) => [id, move] as const)]));
 
     try {
       const changed = await this.adapter.change(ids, changes);
 
-      if (areKept) {
-        this.keptDoneIds.update((kept) => new Set([...kept, ...ids]));
-      }
-
+      this.storedDoneIds.update((kept) => withDoneMoves(kept, new Map(ids.map((id) => [id, move]))));
       this.hoardChanges.changed(changed);
 
       return true;
@@ -233,6 +240,17 @@ export class WorkbenchPage {
       this.reportIfLeft({ what: unsavedChangesText(ids, this.minisStore.minis()), reason });
 
       return false;
+    } finally {
+      // A mini dropped again meanwhile stays where it was dropped last.
+      this.moves.update((moves) => new Map([...moves].filter(([, pending]) => pending !== move)));
     }
   }
+}
+
+/** The done minis kept on the board after the moves: those moved to Done join them, all others moved leave them. */
+function withDoneMoves(keptIds: ReadonlySet<string>, moves: ReadonlyMap<string, Move>): ReadonlySet<string> {
+  const others = [...keptIds].filter((id) => !moves.has(id));
+  const moved = [...moves].filter(([, { target }]) => target === 'done').map(([id]) => id);
+
+  return new Set([...others, ...moved]);
 }

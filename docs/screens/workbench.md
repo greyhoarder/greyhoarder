@@ -112,14 +112,15 @@ taking the full width.
 - **Dragging:** a card is dragged by its handle or anywhere on it, with
   the mouse or by touch after a long press; dropping it on another column
   moves the mini, or every mini of a group, to that status, saved at once.
-  A line of an opened group moves that one mini. Dropping on the same
-  column or outside the board changes nothing. On the header of a column,
-  between two columns or in the margin beside them, the card goes to the
-  column with the dashed border.
-  The order within a column can't be changed.
+  The board shows it there before the server has answered, and back in its
+  column when saving fails. A line of an opened group moves that one mini.
+  Dropping on the same column or outside the board changes nothing. On the
+  header of a column, between two columns or in the margin beside them, the
+  card goes to the column with the dashed border. The order within a column
+  can't be changed.
 - **Taking off:** dropping a card or a line on the take-off zone removes
-  the mini, or every mini of the group, from the board and keeps its
-  status.
+  the mini, or every mini of the group, from the board at once and keeps
+  its status; it is back in its column when saving fails.
 - **Done:** a mini moved to Done is done and off the workbench
   ([domain](../domains/hoard.md#workbench)); the board keeps showing it in
   Done until the user leaves the screen. Moved back to another column

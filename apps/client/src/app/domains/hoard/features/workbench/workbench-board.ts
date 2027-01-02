@@ -1,10 +1,21 @@
-import { type HobbyStatus, hobbyStatuses, isGone } from '@greyhoarder/domain/hoard';
+import { type HobbyStatus, hobbyStatuses, isGone, leavesWorkbench } from '@greyhoarder/domain/hoard';
 import { type HoardGroup, originLabel, toHoardGroups } from '../../application/minis/hoard-group';
 import type { MiniRow } from '../../application/minis/mini-row';
 import { boxLabel } from '../../util/box-labels';
 
 /** The columns of the workbench: every status past the sprue. */
 export const BOARD_STATUSES: readonly HobbyStatus[] = hobbyStatuses.filter((status) => status !== 'sprue');
+
+/** The place that takes minis off the workbench. */
+export const OFF = 'off';
+
+/** Where a card is dropped: a column, or the place that takes minis off the workbench. */
+export type DropTarget = HobbyStatus | typeof OFF;
+
+/** Minis dropped together, while the server stores it. */
+export interface Move {
+  readonly target: DropTarget;
+}
 
 /** One mini as a line of an opened group. */
 export interface WorkbenchMini {
@@ -46,6 +57,21 @@ export function onWorkbench(rows: readonly MiniRow[], keptDoneIds: ReadonlySet<s
       row.status !== 'sprue' &&
       (row.isOnWorkbench || (row.status === 'done' && keptDoneIds.has(row.id))),
   );
+}
+
+/** The rows as they are once the server has stored the moves: to a status, where done takes them off, or off the board. */
+export function withMoves(rows: readonly MiniRow[], moves: ReadonlyMap<string, Move>): MiniRow[] {
+  return rows.map((row) => {
+    const target = moves.get(row.id)?.target;
+
+    if (target === undefined) {
+      return row;
+    }
+
+    return target === OFF
+      ? { ...row, isOnWorkbench: false }
+      : { ...row, status: target, isOnWorkbench: !leavesWorkbench(target) };
+  });
 }
 
 /** The minis on the workbench in a column per status, alike ones of a column as one card. */

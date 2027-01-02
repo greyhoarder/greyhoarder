@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures.js';
+import { untilSaved } from '../until-saved.js';
 
 /** Adds a box of Boyz, builds `count` Boys of it and puts them on the workbench, all through the API. */
 async function putBoysOnWorkbench(page: Page, url: string, count: number): Promise<void> {
@@ -64,7 +65,9 @@ test.describe('Workbench', () => {
     await putBoysOnWorkbench(page, signedIn.url, 1);
     await page.goto(`${signedIn.url}/workbench`);
 
-    await drag(page, page.getByTestId('workbench-card'), column(page, 'primed').getByTestId('workbench-column-cards'));
+    await untilSaved(page, () =>
+      drag(page, page.getByTestId('workbench-card'), column(page, 'primed').getByTestId('workbench-column-cards')),
+    );
 
     await expect(column(page, 'primed').getByTestId('workbench-card')).toHaveCount(1);
     await page.reload();
@@ -98,7 +101,9 @@ test.describe('Workbench', () => {
     await putBoysOnWorkbench(page, signedIn.url, 1);
     await page.goto(`${signedIn.url}/workbench`);
 
-    await drag(page, page.getByTestId('workbench-card'), column(page, 'done').getByTestId('workbench-column-cards'));
+    await untilSaved(page, () =>
+      drag(page, page.getByTestId('workbench-card'), column(page, 'done').getByTestId('workbench-column-cards')),
+    );
 
     await expect(column(page, 'done').getByTestId('workbench-card')).toHaveCount(1);
     await page.reload();

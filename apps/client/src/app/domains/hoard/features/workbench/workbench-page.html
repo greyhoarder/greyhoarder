@@ -127,7 +127,7 @@
               cdkDropList
               cdkDropListSortingDisabled
               [cdkDropListData]="targetOf(column.status)"
-              class="flex min-h-24 flex-1 flex-col gap-2 rounded-xl border border-dashed border-transparent transition-colors"
+              class="relative flex min-h-24 flex-1 flex-col gap-2 rounded-xl border border-dashed border-transparent transition-colors"
               [class.border-primary]="dropTarget() === column.status"
               [class.bg-primary/5]="dropTarget() === column.status"
               data-testid="workbench-column-cards"
@@ -151,9 +151,10 @@
                   <div *cdkDragPlaceholder class="h-16"></div>
                 </app-workbench-card>
               } @empty {
-                <!-- Makes way for the place of a card held over the column. -->
+                <!-- Makes way for the place of a card held over the column. Absolute, so that the two together don't push the
+                     take-off place down for a moment: the CDK would remember it there. -->
                 <p
-                  class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
+                  class="absolute inset-x-0 top-0 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
                   [hidden]="dropTarget() === column.status"
                   data-testid="workbench-column-empty"
                 >
