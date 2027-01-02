@@ -302,6 +302,20 @@ describe('Mini page', () => {
     expect(navigate).toHaveBeenCalledWith(['/hoard/boxes', LOOTAS_BOX.id], expect.anything());
   });
 
+  it('says why the mini was not deleted and stays on its page', async () => {
+    showMini('m1', () => Promise.resolve(BUILT));
+    deleteMinis.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
+    await fixture.whenStable();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    await click(all('mini-menu')[0]);
+    await click(inDocument('mini-delete'));
+    await click(inDocument('mini-delete-confirm'));
+
+    expect(inDocument('mini-delete-error')?.textContent?.trim()).toBe("Can't delete the mini. Can't reach the server.");
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('changes the status of a built mini at once', async () => {
     showMini(
       'm1',

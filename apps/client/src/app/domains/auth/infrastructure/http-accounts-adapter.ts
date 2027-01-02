@@ -8,6 +8,7 @@ import type {
   UpdateAccountRequest,
 } from '@greyhoarder/protocol/auth';
 import { firstValueFrom } from 'rxjs';
+import { LastAdministratorError } from '../util/last-administrator.error';
 import { UsernameTakenError } from '../util/username-taken.error';
 import { hasStatus } from '../../../shared/http/http-status';
 
@@ -32,9 +33,15 @@ export class HttpAccountsAdapter {
     }
   }
 
-  /** Rejects when the server refuses, e.g. for the last active administrator. */
+  /** Rejects with `LastAdministratorError` when no active administrator would remain. */
   async update(id: string, changes: UpdateAccountRequest): Promise<Account> {
-    return firstValueFrom(this.http.patch<AccountResponse>(`/api/users/accounts/${encodeURIComponent(id)}`, changes));
+    try {
+      return await firstValueFrom(
+        this.http.patch<AccountResponse>(`/api/users/accounts/${encodeURIComponent(id)}`, changes),
+      );
+    } catch (error) {
+      throw hasStatus(error, HttpStatusCode.Conflict) ? new LastAdministratorError() : error;
+    }
   }
 
   /** A forgotten password; the account's sessions end with it. */
@@ -43,8 +50,15 @@ export class HttpAccountsAdapter {
     await firstValueFrom(this.http.put<void>(`/api/auth/accounts/${encodeURIComponent(id)}/password`, body));
   }
 
-  /** Deletes the account and its hoard for good. */
+  /**
+   * Deletes the account and its hoard for good. Rejects with
+   * `LastAdministratorError` when no active administrator would remain.
+   */
   async remove(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete<void>(`/api/users/accounts/${encodeURIComponent(id)}`));
+    try {
+      await firstValueFrom(this.http.delete<void>(`/api/users/accounts/${encodeURIComponent(id)}`));
+    } catch (error) {
+      throw hasStatus(error, HttpStatusCode.Conflict) ? new LastAdministratorError() : error;
+    }
   }
 }

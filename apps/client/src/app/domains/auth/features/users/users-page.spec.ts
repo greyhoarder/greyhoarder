@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type Account, HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
+import { LastAdministratorError } from '../../util/last-administrator.error';
 import { UsersPage } from './users-page';
 
 const MIRA: Account = { id: '1', username: 'mira', role: 'admin', disabled: false, createdAt: '2026-10-12T08:00:00Z' };
@@ -228,6 +229,23 @@ describe('Users page', () => {
     expect(rows()).toHaveLength(2);
   });
 
+  it('says that the last administrator must stay when the server refuses to delete the account', async () => {
+    remove.mockRejectedValue(new LastAdministratorError());
+    const { dialog, within, open, rows, settled } = await render();
+    await open(1);
+    within(1, 'users-delete')?.click();
+    await settled(() => expect(dialog('users-delete-confirm')).not.toBeNull());
+
+    dialog('users-delete-confirm')?.click();
+
+    await settled(() =>
+      expect(dialog('users-delete-error')?.textContent?.trim()).toBe(
+        "Can't delete this account. This is the last active administrator.",
+      ),
+    );
+    expect(rows()).toHaveLength(2);
+  });
+
   it('says when a change fails', async () => {
     update.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     const { within, open, settled } = await render();
@@ -238,6 +256,21 @@ describe('Users page', () => {
     await settled(() =>
       expect(within(1, 'users-change-error')?.textContent?.trim()).toBe(
         "Can't change this account. Can't reach the server.",
+      ),
+    );
+    expect(within(1, 'users-disabled')).toBeNull();
+  });
+
+  it('says that the last administrator must stay when the server refuses to change the account', async () => {
+    update.mockRejectedValue(new LastAdministratorError());
+    const { within, open, settled } = await render();
+    await open(1);
+
+    within(1, 'users-toggle-access')?.click();
+
+    await settled(() =>
+      expect(within(1, 'users-change-error')?.textContent?.trim()).toBe(
+        "Can't change this account. This is the last active administrator.",
       ),
     );
     expect(within(1, 'users-disabled')).toBeNull();

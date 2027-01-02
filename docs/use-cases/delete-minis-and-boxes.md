@@ -150,7 +150,7 @@ The system MUST NOT delete anything when deleting fails.
 
 - **Given** the server can't delete
 - **When** the user confirms deleting minis, a box or several boxes
-- **Then** the user is told that it can't be deleted right now, and
+- **Then** the user is told that it was not deleted and why, and
   nothing is deleted
 
 ## Open questions

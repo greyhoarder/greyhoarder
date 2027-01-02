@@ -30,7 +30,6 @@ export class BoxesDeletion {
   readonly isDeleting = signal(false);
   /** Why the server did not delete them. */
   readonly failure = signal<string | undefined>(undefined);
-  readonly hasFailed = computed(() => this.failure() !== undefined);
 
   /** The boxes' names as plain text, in the order asked. */
   readonly names = computed(() => this.asked().names);

@@ -140,5 +140,5 @@ tell the administrator.
 
 - **Given** the server can't save
 - **When** an administrator changes an account
-- **Then** the administrator is told that it can't be changed right now,
+- **Then** the administrator is told that it was not changed and why,
   and the account stays as it was

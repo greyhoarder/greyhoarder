@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Box, Mini } from '@greyhoarder/domain/hoard';
@@ -87,13 +88,13 @@ describe('Boxes deletion', () => {
   });
 
   it('keeps the box and its minis when the server does not answer', async () => {
-    const { deletion, minis, boxes } = await deletionWith(() => Promise.reject(new Error('offline')));
+    const { deletion, minis, boxes } = await deletionWith(() => Promise.reject(new HttpErrorResponse({ status: 0 })));
     deletion.ask(['boyz']);
 
     const isDeleted = await deletion.confirm();
 
     expect(isDeleted).toBe(false);
-    expect(deletion.hasFailed()).toBe(true);
+    expect(deletion.failure()).toBe("Can't reach the server.");
     expect(idsOf(boxes.boxes())).toEqual(['boyz', 'nobz']);
     expect(idsOf(minis.minis())).toEqual(['boy-1', 'boy-2', 'sold-boy', 'nob']);
   });
@@ -116,13 +117,13 @@ describe('Boxes deletion', () => {
   });
 
   it('keeps every box and its minis when the server does not answer', async () => {
-    const { deletion, minis, boxes } = await deletionWith(() => Promise.reject(new Error('offline')));
+    const { deletion, minis, boxes } = await deletionWith(() => Promise.reject(new HttpErrorResponse({ status: 0 })));
     deletion.ask(['boyz', 'nobz']);
 
     const isDeleted = await deletion.confirm();
 
     expect(isDeleted).toBe(false);
-    expect(deletion.hasFailed()).toBe(true);
+    expect(deletion.failure()).toBe("Can't reach the server.");
     expect(idsOf(boxes.boxes())).toEqual(['boyz', 'nobz']);
     expect(idsOf(minis.minis())).toEqual(['boy-1', 'boy-2', 'sold-boy', 'nob']);
   });

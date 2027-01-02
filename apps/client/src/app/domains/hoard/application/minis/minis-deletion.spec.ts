@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Mini } from '@greyhoarder/domain/hoard';
@@ -68,13 +69,13 @@ describe('Minis deletion', () => {
   });
 
   it('keeps every mini when the server does not answer', async () => {
-    const { deletion, store } = await deletionWith(() => Promise.reject(new Error('offline')));
+    const { deletion, store } = await deletionWith(() => Promise.reject(new HttpErrorResponse({ status: 0 })));
     deletion.ask(new Set(['boy-1']));
 
     const { isDeleted } = await deletion.confirm();
 
     expect(isDeleted).toBe(false);
-    expect(deletion.hasFailed()).toBe(true);
+    expect(deletion.failure()).toBe("Can't reach the server.");
     expect(ids(store)).toEqual(['boy-1', 'nob', 'boy-2']);
   });
 

@@ -28,7 +28,6 @@ export class MinisDeletion {
   readonly isDeleting = signal(false);
   /** Why the server did not delete them. */
   readonly failure = signal<string | undefined>(undefined);
-  readonly hasFailed = computed(() => this.failure() !== undefined);
 
   readonly count = computed(() => this.asked().count);
   /** Each name once with how many have it, in the order they come, e.g. "Boy ×2, Nob". */

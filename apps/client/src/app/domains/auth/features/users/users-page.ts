@@ -13,6 +13,7 @@ import { Avatar } from '../../../../shared/ui/avatar/avatar';
 import { type Account, HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
 import { avatarUrl } from '../../models/avatar-url';
 import { ROLE_LABELS } from '../../models/role-labels';
+import { LastAdministratorError } from '../../util/last-administrator.error';
 
 /**
  * The accounts of the instance as cards that open, for administrators
@@ -158,7 +159,7 @@ export class UsersPage {
       this.deleting.set(undefined);
       await this.confirmOwnSession();
     } catch (error) {
-      this.deleteFailure.set(saveFailureReason(error));
+      this.deleteFailure.set(reasonFor(error));
     } finally {
       this.isDeleting.set(false);
     }
@@ -167,7 +168,7 @@ export class UsersPage {
   private sayChangeFailed(account: Account, cause: unknown): void {
     this.note.set({
       id: account.id,
-      text: `Can't change this account. ${saveFailureReason(cause)}`,
+      text: `Can't change this account. ${reasonFor(cause)}`,
       hasFailed: true,
     });
   }
@@ -188,4 +189,8 @@ export class UsersPage {
   private async confirmOwnSession(): Promise<void> {
     await this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
   }
+}
+
+function reasonFor(cause: unknown): string {
+  return cause instanceof LastAdministratorError ? cause.message : saveFailureReason(cause);
 }

@@ -265,7 +265,7 @@ they entered.
 
 - **Given** the server can't save
 - **When** the user saves a recipe
-- **Then** the user is told that it can't be saved right now, and
+- **Then** the user is told that it was not saved and why, and
   everything entered stays
 
 ## Open questions
