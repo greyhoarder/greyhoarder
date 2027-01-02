@@ -140,10 +140,14 @@
                   (cdkDragEnded)="isDragging.set(false)"
                   (lineDragged)="isDragging.set($event)"
                   (opened)="open($event)"
-                />
+                >
+                  <div *cdkDragPlaceholder class="h-16"></div>
+                </app-workbench-card>
               } @empty {
+                <!-- Makes way for the place of a card held over the column. -->
                 <p
                   class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
+                  [class.hidden]="dropTarget() === column.status"
                   data-testid="workbench-column-empty"
                 >
                   @if (column.status === 'done') {
@@ -157,12 +161,13 @@
           </section>
         }
       </div>
-      <!-- Always there, so a drag that starts knows it; shown only while dragging. -->
+      <!-- Always there, so a drag that starts knows it; shown only while dragging. Nothing is put into it,
+           so it hides the place of the card. -->
       <div
         cdkDropList
         cdkDropListSortingDisabled
         [cdkDropListData]="off"
-        class="sticky bottom-4 flex items-center justify-center gap-2 rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground transition-colors"
+        class="sticky bottom-4 flex items-center justify-center gap-2 rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground transition-colors [&_.cdk-drag-placeholder]:invisible [&_.cdk-drag-placeholder]:absolute"
         [class.border-primary]="isOverOff()"
         [class.text-primary]="isOverOff()"
         [style.visibility]="isDragging() ? 'visible' : 'hidden'"

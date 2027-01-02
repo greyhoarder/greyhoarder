@@ -138,7 +138,9 @@
   }
 }
 
-/* A dragged card leaves a faded copy where it goes (docs/screens/workbench.md, Dragging). */
-.cdk-drag-placeholder {
-  opacity: 0.4;
+/* The empty place where a dragged card, step or area goes; the templates give its height. */
+@layer components {
+  .cdk-drag-placeholder {
+    @apply rounded-xl border border-dashed border-primary bg-primary/5 opacity-40;
+  }
 }

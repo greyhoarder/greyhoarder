@@ -1,4 +1,4 @@
-import { CdkDrag, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragPlaceholder, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { HobbyStatus } from '@greyhoarder/domain/hoard';
@@ -47,6 +47,7 @@ interface Dropped {
   selector: 'app-workbench-page',
   imports: [
     CdkDrag,
+    CdkDragPlaceholder,
     CdkDropList,
     CdkDropListGroup,
     RouterLink,

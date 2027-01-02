@@ -98,7 +98,7 @@ taking the full width.
 | Empty | No mini is on the workbench | The "Empty workbench" text in a dashed frame with its link in place of the board; no filter row |
 | Board | Minis are on the workbench | The four columns; a column without minis shows its empty text in a dashed frame |
 | No results | Search or filter match nothing | The "No results" text in a dashed frame in place of the board; "Reset" in the filter row |
-| Dragging | A card or a line is being dragged | The dragged card follows the pointer, its place stays as a faded card; the column under the pointer has a dashed `primary` border and a faint `primary` surface; the take-off zone shows, with a `primary` border and text while the pointer is over it |
+| Dragging | A card or a line is being dragged | The dragged card follows the pointer; an empty dashed place shows the column it goes to, in an empty column instead of its text; the column under the pointer has a dashed `primary` border and a faint `primary` surface; the take-off zone shows, with a `primary` border and text while the pointer is over it |
 | Just done | A mini was moved to Done on this visit | Its card stays in Done, like every other card, until the user leaves the screen |
 | Saving failed | The server did not save a move | The card is back in its column; the "Saving failed" text in `destructive` above the board, announced to screen readers, until the next move |
 | Loading failed | The minis can't be loaded | The "Loading failed" text in `destructive` in place of the board |

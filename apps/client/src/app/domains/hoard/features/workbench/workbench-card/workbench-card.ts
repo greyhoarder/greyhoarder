@@ -1,4 +1,4 @@
-import { CdkDrag } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragPlaceholder } from '@angular/cdk/drag-drop';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideGripVertical } from '@ng-icons/lucide';
@@ -15,7 +15,7 @@ export const DRAG_START_DELAY = { touch: 250, mouse: 0 };
  */
 @Component({
   selector: 'app-workbench-card',
-  imports: [CdkDrag, NgIcon, EitherOrName],
+  imports: [CdkDrag, CdkDragPlaceholder, NgIcon, EitherOrName],
   providers: [provideIcons({ lucideChevronDown, lucideGripVertical })],
   templateUrl: './workbench-card.html',
   host: { class: 'block rounded-xl border bg-card', '[attr.data-testid]': '"workbench-card"' },
