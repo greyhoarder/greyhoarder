@@ -16,6 +16,8 @@ export interface CatalogMiniSearchResult {
   readonly factionNames: ReadonlyMap<string, string>;
   /** The names of the game systems of the minis' factions, by faction id. */
   readonly systemNames: ReadonlyMap<string, string>;
+  /** Whether more minis match than are returned. */
+  readonly hasMore: boolean;
 }
 
 /** Finding the minis of the catalog, e.g. to add minis without their box; removed kits are not offered. */
@@ -42,19 +44,22 @@ export class MinisService {
     const factionOf = (mini: CatalogMini) =>
       mini.factionId === undefined ? '' : (factionNames.get(mini.factionId) ?? mini.factionId);
 
-    const sorted = [...minis]
-      .sort(
-        (a, b) =>
-          relevanceOf(b, words) - relevanceOf(a, words) ||
-          a.name.localeCompare(b.name) ||
-          factionOf(a).localeCompare(factionOf(b)) ||
-          // The newest kit first.
-          (b.kit.year ?? 0) - (a.kit.year ?? 0) ||
-          a.kit.name.localeCompare(b.kit.name),
-      )
-      .slice(0, SEARCH_LIMIT);
+    const sorted = [...minis].sort(
+      (a, b) =>
+        relevanceOf(b, words) - relevanceOf(a, words) ||
+        a.name.localeCompare(b.name) ||
+        factionOf(a).localeCompare(factionOf(b)) ||
+        // The newest kit first.
+        (b.kit.year ?? 0) - (a.kit.year ?? 0) ||
+        a.kit.name.localeCompare(b.kit.name),
+    );
 
-    return { minis: sorted, factionNames, systemNames };
+    return {
+      minis: sorted.slice(0, SEARCH_LIMIT),
+      factionNames,
+      systemNames,
+      hasMore: sorted.length > SEARCH_LIMIT,
+    };
   }
 
   /** The words of the text, each with the factions whose name contains it. */

@@ -88,6 +88,7 @@ border:
 | Add button | Add {n} minis, "Add 1 mini" |
 | Status bar | Added {n} × {name} ({status}) to your hoard. · Show minis · Dismiss (accessible name) |
 | No results | No minis match "{query}". |
+| More matches | Only the first 50 minis are shown. Type more to find the others. |
 | Search failed | Can't search the catalog right now. Try again in a moment. |
 | Add failed | Can't add the minis. {reason} |
 
@@ -97,6 +98,7 @@ border:
 |-------|------|--------------------|
 | Empty | The search field is empty | The hint in place of the list |
 | Searching | Text in the search field | The catalog minis for which every word of the text is in their name, the name of a kit they come from or the name of their faction ("Ork Boy"), at most 50, the best matches first (see [catalog](../domains/catalog.md#using-catalog-kits)), then by name and faction |
+| More matches | More than 50 minis match the search | Below the list, the more-matches message in `muted-foreground` |
 | No results | The search matches no mini | The no-results message in place of the list |
 | Failed | The server does not answer the search | The search-failed message in `destructive`, announced to screen readers |
 | Open | A mini card was opened | Its form below its header; every other card is closed |
@@ -149,8 +151,9 @@ border:
 `add-minis-mini-kits`, `add-minis-mini-owned`, `add-minis-status`,
 `add-minis-add-part`, `add-minis-less`, `add-minis-count`,
 `add-minis-more`, `add-minis-cancel`, `add-minis-submit`, `add-minis-added`,
-`add-minis-added-show`, `add-minis-added-dismiss`, `add-minis-no-results`,
-`add-minis-error`, `add-minis-add-error` (ADR-0013).
+`add-minis-added-show`, `add-minis-added-dismiss`,
+`add-minis-more-matches`, `add-minis-no-results`, `add-minis-error`,
+`add-minis-add-error` (ADR-0013).
 
 ## Open questions
 

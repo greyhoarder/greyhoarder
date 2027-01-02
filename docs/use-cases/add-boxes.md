@@ -49,6 +49,13 @@ as a name that contains it, and MUST NOT offer removed kits.
 - **When** the user searches for it
 - **Then** the user is told that no kits match, and nothing is offered
 
+#### Scenario: More matches than shown (ADD-BOXES-15)
+
+- **Given** more catalog kits match the search than are offered at once
+- **When** the user searches for them
+- **Then** the user is told that there are more, and that a more exact
+  search finds them
+
 ### Requirement: Add the boxes with their minis on the sprue
 
 The system SHALL add as many boxes as the user counted, each named after

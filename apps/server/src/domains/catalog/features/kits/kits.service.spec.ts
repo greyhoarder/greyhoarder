@@ -32,7 +32,7 @@ function fakeQueries(kits: {
   versions?: readonly VersionedEntry<CatalogKit>[];
 }): CatalogKitQueries {
   return {
-    searchKits: () => Promise.resolve((kits.found ?? []).map(latest)),
+    searchKits: (_text, limit) => Promise.resolve((kits.found ?? []).slice(0, limit).map(latest)),
     findKits: (ids) => Promise.resolve(kits.catalog.filter((entry) => ids.includes(entry.id)).map(latest)),
     findKitIdsBuildableAs: (text) =>
       Promise.resolve(
@@ -79,6 +79,26 @@ describe('Kit search', () => {
     const result = await service.search('nob');
 
     expect(result.kits.map(({ entry }) => entry.id)).toEqual([bigBox.id, nobz.id, starter.id]);
+  });
+
+  it('tells that more kits match than it returns', async () => {
+    const found = Array.from({ length: 51 }, (_, index) => kit(`games-workshop/orks/boyz-${index}`));
+    const service = new KitsService(fakeQueries({ found, catalog: found }));
+
+    const result = await service.search('boyz');
+
+    expect(result.kits).toHaveLength(50);
+    expect(result.hasMore).toBe(true);
+  });
+
+  it('does not tell of more kits when it returns every match', async () => {
+    const found = Array.from({ length: 50 }, (_, index) => kit(`games-workshop/orks/boyz-${index}`));
+    const service = new KitsService(fakeQueries({ found, catalog: found }));
+
+    const result = await service.search('boyz');
+
+    expect(result.kits).toHaveLength(50);
+    expect(result.hasMore).toBe(false);
   });
 });
 

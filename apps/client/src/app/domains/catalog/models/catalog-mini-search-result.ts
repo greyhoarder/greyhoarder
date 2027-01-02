@@ -7,4 +7,6 @@ export interface CatalogMiniSearchResult {
   readonly factionNames: ReadonlyMap<string, string>;
   /** The names of the game systems of the minis' factions, by faction id. */
   readonly systemNames: ReadonlyMap<string, string>;
+  /** Whether more match than are listed; a more exact search finds them. */
+  readonly hasMore: boolean;
 }

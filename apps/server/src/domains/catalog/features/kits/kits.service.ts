@@ -15,6 +15,8 @@ export interface KitSearchResult {
   readonly containedKits: readonly VersionedEntry<CatalogKit>[];
   /** The names of the factions and whole game systems the kits and their slots are listed for, by id. */
   readonly factionNames: ReadonlyMap<string, string>;
+  /** Whether more kits match than are returned. */
+  readonly hasMore: boolean;
 }
 
 /**
@@ -31,18 +33,21 @@ export class KitsService {
    */
   async search(text: string): Promise<KitSearchResult> {
     const [found, bundles] = await Promise.all([
-      this.catalog.searchKits(text, SEARCH_LIMIT),
+      // One more than returned tells whether there are more.
+      this.catalog.searchKits(text, SEARCH_LIMIT + 1),
       this.findBundlesBuildableAs(text),
     ]);
 
     const byId = new Map([...found, ...bundles].map((kit) => [kit.entry.id, kit]));
 
-    const kits = [...byId.values()]
+    const matches = [...byId.values()]
       .filter((kit) => !kit.isRemoved)
-      .sort((a, b) => compare(a.entry.name, b.entry.name) || compare(a.entry.id, b.entry.id))
-      .slice(0, SEARCH_LIMIT);
+      .sort((a, b) => compare(a.entry.name, b.entry.name) || compare(a.entry.id, b.entry.id));
 
-    return this.withContainedKits(kits);
+    return {
+      ...(await this.withContainedKits(matches.slice(0, SEARCH_LIMIT))),
+      hasMore: matches.length > SEARCH_LIMIT,
+    };
   }
 
   /** Every bundle that contains a kit with a slot buildable as the text, also within contained bundles; removed ones included. */
@@ -65,10 +70,12 @@ export class KitsService {
   async find(id: string, version: number): Promise<KitSearchResult> {
     const kit = await this.catalog.findKitVersion(id, version);
 
-    return this.withContainedKits(kit === undefined ? [] : [kit]);
+    return { ...(await this.withContainedKits(kit === undefined ? [] : [kit])), hasMore: false };
   }
 
-  private async withContainedKits(kits: readonly VersionedEntry<CatalogKit>[]): Promise<KitSearchResult> {
+  private async withContainedKits(
+    kits: readonly VersionedEntry<CatalogKit>[],
+  ): Promise<Omit<KitSearchResult, 'hasMore'>> {
     const containedKits = await findContainedKits(kits, (ids) => this.catalog.findKits(ids));
     const factionIds = [...new Set([...kits, ...containedKits].flatMap(({ entry }) => factionIdsOf(entry)))];
     const factionNames = await this.catalog.findFactionNames(factionIds);

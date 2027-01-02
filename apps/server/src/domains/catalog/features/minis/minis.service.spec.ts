@@ -16,6 +16,18 @@ const boyz = (year: number): CatalogKit => ({
   variants: [{ name: 'Boyz', slots: [{ count: 10, buildsAs: ['Boy'], parts: ['Slugga'], factionIds: [] }] }],
 });
 
+/** A catalog with a box of Boyz for each of that many years, so a search finds as many Boys. */
+const catalogWithBoyzOf = (years: number): CatalogKitQueries =>
+  partialFake<CatalogKitQueries>({
+    searchFactions: () => Promise.resolve([]),
+    searchKitsByMini: () =>
+      Promise.resolve(
+        Array.from({ length: years }, (_, index) => ({ entry: boyz(1970 + index), version: 1, isRemoved: false })),
+      ),
+    findFactionNames: () => Promise.resolve(new Map()),
+    findSystemNames: () => Promise.resolve(new Map()),
+  });
+
 describe('Minis service', () => {
   it('finds a mini once per kit it comes from, the newest kit first', async () => {
     const catalog = partialFake<CatalogKitQueries>({
@@ -37,5 +49,23 @@ describe('Minis service', () => {
       ['Boy', 2026, 2],
       ['Boy', 2008, 1],
     ]);
+  });
+
+  it('tells that more minis match than it returns', async () => {
+    const service = new MinisService(catalogWithBoyzOf(51));
+
+    const result = await service.search('boy');
+
+    expect(result.minis).toHaveLength(50);
+    expect(result.hasMore).toBe(true);
+  });
+
+  it('does not tell of more minis when it returns every match', async () => {
+    const service = new MinisService(catalogWithBoyzOf(50));
+
+    const result = await service.search('boy');
+
+    expect(result.minis).toHaveLength(50);
+    expect(result.hasMore).toBe(false);
   });
 });

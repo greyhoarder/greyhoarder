@@ -44,6 +44,9 @@ export class AddMinisPage {
     this.matches.hasValue() ? toMiniOffers(this.matches.value(), this.minisStore.minis(), this.boxesStore.boxes()) : [],
   );
 
+  /** More minis match than the server returns. */
+  protected readonly hasMore = computed(() => this.matches.hasValue() && this.matches.value().hasMore);
+
   constructor() {
     this.addition.reload();
     this.boxesStore.reload();

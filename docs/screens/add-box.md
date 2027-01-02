@@ -131,6 +131,7 @@ border:
 | Add button | Add {n} minis, "Add 1 mini" |
 | Status bar | Added {n} boxes of {box name} with {m} minis to your hoard. — Sprues: Added {box name} with {m} minis to your hoard. · Show boxes · Dismiss (accessible name) |
 | No results | No kits match "{query}". |
+| More matches | Only the first 50 kits are shown. Type more to find the others. |
 | Search failed | Can't search the catalog right now. Try again in a moment. |
 | Add failed | Can't add the boxes. {reason} |
 
@@ -140,6 +141,7 @@ border:
 |-------|------|--------------------|
 | Empty | The search field is empty | The hint in place of the list |
 | Searching | Text in the search field | The catalog kits whose name, a variant's name, product code or barcode contains the text, or whose slots, or those of the kits in them, can be built as a name that contains it, at most 50, sorted by name; those found by their slots show the matching-slots line |
+| More matches | More than 50 kits match the search | Below the list, the more-matches message in `muted-foreground` |
 | No results | The search matches no kit | The no-results message in place of the list |
 | Failed | The server does not answer the search | The search-failed message in `destructive`, announced to screen readers |
 | Open | A kit card was opened | Its form below its header; every other card is closed; the rows as the kit describes them, the rows whose slots matched the search on the `muted` surface |
@@ -235,7 +237,8 @@ border:
 `add-box-tag`, `add-box-new-tag`, `add-box-less`, `add-box-count`,
 `add-box-more`, `add-box-cancel`, `add-box-submit`,
 `add-box-added`, `add-box-added-show`, `add-box-added-dismiss`,
-`add-box-no-results`, `add-box-error`, `add-box-add-error` (ADR-0013).
+`add-box-more-matches`, `add-box-no-results`, `add-box-error`,
+`add-box-add-error` (ADR-0013).
 
 ## Open questions
 

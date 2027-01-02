@@ -78,7 +78,7 @@ describe('Add box page', () => {
 
   /** Opens the card of the Boyz kit found for "boyz". */
   async function openBoyz(): Promise<void> {
-    search.mockResolvedValue({ kits: [boyzKit()], containedKits: new Map(), factionNames: new Map() });
+    search.mockResolvedValue({ kits: [boyzKit()], containedKits: new Map(), factionNames: new Map(), hasMore: false });
     await searchFor('boyz');
     await click('add-box-kit');
   }
@@ -103,6 +103,7 @@ describe('Add box page', () => {
     search.mockResolvedValue({
       kits: [catalogKit('games-workshop/orks/boyz-2021'), catalogKit('games-workshop/orks/boyz-2026')],
       containedKits: new Map(),
+      hasMore: false,
       factionNames: new Map([['warhammer-40000/orks', 'Orks']]),
     });
 
@@ -112,11 +113,29 @@ describe('Add box page', () => {
   });
 
   it('says that no kit matches when the catalog finds none', async () => {
-    search.mockResolvedValue({ kits: [], containedKits: new Map(), factionNames: new Map() });
+    search.mockResolvedValue({ kits: [], containedKits: new Map(), factionNames: new Map(), hasMore: false });
 
     await searchFor('grots');
 
     expect(byTestId('add-box-no-results')?.textContent?.trim()).toBe('No kits match "grots".');
+  });
+
+  it('says that there are more kits when the search finds more than it shows', async () => {
+    const kitsFound = Array.from({ length: 50 }, (_, index) => catalogKit(`games-workshop/orks/boyz-${index}`));
+    const result = { kits: kitsFound, containedKits: new Map(), factionNames: new Map() };
+    search.mockResolvedValueOnce({ ...result, hasMore: false });
+
+    await searchFor('boyz');
+
+    expect(byTestId('add-box-more-matches')).toBeNull();
+
+    search.mockResolvedValueOnce({ ...result, hasMore: true });
+
+    await searchFor('boy');
+
+    expect(byTestId('add-box-more-matches')?.textContent?.trim()).toBe(
+      'Only the first 50 kits are shown. Type more to find the others.',
+    );
   });
 
   it("says that the catalog can't be searched when the request fails", async () => {
@@ -136,6 +155,7 @@ describe('Add box page', () => {
         },
       ],
       containedKits: new Map(),
+      hasMore: false,
       factionNames: new Map(),
     });
     addBoxes.mockRejectedValue(new Error('offline'));

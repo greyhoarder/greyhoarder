@@ -97,6 +97,11 @@
         </li>
       }
     </ul>
+    @if (hasMore()) {
+      <p class="py-4 text-center text-muted-foreground" data-testid="add-box-more-matches">
+        Only the first {{ kits().length }} kits are shown. Type more to find the others.
+      </p>
+    }
   </div>
 } @else if (matches.status() === 'resolved') {
   <p class="py-8 text-center text-muted-foreground" data-testid="add-box-no-results">

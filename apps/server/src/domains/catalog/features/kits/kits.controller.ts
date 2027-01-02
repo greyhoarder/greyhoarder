@@ -24,6 +24,7 @@ export class KitsController {
       kits: result.kits.map(({ entry, version }) => ({ ...entry, version })),
       containedKits: result.containedKits.map(({ entry, version }) => ({ ...entry, version })),
       factionNames: Object.fromEntries(result.factionNames),
+      hasMore: result.hasMore,
     };
   }
 }

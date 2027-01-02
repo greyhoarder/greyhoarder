@@ -75,6 +75,11 @@
         </li>
       }
     </ul>
+    @if (hasMore()) {
+      <p class="py-4 text-center text-muted-foreground" data-testid="add-minis-more-matches">
+        Only the first {{ offers().length }} minis are shown. Type more to find the others.
+      </p>
+    }
   </div>
 } @else if (matches.status() === 'resolved') {
   <p class="py-8 text-center text-muted-foreground" data-testid="add-minis-no-results">

@@ -33,6 +33,8 @@ export const catalogMiniSearchResponseSchema = z.object({
   factionNames: z.record(z.string(), z.string()),
   /** The names of the game systems of the minis' factions, by faction id. */
   systemNames: z.record(z.string(), z.string()),
+  /** Whether more match than are returned; a more exact search finds them. */
+  hasMore: z.boolean(),
 });
 
 export type CatalogMiniSearchResponse = z.infer<typeof catalogMiniSearchResponseSchema>;

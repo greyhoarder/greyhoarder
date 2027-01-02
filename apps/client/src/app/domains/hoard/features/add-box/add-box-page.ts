@@ -65,6 +65,9 @@ export class AddBoxPage {
     return kits.map((kit) => toKit(kit, containedKits));
   });
 
+  /** More kits match than the server returns. */
+  protected readonly hasMore = computed(() => this.matches.hasValue() && this.matches.value().hasMore);
+
   protected readonly factionNames = computed<ReadonlyMap<string, string>>(() =>
     this.matches.hasValue() ? this.matches.value().factionNames : new Map(),
   );

@@ -42,6 +42,13 @@ their name, the name of a kit they come in or their faction.
 - **When** the user searches for it
 - **Then** the user is told that no minis match, and nothing is offered
 
+#### Scenario: More matches than shown (ADD-MINIS-10)
+
+- **Given** more catalog minis match the search than are offered at once
+- **When** the user searches for them
+- **Then** the user is told that there are more, and that a more exact
+  search finds them
+
 ### Requirement: Add the minis
 
 The system SHALL add as many minis as the user counted, without a box, with

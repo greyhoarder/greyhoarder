@@ -18,6 +18,7 @@ export class HttpCatalogMinisAdapter {
       minis: response.minis,
       factionNames: new Map(Object.entries(response.factionNames)),
       systemNames: new Map(Object.entries(response.systemNames)),
+      hasMore: response.hasMore,
     };
   }
 }

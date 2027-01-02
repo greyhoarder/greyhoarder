@@ -42,10 +42,11 @@ const ownedBoy = (id: string, overrides: Partial<Mini> = {}): Mini => ({
   ...overrides,
 });
 
-const found = (minis: readonly CatalogMini[]): CatalogMiniSearchResult => ({
+const found = (minis: readonly CatalogMini[], hasMore = false): CatalogMiniSearchResult => ({
   minis,
   factionNames: new Map([['warhammer-40000/orks', 'Orks']]),
   systemNames: new Map([['warhammer-40000/orks', 'Warhammer 40,000']]),
+  hasMore,
 });
 
 describe('Add minis page', () => {
@@ -142,6 +143,23 @@ describe('Add minis page', () => {
     await searchFor('xyz');
 
     expect(byTestId('add-minis-no-results')[0]?.textContent?.trim()).toBe('No minis match "xyz".');
+  });
+
+  it('says that there are more minis when the search finds more than it shows', async () => {
+    const boys = Array.from({ length: 50 }, (_, index) => catalogMini(`Boy ${index}`));
+    search.mockResolvedValueOnce(found(boys));
+
+    await searchFor('boy');
+
+    expect(byTestId('add-minis-more-matches')).toEqual([]);
+
+    search.mockResolvedValueOnce(found(boys, true));
+
+    await searchFor('bo');
+
+    expect(byTestId('add-minis-more-matches')[0]?.textContent?.trim()).toBe(
+      'Only the first 50 minis are shown. Type more to find the others.',
+    );
   });
 
   it('keeps only one card open at a time', async () => {

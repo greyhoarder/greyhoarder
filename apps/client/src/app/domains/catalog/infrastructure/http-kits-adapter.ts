@@ -30,6 +30,7 @@ export class HttpKitsAdapter {
       kits: response.kits,
       containedKits: new Map(response.containedKits.map((kit) => [kit.id, kit])),
       factionNames: new Map(Object.entries(response.factionNames)),
+      hasMore: response.hasMore,
     };
   }
 }

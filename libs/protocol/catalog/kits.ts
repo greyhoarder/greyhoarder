@@ -64,6 +64,8 @@ export const kitSearchResponseSchema = z.object({
   containedKits: z.array(catalogKitSchema).readonly(),
   /** The names of the factions and whole game systems the kits and their slots are listed for, by id. */
   factionNames: z.record(z.string(), z.string()),
+  /** Whether more match than are returned; a more exact search finds them. */
+  hasMore: z.boolean(),
 });
 
 export type KitSearchResponse = z.infer<typeof kitSearchResponseSchema>;
