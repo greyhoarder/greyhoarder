@@ -12,6 +12,7 @@ import { lucideChevronLeft } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { leftPage } from '../../../../shared/routing/left-page';
 import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
 import { ROLE_LABELS } from '../../models/role-labels';
@@ -29,6 +30,7 @@ import { UsernameTakenError } from '../../util/username-taken.error';
 export class AddUserPage {
   private readonly accounts = inject(HttpAccountsAdapter);
   private readonly router = inject(Router);
+  private readonly hasLeft = leftPage();
 
   protected readonly roles = [...userRoles].reverse();
   protected readonly roleLabels = ROLE_LABELS;
@@ -64,7 +66,10 @@ export class AddUserPage {
 
     try {
       await this.accounts.add({ username, role: this.role(), password: this.password() });
-      await this.router.navigateByUrl('/settings/users');
+
+      if (!this.hasLeft()) {
+        await this.router.navigateByUrl('/settings/users');
+      }
     } catch (error) {
       this.failure.set(
         error instanceof UsernameTakenError ? error.message : "Can't add the user right now. Try again in a moment.",

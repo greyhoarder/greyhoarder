@@ -279,11 +279,17 @@ describe('Scheme form', () => {
   describe('when it is left', () => {
     /** The form at its address, so leaving it goes through the router. */
     async function openAtItsAddress() {
+      let finishSaving: () => void = () => undefined;
+
+      const update = vi.fn<HttpSchemesAdapter['update']>(
+        ({ name }) => new Promise((resolve) => (finishSaving = () => resolve({ ...GOFFS, name }))),
+      );
+
       TestBed.configureTestingModule({
         providers: [
           provideRouter(paintingRoutes, withComponentInputBinding()),
           { provide: HttpRecipesAdapter, useValue: { list: vi.fn(() => Promise.resolve(RECIPES)) } },
-          { provide: HttpSchemesAdapter, useValue: { list: vi.fn(() => Promise.resolve([GOFFS])) } },
+          { provide: HttpSchemesAdapter, useValue: { list: vi.fn(() => Promise.resolve([GOFFS])), update } },
         ],
       });
 
@@ -297,6 +303,16 @@ describe('Scheme form', () => {
         find,
         nameField,
         url: () => TestBed.inject(Router).url,
+        text: () => harness.routeNativeElement?.textContent,
+        finishSaving: async () => {
+          finishSaving();
+          await harness.fixture.whenStable();
+        },
+        /** Goes to another page with unsaved changes, until the form asks. */
+        goTo: async (url: string) => {
+          void TestBed.inject(Router).navigateByUrl(url);
+          await vi.waitFor(() => expect(find('scheme-form-leave-dialog')).not.toBeNull());
+        },
         click: async (testId: string) => {
           find(testId)?.click();
           await harness.fixture.whenStable();
@@ -322,6 +338,20 @@ describe('Scheme form', () => {
 
       expect(url()).toBe('/painting/schemes/goffs/edit');
       expect(nameField().value).toBe('Dark Goffs');
+    });
+
+    it('stays on the page the user went to while the scheme was saved', async () => {
+      const { click, enterName, find, finishSaving, goTo, text, url } = await openAtItsAddress();
+      await enterName('Dark Goffs');
+      await click('scheme-form-save');
+
+      await goTo('/painting/schemes');
+      await click('scheme-form-leave-confirm');
+      await finishSaving();
+
+      await vi.waitFor(() => expect(text()).toContain('Dark Goffs'));
+      expect(find('scheme-form-name')).toBeNull();
+      expect(url()).toBe('/painting/schemes');
     });
 
     it('leaves without a question when nothing was changed', async () => {

@@ -18,9 +18,13 @@ export class UnsavedChanges {
     this.hasChanges = computed(() => current() !== this.saved());
   }
 
-  /** The server has this content now, so it is no longer lost. */
+  /** The server has this content now, so it is no longer lost; when nothing else would be, an open question is settled. */
   markSaved(content: string): void {
     this.saved.set(content);
+
+    if (this.isAsking() && !this.hasChanges()) {
+      this.answer(true);
+    }
   }
 
   /** Whether the form may be left; asks when something would be lost, but not again once the user gave it up. */

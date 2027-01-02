@@ -36,6 +36,7 @@ import { HttpRecipesAdapter } from '../../infrastructure/http-recipes-adapter';
 import { StepPaints } from '../../ui/step-paints/step-paints';
 import { StepSurface } from '../../ui/step-surface/step-surface';
 import type { AsksBeforeLeaving } from '../../../../shared/routing/ask-before-leaving';
+import { leftPage } from '../../../../shared/routing/left-page';
 import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { RecipeDeletedError } from '../../util/recipe-deleted.error';
 import { RecipeNameTakenError } from '../../util/recipe-name-taken.error';
@@ -86,6 +87,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   private readonly adapter = inject(HttpRecipesAdapter);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly hasLeft = leftPage();
 
   /** The recipe to change, from the address; undefined while writing a new one. */
   readonly id = input<string>();
@@ -232,7 +234,10 @@ export class RecipeFormPage implements AsksBeforeLeaving {
       const saved = await this.send();
       this.unsaved.markSaved(sent);
       this.store.apply(saved);
-      await this.router.navigate(['/painting/recipes', saved.id]);
+
+      if (!this.hasLeft()) {
+        await this.router.navigate(['/painting/recipes', saved.id]);
+      }
     } catch (error) {
       if (error instanceof RecipeNameTakenError) {
         this.takenName.set(sentName);

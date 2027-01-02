@@ -166,6 +166,9 @@ and "Save paint"; the list shows only this paint meanwhile.
   recipe uses it, otherwise they are without a paint again.
 - Saving opens the [recipe](recipe.md). "Cancel" and the back link lead
   back without saving.
+- Who goes to another page while the recipe is being saved stays there. The
+  leave dialog closes by itself once the recipe is saved, and they get where
+  they wanted to go.
 - Leaving a new or changed recipe asks first, also through the navigation
   and the browser's back button. When nothing was changed, or a change was
   undone, it does not ask. Closing the browser tab shows the browser's own

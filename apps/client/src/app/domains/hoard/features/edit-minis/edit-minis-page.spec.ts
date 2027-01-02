@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { Box, Mini } from '@greyhoarder/domain/hoard';
@@ -226,6 +226,25 @@ describe('Edit minis page', () => {
     await click(all('edit-minis-apply')[0]);
 
     expect(navigate).toHaveBeenCalledWith(['/hoard/boxes', BOYZ.id], { replaceUrl: true });
+  });
+
+  it('stays on the page the user went to while the minis were changed', async () => {
+    await showPage(ALL);
+    let finishChanging: () => void = () => undefined;
+    change.mockImplementation(
+      () => new Promise((resolve) => (finishChanging = () => resolve({ minis: [], ownFactionNames: new Map() }))),
+    );
+    await click(statusChip('painted'));
+    await click(all('edit-minis-apply')[0]);
+
+    // The router takes the page away.
+    await TestBed.inject(Router).navigateByUrl('/workbench');
+    fixture.destroy();
+    finishChanging();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(change).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Router).url).toBe('/workbench');
   });
 
   it('changes nothing when cancelled', async () => {

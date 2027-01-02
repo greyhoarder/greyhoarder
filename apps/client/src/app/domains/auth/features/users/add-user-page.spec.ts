@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
@@ -14,7 +14,10 @@ describe('Add user page', () => {
   const render = async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'settings/users', component: StubPage }]),
+        provideRouter([
+          { path: 'settings/users', component: StubPage },
+          { path: 'hoard', component: StubPage },
+        ]),
         { provide: HttpAccountsAdapter, useValue: { add } },
       ],
     });
@@ -38,7 +41,13 @@ describe('Add user page', () => {
 
     const error = (): string | undefined => page.querySelector('[data-testid="add-user-error"]')?.textContent?.trim();
 
-    return { fill, submit, error };
+    /** Goes to another page; the router takes this one away. */
+    const leaveFor = async (url: string): Promise<void> => {
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.destroy();
+    };
+
+    return { fill, submit, error, leaveFor };
   };
 
   beforeEach(() => {
@@ -56,6 +65,22 @@ describe('Add user page', () => {
 
     expect(add).toHaveBeenCalledWith({ username: 'ben', role: 'member', password: 'first password' });
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/settings/users'));
+  });
+
+  it('stays on the page the user went to while the user was added', async () => {
+    let finishAdding: () => void = () => undefined;
+    add.mockImplementation(() => new Promise((resolve) => (finishAdding = resolve)));
+    const { fill, submit, leaveFor } = await render();
+    fill('add-user-username', 'ben');
+    fill('add-user-password', 'first password');
+    await submit();
+
+    await leaveFor('/hoard');
+    finishAdding();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(add).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Router).url).toBe('/hoard');
   });
 
   it('shows errors', async () => {

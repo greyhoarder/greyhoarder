@@ -418,10 +418,16 @@ describe('Recipe form', () => {
   describe('when it is left', () => {
     /** The form at its address, so leaving it goes through the router. */
     async function openAtItsAddress() {
+      let finishSaving: () => void = () => undefined;
+
+      const update = vi.fn<HttpRecipesAdapter['update']>(
+        ({ name }) => new Promise((resolve) => (finishSaving = () => resolve({ ...ORK_SKIN, name }))),
+      );
+
       TestBed.configureTestingModule({
         providers: [
           provideRouter(paintingRoutes, withComponentInputBinding()),
-          { provide: HttpRecipesAdapter, useValue: { list: vi.fn(() => Promise.resolve([ORK_SKIN])) } },
+          { provide: HttpRecipesAdapter, useValue: { list: vi.fn(() => Promise.resolve([ORK_SKIN])), update } },
         ],
       });
 
@@ -435,6 +441,16 @@ describe('Recipe form', () => {
         find,
         nameField,
         url: () => TestBed.inject(Router).url,
+        text: () => harness.routeNativeElement?.textContent,
+        finishSaving: async () => {
+          finishSaving();
+          await harness.fixture.whenStable();
+        },
+        /** Goes to another page with unsaved changes, until the form asks. */
+        goTo: async (url: string) => {
+          void TestBed.inject(Router).navigateByUrl(url);
+          await vi.waitFor(() => expect(find('recipe-form-leave-dialog')).not.toBeNull());
+        },
         click: async (testId: string) => {
           find(testId)?.click();
           await harness.fixture.whenStable();
@@ -461,6 +477,33 @@ describe('Recipe form', () => {
 
       expect(url()).toBe('/painting/recipes/ork-skin/edit');
       expect(nameField().value).toBe('Dark ork skin');
+    });
+
+    it('leaves without an answer once the recipe is saved', async () => {
+      const { click, enterName, find, finishSaving, goTo, url } = await openAtItsAddress();
+      await enterName('Dark ork skin');
+      await click('recipe-form-save');
+
+      await goTo('/painting/recipes');
+      await finishSaving();
+
+      await vi.waitFor(() => expect(find('recipe-form-leave-dialog')).toBeNull());
+      expect(find('recipe-form-name')).toBeNull();
+      expect(url()).toBe('/painting/recipes');
+    });
+
+    it('stays on the page the user went to while the recipe was saved', async () => {
+      const { click, enterName, find, finishSaving, goTo, text, url } = await openAtItsAddress();
+      await enterName('Dark ork skin');
+      await click('recipe-form-save');
+
+      await goTo('/painting/recipes');
+      await click('recipe-form-leave-confirm');
+      await finishSaving();
+
+      await vi.waitFor(() => expect(text()).toContain('Dark ork skin'));
+      expect(find('recipe-form-name')).toBeNull();
+      expect(url()).toBe('/painting/recipes');
     });
 
     it('leaves without a question when nothing was changed', async () => {

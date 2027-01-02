@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideDroplet, lucideMagnet, lucidePlus, lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { leftPage } from '../../../../shared/routing/left-page';
 import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { FactionSearch } from '../../application/faction-search';
 import { MinisChangedNotice } from '../../application/minis/minis-changed-notice';
@@ -49,6 +50,7 @@ export class EditMinisPage {
   private readonly minisList = inject(MinisList);
   private readonly changedNotice = inject(MinisChangedNotice);
   private readonly router = inject(Router);
+  private readonly hasLeft = leftPage();
   private readonly workbenchOptions = viewChildren<ElementRef<HTMLButtonElement>>('workbenchOption');
 
   protected readonly statuses = STATUSES;
@@ -129,7 +131,10 @@ export class EditMinisPage {
     }
 
     this.changedNotice.tell({ count, boxId });
-    void this.router.navigate(this.back().link, { replaceUrl: true });
+
+    if (!this.hasLeft()) {
+      void this.router.navigate(this.back().link, { replaceUrl: true });
+    }
   }
 
   /** Leaves without changing anything. */

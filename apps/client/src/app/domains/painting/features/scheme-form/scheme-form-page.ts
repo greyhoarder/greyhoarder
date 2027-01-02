@@ -27,6 +27,7 @@ import { SchemesStore } from '../../data/schemes-store';
 import { HttpSchemesAdapter } from '../../infrastructure/http-schemes-adapter';
 import type { AreaWithRecipe } from '../../application/schemes/scheme-with-recipes';
 import type { AsksBeforeLeaving } from '../../../../shared/routing/ask-before-leaving';
+import { leftPage } from '../../../../shared/routing/left-page';
 import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { SchemeDeletedError } from '../../util/scheme-deleted.error';
 import { SchemeNameTakenError } from '../../util/scheme-name-taken.error';
@@ -71,6 +72,7 @@ export class SchemeFormPage implements AsksBeforeLeaving {
   private readonly adapter = inject(HttpSchemesAdapter);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly hasLeft = leftPage();
 
   /** The scheme to change, from the address; undefined while putting together a new one. */
   readonly id = input<string>();
@@ -234,7 +236,10 @@ export class SchemeFormPage implements AsksBeforeLeaving {
       const saved = await this.send();
       this.unsaved.markSaved(sent);
       this.store.apply(saved);
-      await this.router.navigate(['/painting/schemes', saved.id]);
+
+      if (!this.hasLeft()) {
+        await this.router.navigate(['/painting/schemes', saved.id]);
+      }
     } catch (error) {
       if (error instanceof SchemeNameTakenError) {
         this.takenName.set(sentName);

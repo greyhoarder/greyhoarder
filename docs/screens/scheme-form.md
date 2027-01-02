@@ -90,6 +90,9 @@ the sidebar, from top to bottom:
   is final before saving.
 - Saving opens the [scheme](scheme.md). "Cancel" and the back link lead
   back without saving.
+- Who goes to another page while the scheme is being saved stays there. The
+  leave dialog closes by itself once the scheme is saved, and they get where
+  they wanted to go.
 - Leaving a new or changed scheme asks first, as on the
   [recipe form](recipe-form.md#behavior).
 
