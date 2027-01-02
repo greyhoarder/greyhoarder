@@ -8,6 +8,7 @@ import {
   withChangedPaint,
   withoutPaint,
 } from '@greyhoarder/domain/painting';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { RecipesStore } from '../../data/recipes-store';
 import { HttpPaintsAdapter } from '../../infrastructure/http-paints-adapter';
 
@@ -33,7 +34,8 @@ export interface UnsavedPaint {
   /** The paint to change; undefined for a new one. */
   readonly paint?: Paint;
   readonly content: OwnPaintContent;
-  readonly hasFailed: boolean;
+  /** Why the server did not save it; undefined while it is on its way. */
+  readonly failure?: string;
 }
 
 /**
@@ -101,9 +103,9 @@ export class RecipeEditor {
   }
 
   /** Saves a new or changed own paint at once, whatever happens to the recipe. If that fails, it stays among the unsaved ones. */
-  async savePaint(entered: Omit<UnsavedPaint, 'hasFailed'>): Promise<void> {
+  async savePaint(entered: Omit<UnsavedPaint, 'failure'>): Promise<void> {
     const { stepKey, isMixing, paint, content } = entered;
-    this.keepUnsaved({ ...entered, hasFailed: false });
+    this.keepUnsaved(entered);
 
     try {
       if (paint === undefined) {
@@ -111,8 +113,8 @@ export class RecipeEditor {
       } else {
         this.applyPaint(await this.adapter.update({ ...content, id: paint.id }));
       }
-    } catch {
-      this.keepUnsaved({ ...entered, hasFailed: true });
+    } catch (error) {
+      this.keepUnsaved({ ...entered, failure: saveFailureReason(error) });
 
       return;
     }
@@ -123,7 +125,7 @@ export class RecipeEditor {
 
   /** Gives up an own paint the server did not save; one on its way can't be held back. */
   giveUpPaint(stepKey: number): void {
-    if (this.unsavedPaintOf(stepKey)?.hasFailed) {
+    if (this.unsavedPaintOf(stepKey)?.failure !== undefined) {
       this.forgetUnsaved(stepKey);
     }
   }

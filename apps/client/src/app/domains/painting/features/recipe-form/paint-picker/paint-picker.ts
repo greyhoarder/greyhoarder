@@ -80,6 +80,9 @@ export class PaintPicker {
 
     return fields === 'new' ? undefined : fields;
   });
+  protected readonly isSavingPaint = computed(
+    () => this.unsaved() !== undefined && this.unsaved()?.failure === undefined,
+  );
   /** The name of the new paint; typing on does not rename one that is being saved. */
   protected readonly newName = computed(() => this.unsaved()?.content.name ?? this.search.query().trim());
   /** By range; only the paint being changed as long as its fields are unfolded, so they need no scrolling. */

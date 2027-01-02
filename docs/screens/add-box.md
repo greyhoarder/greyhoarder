@@ -132,7 +132,7 @@ border:
 | Status bar | Added {n} boxes of {box name} with {m} minis to your hoard. — Sprues: Added {box name} with {m} minis to your hoard. · Show boxes · Dismiss (accessible name) |
 | No results | No kits match "{query}". |
 | Search failed | Can't search the catalog right now. Try again in a moment. |
-| Add failed | Can't add the boxes right now. Try again in a moment. |
+| Add failed | Can't add the boxes. {reason} |
 
 ## States
 

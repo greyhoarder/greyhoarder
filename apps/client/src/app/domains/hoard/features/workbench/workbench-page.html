@@ -83,9 +83,9 @@
     }
   </div>
 
-  @if (hasSaveFailed()) {
+  @if (saveFailure(); as reason) {
     <p class="text-destructive" role="alert" data-testid="workbench-save-error">
-      Can't save right now. Try again in a moment.
+      Your change was not saved. {{ reason }}
     </p>
   }
   <p class="sr-only" role="status">{{ announcement() }}</p>

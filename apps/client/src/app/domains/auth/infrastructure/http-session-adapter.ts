@@ -7,7 +7,7 @@ import { InvalidCredentialsError } from '../util/invalid-credentials.error';
 import { ServerUnreachableError } from '../../../shared/http/server-unreachable.error';
 import { TooManyLoginAttemptsError } from '../util/too-many-login-attempts.error';
 import { WrongPasswordError } from '../util/wrong-password.error';
-import { hasStatus, isUnreachable } from './http-status';
+import { hasStatus, isUnreachable } from '../../../shared/http/http-status';
 
 export interface Credentials {
   readonly username: string;

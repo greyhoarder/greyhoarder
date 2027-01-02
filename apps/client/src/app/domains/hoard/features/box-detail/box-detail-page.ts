@@ -21,6 +21,8 @@ import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { BoxesDeletion } from '../../application/boxes/boxes-deletion';
 import { BoxesStore } from '../../data/boxes-store';
@@ -35,6 +37,7 @@ import { changedText, MinisChangedNotice } from '../../application/minis/minis-c
 import { MinisDeletion } from '../../application/minis/minis-deletion';
 import { countMinis, type MiniRow, toMiniRows, toSingleRows } from '../../application/minis/mini-row';
 import { sortRows } from '../../application/minis/mini-sort';
+import { unsavedChangesText } from '../../application/minis/unsaved-changes-text';
 import { MinisStore } from '../../data/minis-store';
 import { PartsStore } from '../../data/parts-store';
 import { hasPercent } from '../../models/box-progress';
@@ -121,6 +124,7 @@ export class BoxDetailPage {
   private readonly parts = inject(PartsStore);
   private readonly title = inject(Title);
   private readonly router = inject(Router);
+  private readonly reportIfLeft = reportIfLeft();
   private readonly minisAdapter = inject(HttpMinisAdapter);
   protected readonly deletion = inject(MinisDeletion);
   protected readonly boxesDeletion = inject(BoxesDeletion);
@@ -153,7 +157,8 @@ export class BoxDetailPage {
   });
   /** Statuses chosen but not saved yet; shown at once, gone once saved or failed. */
   private readonly pendingStatuses = signal<ReadonlyMap<string, HobbyStatus>>(new Map());
-  protected readonly hasSaveFailed = signal(false);
+  /** Why the server did not save the last change. */
+  protected readonly saveFailure = signal<string | undefined>(undefined);
 
   /** The box's minis, with the statuses being saved. */
   protected readonly boxMinis = computed(() => {
@@ -379,13 +384,15 @@ export class BoxDetailPage {
 
   /** Saves the status of one mini at once; shows it while saving and the stored one if it fails. */
   protected async chooseStatus({ miniId, status }: StatusChoice): Promise<void> {
-    this.hasSaveFailed.set(false);
+    this.saveFailure.set(undefined);
     this.pendingStatuses.update((pending) => new Map(pending).set(miniId, status));
 
     try {
       this.minis.apply((await this.minisAdapter.update([miniId], { status })).minis);
-    } catch {
-      this.hasSaveFailed.set(true);
+    } catch (error) {
+      const reason = saveFailureReason(error);
+      this.saveFailure.set(reason);
+      this.reportIfLeft({ what: unsavedChangesText([miniId], this.minis.minis()), reason });
     } finally {
       this.pendingStatuses.update((pending) => {
         const rest = new Map(pending);

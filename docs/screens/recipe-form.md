@@ -103,10 +103,10 @@ and "Save paint"; the list shows only this paint meanwhile.
 | No steps | Add at least one step. |
 | Paint missing | Choose a paint for step {n}. |
 | Paint name missing | Give the paint a name. |
-| Create paint failed | Can't create the paint right now. Try again in a moment. |
-| Change paint failed | Can't save the paint right now. Try again in a moment. |
+| Create paint failed | Can't create the paint. {reason} |
+| Change paint failed | Can't save the paint. {reason} |
 | Delete paint failed | Can't delete right now. Try again in a moment. |
-| Save failed | Can't save the recipe right now. Try again in a moment. |
+| Save failed | Can't save the recipe. {reason} |
 
 ## States
 

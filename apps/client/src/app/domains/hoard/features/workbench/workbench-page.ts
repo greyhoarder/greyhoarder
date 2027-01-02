@@ -7,8 +7,12 @@ import { lucideArrowDownToLine, lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { HoardChanges } from '../../application/hoard-changes';
 import { MinisList } from '../../application/minis/minis-list';
+import { unsavedChangesText } from '../../application/minis/unsaved-changes-text';
+import { MinisStore } from '../../data/minis-store';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import type { ChangesToSelectedMinis } from '../../models/selected-minis';
 import { FilterChip, type FilterOption } from '../../ui/filter-chip/filter-chip';
@@ -61,7 +65,9 @@ export class WorkbenchPage {
   private readonly list = inject(MinisList);
   private readonly adapter = inject(HttpMinisAdapter);
   private readonly hoardChanges = inject(HoardChanges);
+  private readonly minisStore = inject(MinisStore);
   private readonly router = inject(Router);
+  private readonly reportIfLeft = reportIfLeft();
 
   protected readonly statusColor = STATUS_COLORS;
   protected readonly statusLabels = STATUS_LABELS;
@@ -72,7 +78,8 @@ export class WorkbenchPage {
   protected readonly query = signal('');
   protected readonly factionFilter = signal<ReadonlySet<string>>(new Set());
   protected readonly isNarrowed = computed(() => this.query().trim() !== '' || this.factionFilter().size > 0);
-  protected readonly hasSaveFailed = signal(false);
+  /** Why the server did not save the last change. */
+  protected readonly saveFailure = signal<string | undefined>(undefined);
   /** What was moved last, for screen readers. */
   protected readonly announcement = signal('');
   /** Where a dragged card is over. */
@@ -184,7 +191,7 @@ export class WorkbenchPage {
 
   /** Whether the server stored the changes; `areKept` keeps the minis on the board once done. */
   private async save(ids: readonly string[], changes: ChangesToSelectedMinis, areKept: boolean): Promise<boolean> {
-    this.hasSaveFailed.set(false);
+    this.saveFailure.set(undefined);
 
     try {
       const changed = await this.adapter.change(ids, changes);
@@ -196,8 +203,10 @@ export class WorkbenchPage {
       this.hoardChanges.changed(changed);
 
       return true;
-    } catch {
-      this.hasSaveFailed.set(true);
+    } catch (error) {
+      const reason = saveFailureReason(error);
+      this.saveFailure.set(reason);
+      this.reportIfLeft({ what: unsavedChangesText(ids, this.minisStore.minis()), reason });
 
       return false;
     }

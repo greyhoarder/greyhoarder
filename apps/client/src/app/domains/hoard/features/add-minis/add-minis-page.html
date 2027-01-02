@@ -25,9 +25,9 @@
   />
 </div>
 
-@if (addition.hasAddFailed()) {
+@if (addition.addFailure(); as reason) {
   <p class="text-sm text-destructive" role="alert" data-testid="add-minis-add-error">
-    Can't add the minis right now. Try again in a moment.
+    Can't add the minis. {{ reason }}
   </p>
 }
 

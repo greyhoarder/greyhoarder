@@ -37,6 +37,8 @@ import { StepPaints } from '../../ui/step-paints/step-paints';
 import { StepSurface } from '../../ui/step-surface/step-surface';
 import type { AsksBeforeLeaving } from '../../../../shared/routing/ask-before-leaving';
 import { leftPage } from '../../../../shared/routing/left-page';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { RecipeDeletedError } from '../../util/recipe-deleted.error';
 import { RecipeNameTakenError } from '../../util/recipe-name-taken.error';
@@ -88,6 +90,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly hasLeft = leftPage();
+  private readonly reportIfLeft = reportIfLeft();
 
   /** The recipe to change, from the address; undefined while writing a new one. */
   readonly id = input<string>();
@@ -138,7 +141,8 @@ export class RecipeFormPage implements AsksBeforeLeaving {
     this.isChecked() ? this.steps().filter(({ step }) => step.paint === undefined) : [],
   );
   protected readonly isSaving = signal(false);
-  protected readonly hasSaveFailed = signal(false);
+  /** Why the server did not save it. */
+  protected readonly saveFailure = signal<string | undefined>(undefined);
   /** Tells screen readers where a moved step is now. */
   protected readonly movedText = signal('');
 
@@ -218,7 +222,7 @@ export class RecipeFormPage implements AsksBeforeLeaving {
 
   protected async save(): Promise<void> {
     this.isChecked.set(true);
-    this.hasSaveFailed.set(false);
+    this.saveFailure.set(undefined);
 
     if (this.isNameMissing() || this.areStepsMissing() || this.stepsWithoutPaint().length > 0) {
       this.leadToWhatIsMissing();
@@ -239,12 +243,17 @@ export class RecipeFormPage implements AsksBeforeLeaving {
         await this.router.navigate(['/painting/recipes', saved.id]);
       }
     } catch (error) {
-      if (error instanceof RecipeNameTakenError) {
+      const isNameTaken = error instanceof RecipeNameTakenError;
+      const reason = isNameTaken ? error.message : saveFailureReason(error);
+
+      if (isNameTaken) {
         this.takenName.set(sentName);
         this.nameField()?.nativeElement.focus();
       } else {
-        this.hasSaveFailed.set(true);
+        this.saveFailure.set(reason);
       }
+
+      this.reportIfLeft({ what: `Can't save the recipe “${sentName.trim()}”.`, reason });
     } finally {
       this.isSaving.set(false);
     }

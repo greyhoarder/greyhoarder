@@ -5,6 +5,9 @@ import { lucideChevronLeft } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { leftPage } from '../../../../../shared/routing/left-page';
+import { reportIfLeft } from '../../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../../shared/save-failures/save-failure-reason';
 import { BottomBar } from '../../../../../shared/ui/bottom-bar/bottom-bar';
 import { HttpSessionAdapter } from '../../../infrastructure/http-session-adapter';
 import { PasswordStrengthMeter } from '../../../ui/password-strength/password-strength';
@@ -22,6 +25,8 @@ import { WrongPasswordError } from '../../../util/wrong-password.error';
 export class ChangePasswordPage {
   private readonly sessions = inject(HttpSessionAdapter);
   private readonly router = inject(Router);
+  private readonly hasLeft = leftPage();
+  private readonly reportIfLeft = reportIfLeft();
 
   protected readonly currentPassword = signal('');
   protected readonly newPassword = signal('');
@@ -52,9 +57,15 @@ export class ChangePasswordPage {
         currentPassword: this.currentPassword(),
         newPassword: this.newPassword(),
       });
-      await this.router.navigateByUrl('/profile', { state: { isPasswordChanged: true } });
+
+      if (!this.hasLeft()) {
+        await this.router.navigateByUrl('/profile', { state: { isPasswordChanged: true } });
+      }
     } catch (error) {
-      this.failure.set(messageFor(error));
+      const refusal = refusalOf(error);
+      const reason = refusal ?? saveFailureReason(error);
+      this.failure.set(refusal ?? `Can't change the password. ${reason}`);
+      this.reportIfLeft({ what: "Can't change the password.", reason });
     } finally {
       this.isChanging.set(false);
     }
@@ -73,12 +84,11 @@ export class ChangePasswordPage {
   }
 }
 
-function messageFor(cause: unknown): string {
+/** Why the server refused the passwords; undefined when it failed for another reason. */
+function refusalOf(cause: unknown): string | undefined {
   if (cause instanceof WrongPasswordError) {
     return cause.message;
   }
 
-  return cause instanceof TooManyLoginAttemptsError
-    ? 'Too many attempts. Try again in a moment.'
-    : "Can't change the password right now. Try again in a moment.";
+  return cause instanceof TooManyLoginAttemptsError ? 'Too many attempts. Try again in a moment.' : undefined;
 }

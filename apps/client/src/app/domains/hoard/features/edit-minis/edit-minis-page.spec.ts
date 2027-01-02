@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ApplicationRef, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -7,6 +8,7 @@ import { HttpBoxesAdapter } from '../../infrastructure/http-boxes-adapter';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { HttpPartsAdapter } from '../../infrastructure/http-parts-adapter';
 import { EditMinisPage } from './edit-minis-page';
+import { SaveFailures } from '../../../../shared/save-failures/save-failures';
 
 const ORKS = 'warhammer-40000/orks';
 const BLOOD_AXES = 'own-blood-axes';
@@ -247,6 +249,27 @@ describe('Edit minis page', () => {
     expect(TestBed.inject(Router).url).toBe('/workbench');
   });
 
+  it('says on the next page that the minis were not changed', async () => {
+    await showPage(ALL);
+    let failChanging: () => void = () => undefined;
+    change.mockImplementation(
+      () => new Promise((_, reject) => (failChanging = () => reject(new HttpErrorResponse({ status: 0 })))),
+    );
+    await click(statusChip('painted'));
+    await click(all('edit-minis-apply')[0]);
+
+    // The router takes the page away.
+    await TestBed.inject(Router).navigateByUrl('/workbench');
+    fixture.destroy();
+    failChanging();
+
+    await vi.waitFor(() =>
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't save the changes to 5 minis.", reason: "Can't reach the server." },
+      ]),
+    );
+  });
+
   it('changes nothing when cancelled', async () => {
     await showPage(ALL);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -260,12 +283,12 @@ describe('Edit minis page', () => {
 
   it("says that the minis can't be changed when the server does not answer, keeping the changes", async () => {
     await showPage(ALL);
-    change.mockRejectedValue(new Error('offline'));
+    change.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     await click(statusChip('painted'));
 
     await click(all('edit-minis-apply')[0]);
 
-    expect(textOf('edit-minis-apply-error')).toBe("Can't change the minis right now. Try again in a moment.");
+    expect(textOf('edit-minis-apply-error')).toBe("Can't change the minis. Can't reach the server.");
     expect(statusChip('painted')?.getAttribute('aria-checked')).toBe('true');
   });
 

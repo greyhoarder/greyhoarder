@@ -79,9 +79,9 @@
 </div>
 
 <div appBottomBar>
-  @if (addition.hasAddFailed()) {
+  @if (addition.addFailure(); as reason) {
     <p class="w-full text-sm text-destructive" role="alert" data-testid="add-custom-add-error">
-      Can't add the minis right now. Try again in a moment.
+      Can't add the minis. {{ reason }}
     </p>
   }
   <app-minis-stepper

@@ -165,7 +165,7 @@ muted line, the "or" is plain.
 | Photo halves | View · Change |
 | Photo picker | Title: Add photo · Change photo; hint: Paste an image, drop one here or choose one from your device.; sources: Paste image · From device · Take photo; Choose another; buttons: Cancel · Save photo, while saving: Saving… |
 | Photo view | Title: {name}; buttons: Remove photo · Change photo; close (accessible name): Close |
-| Photo hints | Choose an image. · Can't save the photo right now. Try again in a moment. · There is no image to paste. · Press Ctrl+V or ⌘V to paste. (where the page may not read the clipboard) |
+| Photo hints | Choose an image. · Can't save the photo. {reason} · There is no image to paste. · Press Ctrl+V or ⌘V to paste. (where the page may not read the clipboard) |
 | Title | The name; on the sprue the chosen suggestion or the typed own name, and the mini's name until one is chosen |
 | Status badge | On the sprue / Built / Primed / Painted / Done |
 | Faction chip | {faction}; own factions: {faction} · own |
@@ -215,7 +215,7 @@ muted line, the "or" is plain.
 | Build button | Build mini; disabled until a name is chosen |
 | Not found | This mini isn't in your hoard. |
 | Load failed | Can't load this mini right now. Try again in a moment. |
-| Save failed | Can't save right now. Try again in a moment. |
+| Save failed | Your change was not saved. {reason} |
 
 ## States
 
@@ -237,7 +237,7 @@ muted line, the "or" is plain.
 | Picking a photo | "Add photo" or "Change" pressed, or an image pasted on the page | The photo picker; with a pasted image, that image as its preview |
 | Saving the photo | "Save photo" pressed | "Saving…" and the busy stripes on the photo tile until the server answers; then the picker closes and the tile shows the new photo |
 | Photo refused | The chosen file is no JPEG, PNG or WebP image | "Choose an image." in `destructive` in the picker, announced; the photo stays |
-| Photo not saved | The server does not save the photo | "Can't save the photo right now…" in `destructive` in the picker, announced, or below the tile when removing failed; the photo stays as it was |
+| Photo not saved | The server does not save the photo | "Can't save the photo. …" in `destructive` in the picker, announced, or below the tile when removing failed; the photo stays as it was |
 
 ## Behavior
 

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -308,14 +309,14 @@ describe('Workbench page', () => {
     expect(cardsIn('built')).toEqual(['Deff Dread']);
   });
 
-  it('says "Can\'t save right now. Try again in a moment." and shows the mini in its column again when saving fails', async () => {
+  it('says that the change was not saved and shows the mini in its column again when saving fails', async () => {
     await showPage([DREAD]);
-    change.mockRejectedValueOnce(new Error('offline'));
+    change.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
 
     await drop('workbench-card', 0, 'primed');
 
     const error = byTestId('workbench-save-error')[0];
-    expect(error?.textContent?.trim()).toBe("Can't save right now. Try again in a moment.");
+    expect(error?.textContent?.trim()).toBe("Your change was not saved. Can't reach the server.");
     expect(error?.getAttribute('role')).toBe('alert');
     expect(cardsIn('built')).toEqual(['Deff Dread']);
   });

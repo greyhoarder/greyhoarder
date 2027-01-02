@@ -57,7 +57,7 @@ the sidebar, from top to bottom:
 | Leave dialog | Leave without saving? |
 | Leave text | What you changed in this scheme will be lost. |
 | Leave buttons | Keep editing · Leave |
-| Save failed | Can't save the scheme right now. Try again in a moment. |
+| Save failed | Can't save the scheme. {reason} |
 
 ## States
 

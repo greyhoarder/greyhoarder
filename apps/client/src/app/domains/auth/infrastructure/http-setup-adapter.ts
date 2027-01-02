@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AccountsAlreadyExistError } from '../util/accounts-already-exist.error';
 import { type AdministratorField, InvalidAdministratorError } from '../util/invalid-administrator.error';
 import { ServerUnreachableError } from '../../../shared/http/server-unreachable.error';
-import { hasStatus, isUnreachable } from './http-status';
+import { hasStatus, isUnreachable } from '../../../shared/http/http-status';
 
 /** Talks to `auth/setup` on the server. */
 @Injectable({ providedIn: 'root' })

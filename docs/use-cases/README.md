@@ -14,6 +14,7 @@ use case you build or change; how its screens look is in
 | `MANAGE` | [Manage accounts](manage-accounts.md) | Draft |
 | `PASSWORD` | [Change one's own password](change-password.md) | Draft |
 | `PROFILE` | [Edit your profile](edit-your-profile.md) | Draft |
+| `NOT-SAVED` | [Find out what was not saved](find-out-what-was-not-saved.md) | Approved |
 | `APPEARANCE` | [Choose the appearance](choose-appearance.md) | Draft |
 | `ADD-BOXES` | [Add boxes from the catalog](add-boxes.md) | Draft |
 | `ADD-SPRUES` | [Add sprues bought without their box](add-sprues.md) | Draft |

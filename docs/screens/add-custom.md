@@ -73,7 +73,7 @@ the sidebar, as wide as the hoard, from top to bottom:
 | Add button | Add {n} minis, "Add 1 mini" |
 | Status bar | Added {n} × {name} ({status}) to your hoard. · Show minis · Dismiss (accessible name) |
 | Name missing | Give the minis a name. |
-| Add failed | Can't add the minis right now. Try again in a moment. |
+| Add failed | Can't add the minis. {reason} |
 
 ## States
 

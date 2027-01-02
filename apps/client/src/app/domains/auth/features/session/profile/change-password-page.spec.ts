@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { HttpSessionAdapter } from '../../../infrastructure/http-session-adapter';
 import { WrongPasswordError } from '../../../util/wrong-password.error';
 import { ChangePasswordPage } from './change-password-page';
+import { SaveFailures } from '../../../../../shared/save-failures/save-failures';
 
 @Component({ template: '' })
 class StubPage {}
@@ -14,7 +15,10 @@ describe('Change password page', () => {
   const render = async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'profile', component: StubPage }]),
+        provideRouter([
+          { path: 'profile', component: StubPage },
+          { path: 'hoard', component: StubPage },
+        ]),
         { provide: HttpSessionAdapter, useValue: { changePassword } },
       ],
     });
@@ -39,7 +43,13 @@ describe('Change password page', () => {
     const error = (): string | undefined =>
       page.querySelector('[data-testid="change-password-error"]')?.textContent?.trim();
 
-    return { fill, submit, error };
+    /** Goes to another page; the router takes this one away. */
+    const leaveFor = async (url: string): Promise<void> => {
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.destroy();
+    };
+
+    return { fill, submit, error, leaveFor };
   };
 
   beforeEach(() => {
@@ -79,5 +89,43 @@ describe('Change password page', () => {
 
     expect(changePassword).toHaveBeenCalledWith({ currentPassword: 'old', newPassword: 'new' });
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/profile', { state: { isPasswordChanged: true } }));
+  });
+
+  it('stays on the page the user went to while the password was changed', async () => {
+    let finishChanging: () => void = () => undefined;
+    changePassword.mockImplementation(() => new Promise((resolve) => (finishChanging = resolve)));
+    const { fill, submit, leaveFor } = await render();
+    fill('change-password-current', 'old');
+    fill('change-password-new', 'new');
+    fill('change-password-repeat', 'new');
+    await submit();
+
+    await leaveFor('/hoard');
+    finishChanging();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(changePassword).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Router).url).toBe('/hoard');
+  });
+
+  it('says on the next page that the password was not changed', async () => {
+    let failChanging: () => void = () => undefined;
+    changePassword.mockImplementation(
+      () => new Promise((_, reject) => (failChanging = () => reject(new WrongPasswordError()))),
+    );
+    const { fill, submit, leaveFor } = await render();
+    fill('change-password-current', 'old');
+    fill('change-password-new', 'new');
+    fill('change-password-repeat', 'new');
+    await submit();
+
+    await leaveFor('/hoard');
+    failChanging();
+
+    await vi.waitFor(() =>
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't change the password.", reason: 'The current password is wrong.' },
+      ]),
+    );
   });
 });

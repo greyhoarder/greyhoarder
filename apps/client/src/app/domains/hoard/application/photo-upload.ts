@@ -1,24 +1,22 @@
 import { inject, signal } from '@angular/core';
 import { type Box, boxesSharingPhoto, photoTypes } from '@greyhoarder/domain/hoard';
+import { saveFailureReason } from '../../../shared/save-failures/save-failure-reason';
 import { BoxesStore } from '../data/boxes-store';
 import { MinisStore } from '../data/minis-store';
 import { HttpBoxesAdapter } from '../infrastructure/http-boxes-adapter';
 import { HttpMinisAdapter } from '../infrastructure/http-minis-adapter';
 import { PhotoImage } from '../util/photo-image';
 
-/** Why the last photo was not saved. */
-export type PhotoFailure = 'no-image' | 'not-saved';
+/** Why the last photo was not saved: the file is no image, or the reason the server has. */
+export type PhotoFailure = 'no-image' | { readonly reason: string };
 
 /** What the user is told about a failure; nothing without one. */
 export function photoFailureText(failure: PhotoFailure | undefined): string | undefined {
-  switch (failure) {
-    case 'no-image':
-      return 'Choose an image.';
-    case 'not-saved':
-      return "Can't save the photo right now. Try again in a moment.";
-    default:
-      return undefined;
+  if (failure === 'no-image') {
+    return 'Choose an image.';
   }
+
+  return failure && `Can't save the photo. ${failure.reason}`;
 }
 
 const TAKEN_TYPES: ReadonlySet<string> = new Set(photoTypes.map((type) => `image/${type}`));
@@ -78,8 +76,8 @@ export class PhotoUpload {
 
     try {
       await change();
-    } catch {
-      this.failure.set('not-saved');
+    } catch (error) {
+      this.failure.set({ reason: saveFailureReason(error) });
     } finally {
       this.isSaving.set(false);
     }

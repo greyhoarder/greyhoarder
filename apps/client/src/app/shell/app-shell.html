@@ -106,5 +106,31 @@
 </aside>
 
 <div class="min-w-0 flex-1">
+  <!-- Sticks to the top, so a failure stays in sight while scrolling. -->
+  <div role="alert" class="sticky top-0 z-30 flex flex-col gap-2 bg-background px-4 pt-4 empty:hidden sm:px-8 lg:px-10">
+    @for (failure of saveFailures.all(); track failure) {
+      <div
+        class="flex items-center gap-3 rounded-xl border border-destructive/60 bg-destructive/10 px-4 py-2.5 text-sm"
+        data-testid="shell-save-failed"
+      >
+        <ng-icon name="lucideCircleAlert" size="18" class="shrink-0 text-destructive" />
+        <p class="flex min-w-0 flex-1 flex-col">
+          <span class="font-semibold wrap-break-word">{{ failure.what }}</span>
+          <span>{{ failure.reason }}</span>
+        </p>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          aria-label="Dismiss"
+          data-testid="shell-save-failed-dismiss"
+          (click)="saveFailures.dismiss(failure)"
+        >
+          <ng-icon name="lucideX" size="16" />
+        </button>
+      </div>
+    }
+  </div>
   <router-outlet />
 </div>

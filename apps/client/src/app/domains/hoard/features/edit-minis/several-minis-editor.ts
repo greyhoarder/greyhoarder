@@ -1,9 +1,12 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { haveSameName, type HobbyStatus, isGone, isOwnFaction } from '@greyhoarder/domain/hoard';
 import { HttpCatalogPartsAdapter } from '../../../catalog/api';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { FactionNames } from '../../application/faction-names';
 import { HoardChanges } from '../../application/hoard-changes';
 import { namesOf } from '../../application/minis/mini-names';
+import { unsavedChangesText } from '../../application/minis/unsaved-changes-text';
 import { BoxesStore } from '../../data/boxes-store';
 import { MinisStore } from '../../data/minis-store';
 import { PartsStore } from '../../data/parts-store';
@@ -66,6 +69,7 @@ export class SeveralMinisEditor {
   private readonly factionNames = inject(FactionNames);
   private readonly hoardChanges = inject(HoardChanges);
   private readonly adapter = inject(HttpMinisAdapter);
+  private readonly reportIfLeft = reportIfLeft();
   private readonly catalogParts = inject(HttpCatalogPartsAdapter);
 
   /** The ids of the selected minis. */
@@ -229,7 +233,8 @@ export class SeveralMinisEditor {
   readonly summary = computed(() => changesSummary(this.changes(), this.count()));
 
   readonly isApplying = signal(false);
-  readonly hasApplyFailed = signal(false);
+  /** Why the server did not apply the changes. */
+  readonly applyFailure = signal<string | undefined>(undefined);
 
   /** Choosing the status the minis share keeps it. */
   chooseStatus(status: HobbyStatus): void {
@@ -341,19 +346,19 @@ export class SeveralMinisEditor {
    */
   async apply(): Promise<boolean> {
     this.isApplying.set(true);
-    this.hasApplyFailed.set(false);
+    this.applyFailure.set(undefined);
+    const ids = this.minis().map((mini) => mini.id);
 
     try {
-      const changed = await this.adapter.change(
-        this.minis().map((mini) => mini.id),
-        this.changes(),
-      );
+      const changed = await this.adapter.change(ids, this.changes());
 
       this.hoardChanges.changed(changed);
 
       return true;
-    } catch {
-      this.hasApplyFailed.set(true);
+    } catch (error) {
+      const reason = saveFailureReason(error);
+      this.applyFailure.set(reason);
+      this.reportIfLeft({ what: unsavedChangesText(ids, this.minisStore.minis()), reason });
 
       return false;
     } finally {

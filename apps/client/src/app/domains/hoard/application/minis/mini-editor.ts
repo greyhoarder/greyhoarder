@@ -9,9 +9,11 @@ import {
   type MiniPart,
   originKitOf,
 } from '@greyhoarder/domain/hoard';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
+import { SaveFailures } from '../../../../shared/save-failures/save-failures';
 import { HttpCatalogPartsAdapter } from '../../../catalog/api';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
-import type { ChangedMinis } from '../../models/changed-minis';
 import { type FactionDraft, hasFaction, idsOf, toFactionChange } from '../../models/faction-draft';
 import { areAlike } from '../../models/mini-alikeness';
 import {
@@ -28,6 +30,7 @@ import { BoxesStore } from '../../data/boxes-store';
 import { FactionNames } from '../faction-names';
 import { HoardChanges } from '../hoard-changes';
 import { loadedKit } from '../loaded-kit';
+import { unsavedChangesText } from './unsaved-changes-text';
 import { MinisStore } from '../../data/minis-store';
 import { PartsStore } from '../../data/parts-store';
 
@@ -64,6 +67,8 @@ export class MiniEditor {
   private readonly hoardChanges = inject(HoardChanges);
   private readonly factionNames = inject(FactionNames);
   private readonly minisAdapter = inject(HttpMinisAdapter);
+  private readonly reportIfLeft = reportIfLeft();
+  private readonly saveFailures = inject(SaveFailures);
   private readonly catalogParts = inject(HttpCatalogPartsAdapter);
 
   /** The mini of the address, or the first of a row. */
@@ -266,7 +271,10 @@ export class MiniEditor {
   });
 
   readonly isBuilding = signal(false);
-  readonly saveState = signal<SaveState>('saved');
+  /** Of the mini shown; another one starts anew. */
+  readonly saveState = linkedSignal<string, SaveState>({ source: this.miniId, computation: () => 'saved' });
+  /** Why the last change was not saved, while `saveState` is `failed`. */
+  readonly failureReason = signal('');
 
   /** Past the sprue; building is what takes minis off it. */
   setStatus(status: HobbyStatus): void {
@@ -386,22 +394,16 @@ export class MiniEditor {
 
     this.isBuilding.set(true);
 
-    try {
-      const changed = await this.minisAdapter.update(ids, {
-        name: this.buildName(),
-        status: 'built',
-        factions: this.chosenFactions().map(toFactionChange),
-        parts: this.parts().map(toPartChange),
-        notes: this.notes(),
-        isOnWorkbench: this.chosenWorkbench(),
-      });
+    await this.update(ids, {
+      name: this.buildName(),
+      status: 'built',
+      factions: this.chosenFactions().map(toFactionChange),
+      parts: this.parts().map(toPartChange),
+      notes: this.notes(),
+      isOnWorkbench: this.chosenWorkbench(),
+    });
 
-      this.afterSave(changed);
-    } catch {
-      this.saveState.set('failed');
-    } finally {
-      this.isBuilding.set(false);
-    }
+    this.isBuilding.set(false);
   }
 
   /** Lets as many minis of the row as given leave the hoard, the first one first. */
@@ -410,18 +412,8 @@ export class MiniEditor {
   }
 
   /** Lets the given minis leave the hoard. */
-  async leaveMinis(ids: readonly string[], departure: Departure): Promise<boolean> {
-    this.saveState.set('saving');
-
-    try {
-      this.afterSave(await this.minisAdapter.update(ids, { departure }));
-
-      return true;
-    } catch {
-      this.saveState.set('failed');
-
-      return false;
-    }
+  leaveMinis(ids: readonly string[], departure: Departure): Promise<boolean> {
+    return this.update(ids, { departure });
   }
 
   /** Brings the gone mini back into the hoard. */
@@ -444,8 +436,8 @@ export class MiniEditor {
       this.saveState.set('saved');
 
       return { isDeleted: true, emptiedBoxIds };
-    } catch {
-      this.saveState.set('failed');
+    } catch (error) {
+      this.markFailed(saveFailureReason(error));
 
       return { isDeleted: false, emptiedBoxIds: [] };
     }
@@ -471,24 +463,46 @@ export class MiniEditor {
 
   /** Saves a change of every mini of the row at once; a row stays alike. */
   private async save(changes: MiniChanges): Promise<void> {
+    await this.update(
+      this.row().map((mini) => mini.id),
+      changes,
+    );
+  }
+
+  /** Saves a change of the given minis; whether the server stored it. By the time it answers, another mini may be shown. */
+  private async update(ids: readonly string[], changes: MiniChanges): Promise<boolean> {
+    const miniId = this.miniId();
+    const isStillShown = (): boolean => this.miniId() === miniId;
     this.saveState.set('saving');
 
     try {
-      const changed = await this.minisAdapter.update(
-        this.row().map((mini) => mini.id),
-        changes,
-      );
+      const changed = await this.minisAdapter.update(ids, changes);
 
-      this.afterSave(changed);
-    } catch {
-      this.saveState.set('failed');
+      if (isStillShown()) {
+        this.saveState.set('saved');
+      }
+
+      this.hoardChanges.changed(changed);
+
+      return true;
+    } catch (error) {
+      const reason = saveFailureReason(error);
+      const failure = { what: unsavedChangesText(ids, this.minisStore.minis()), reason };
+
+      if (isStillShown()) {
+        this.markFailed(reason);
+        this.reportIfLeft(failure);
+      } else {
+        this.saveFailures.record(failure);
+      }
+
+      return false;
     }
   }
 
-  /** Shows what the server stored. */
-  private afterSave(changed: ChangedMinis): void {
-    this.saveState.set('saved');
-    this.hoardChanges.changed(changed);
+  private markFailed(reason: string): void {
+    this.saveState.set('failed');
+    this.failureReason.set(reason);
   }
 
   private links(minis: readonly Mini[]): MiniLink[] {

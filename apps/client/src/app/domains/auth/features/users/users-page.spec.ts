@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type Account, HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
@@ -211,7 +212,7 @@ describe('Users page', () => {
   });
 
   it('says when a change fails', async () => {
-    update.mockRejectedValue(new Error('offline'));
+    update.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     const { within, open, settled } = await render();
     await open(1);
 
@@ -219,7 +220,7 @@ describe('Users page', () => {
 
     await settled(() =>
       expect(within(1, 'users-change-error')?.textContent?.trim()).toBe(
-        "Can't change this account right now. Try again in a moment.",
+        "Can't change this account. Can't reach the server.",
       ),
     );
     expect(within(1, 'users-disabled')).toBeNull();

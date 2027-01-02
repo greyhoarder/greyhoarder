@@ -176,7 +176,7 @@ count stepper.
 | Load failed | Can't load this box right now. Try again in a moment. |
 | Kit failed | Can't load the kit right now. Try again in a moment. |
 | Kit missing | The catalog no longer has this version of the kit. |
-| Save failed | Can't save right now. Try again in a moment. |
+| Save failed | Your change was not saved. {reason} |
 
 ## States
 

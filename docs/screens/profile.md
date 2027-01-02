@@ -54,9 +54,10 @@ new password", at most 448 px wide and without a card, and the
 | Password form buttons | Cancel · Change password, while changing: Changing… |
 | Other devices | Other devices; hint: Signs you out everywhere except here. · Sign out other devices |
 | Signed out others | Other devices are signed out. |
-| Save failed | Can't save right now. Try again in a moment. |
+| Save failed | Your change was not saved. {reason} |
+| Signing out other devices failed | Can't sign out the other devices. {reason} |
 | Password fields | Current password · New password · Repeat new password |
-| Password errors | Enter your current password. · The current password is wrong. · Enter a new password. · The passwords do not match. · Too many attempts. Try again in a moment. · Can't change the password right now. Try again in a moment. |
+| Password errors | Enter your current password. · The current password is wrong. · Enter a new password. · The passwords do not match. · Too many attempts. Try again in a moment. · Can't change the password. {reason} |
 | Password changed (on the profile) | Your password was changed. |
 
 ## Behavior

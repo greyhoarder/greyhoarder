@@ -183,9 +183,9 @@
   <div class="@container">
     <div class="flex flex-col gap-6 @[720px]:flex-row @[720px]:items-start">
       <div class="flex min-w-0 flex-1 flex-col gap-8">
-        @if (hasSaveFailed()) {
+        @if (saveFailure(); as reason) {
           <p class="text-sm text-destructive" role="alert" data-testid="box-save-error">
-            Can't save right now. Try again in a moment.
+            Your change was not saved. {{ reason }}
           </p>
         }
         @if (isEmpty()) {

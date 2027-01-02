@@ -89,7 +89,7 @@ border:
 | Status bar | Added {n} × {name} ({status}) to your hoard. · Show minis · Dismiss (accessible name) |
 | No results | No minis match "{query}". |
 | Search failed | Can't search the catalog right now. Try again in a moment. |
-| Add failed | Can't add the minis right now. Try again in a moment. |
+| Add failed | Can't add the minis. {reason} |
 
 ## States
 

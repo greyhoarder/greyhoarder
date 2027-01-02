@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { HttpCatalogFactionsAdapter, HttpCatalogMinisAdapter, HttpCatalogPartsAdapter } from '../../../catalog/api';
@@ -116,13 +117,13 @@ describe('Add custom page', () => {
   });
 
   it('says that adding failed when the server does not add the minis', async () => {
-    addMinis.mockRejectedValue(new Error('offline'));
+    addMinis.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     await typeName('Tankbusta');
 
     await click('add-custom-submit');
 
     expect(byTestId('add-custom-add-error')[0]?.textContent?.trim()).toBe(
-      "Can't add the minis right now. Try again in a moment.",
+      "Can't add the minis. Can't reach the server.",
     );
   });
 

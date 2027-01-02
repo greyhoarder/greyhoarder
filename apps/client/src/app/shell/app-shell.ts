@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBox,
   lucideBrush,
+  lucideCircleAlert,
   lucideDroplet,
   lucideHouse,
   lucideLock,
@@ -13,10 +14,13 @@ import {
   lucidePanelLeftOpen,
   lucideShield,
   lucideSlidersHorizontal,
+  lucideX,
 } from '@ng-icons/lucide';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { shownName } from '@greyhoarder/domain/users';
 import { avatarUrl, CurrentSession, ROLE_LABELS } from '../domains/auth/api';
 import { asksBeforeLeaving } from '../shared/routing/ask-before-leaving';
+import { SaveFailures } from '../shared/save-failures/save-failures';
 import { Avatar } from '../shared/ui/avatar/avatar';
 import { Logo } from '../shared/ui/logo/logo';
 
@@ -40,11 +44,12 @@ const SETTINGS_ENTRY: NavigationEntry = { label: 'Settings', icon: 'lucideSlider
 /** Frame of every page behind the login: navigation beside the current page. */
 @Component({
   selector: 'app-shell',
-  imports: [Avatar, NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, NgIcon, Logo],
+  imports: [Avatar, HlmButton, NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, NgIcon, Logo],
   providers: [
     provideIcons({
       lucideBox,
       lucideBrush,
+      lucideCircleAlert,
       lucideDroplet,
       lucideHouse,
       lucideLock,
@@ -53,6 +58,7 @@ const SETTINGS_ENTRY: NavigationEntry = { label: 'Settings', icon: 'lucideSlider
       lucidePanelLeftOpen,
       lucideShield,
       lucideSlidersHorizontal,
+      lucideX,
     }),
   ],
   templateUrl: './app-shell.html',
@@ -71,6 +77,7 @@ export class AppShell {
   protected readonly avatarUrl = avatarUrl;
   /** On wide screens, the sidebar shows only the icons of its entries. */
   protected readonly collapsed = signal(false);
+  protected readonly saveFailures = inject(SaveFailures);
 
   protected async signOut(): Promise<void> {
     // Asked before the session ends, or a user who stays could no longer save.

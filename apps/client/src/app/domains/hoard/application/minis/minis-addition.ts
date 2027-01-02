@@ -1,6 +1,8 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import type { HobbyStatus } from '@greyhoarder/domain/hoard';
 import { HttpCatalogPartsAdapter } from '../../../catalog/api';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { MinisStore } from '../../data/minis-store';
 import { PartsStore } from '../../data/parts-store';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
@@ -30,6 +32,7 @@ export interface AdditionStart {
  */
 @Injectable()
 export class MinisAddition {
+  private readonly reportIfLeft = reportIfLeft();
   private readonly minisAdapter = inject(HttpMinisAdapter);
   private readonly minisStore = inject(MinisStore);
   private readonly partsStore = inject(PartsStore);
@@ -50,7 +53,8 @@ export class MinisAddition {
   private readonly kit = signal<KitVersion | undefined>(undefined);
 
   readonly isAdding = signal(false);
-  readonly hasAddFailed = signal(false);
+  /** Why the server did not add them. */
+  readonly addFailure = signal<string | undefined>(undefined);
   /** What was added last, for the status bar. */
   readonly added = signal<string | undefined>(undefined);
 
@@ -85,7 +89,7 @@ export class MinisAddition {
     this.parts.set([]);
     this.notes.set('');
     this.isPickerOpen.set(false);
-    this.hasAddFailed.set(false);
+    this.addFailure.set(undefined);
   }
 
   /** A faction found, or a new own faction by its name; the server adds that with the minis. */
@@ -128,7 +132,7 @@ export class MinisAddition {
   /**
    * The server adds the minis; the hoard is loaded again afterwards. The form keeps what was
    * chosen, so the same minis can be added again in another state. Failing shows in
-   * `hasAddFailed`.
+   * `addFailure`.
    */
   async add(): Promise<void> {
     if (this.isAdding()) {
@@ -138,14 +142,16 @@ export class MinisAddition {
     // Taken before the request, so changes made while it runs don't change what is reported.
     const minis = this.minisToAdd();
     this.added.set(undefined);
-    this.hasAddFailed.set(false);
+    this.addFailure.set(undefined);
     this.isAdding.set(true);
 
     try {
       await this.minisAdapter.add(minis);
-    } catch {
+    } catch (error) {
       // The form keeps what was chosen, so the user can try again.
-      this.hasAddFailed.set(true);
+      const reason = saveFailureReason(error);
+      this.addFailure.set(reason);
+      this.reportIfLeft({ what: "Can't add the minis.", reason });
 
       return;
     } finally {

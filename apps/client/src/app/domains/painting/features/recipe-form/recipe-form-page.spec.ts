@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -11,6 +12,7 @@ import { HttpRecipesAdapter } from '../../infrastructure/http-recipes-adapter';
 import paintingRoutes from '../../painting.routes';
 import { RecipeDeletedError } from '../../util/recipe-deleted.error';
 import { RecipeNameTakenError } from '../../util/recipe-name-taken.error';
+import { SaveFailures } from '../../../../shared/save-failures/save-failures';
 import { RecipeFormPage } from './recipe-form-page';
 
 const ORK_SKIN: Recipe = {
@@ -159,13 +161,13 @@ describe('Recipe form', () => {
   it("says that the recipe can't be saved when the server does not answer and keeps what was entered", async () => {
     const { all, click, enterName, nameField, textOf } = await openForm(
       { id: 'ork-skin' },
-      { update: () => Promise.reject(new Error('offline')) },
+      { update: () => Promise.reject(new HttpErrorResponse({ status: 0 })) },
     );
 
     await enterName('Dark ork skin');
     await click('recipe-form-save');
 
-    expect(textOf('recipe-form-save-error')).toBe("Can't save the recipe right now. Try again in a moment.");
+    expect(textOf('recipe-form-save-error')).toBe("Can't save the recipe. Can't reach the server.");
     expect(nameField().value).toBe('Dark ork skin');
     expect(all('recipe-form-step')).toHaveLength(3);
   });
@@ -300,12 +302,12 @@ describe('Recipe form', () => {
 
     it("says that the paint can't be saved when the server does not answer", async () => {
       const { all, click, enter, paints, textOf } = await startCreatingPaint();
-      paints.add.mockRejectedValue(new Error('offline'));
+      paints.add.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
 
       await enter('own-paint-name', 'Orange rust');
       await click('own-paint-submit');
 
-      expect(textOf('own-paint-error')).toBe("Can't create the paint right now. Try again in a moment.");
+      expect(textOf('own-paint-error')).toBe("Can't create the paint. Can't reach the server.");
       expect((all('own-paint-name')[0] as HTMLInputElement).value).toBe('Orange rust');
     });
 
@@ -435,9 +437,14 @@ describe('Recipe form', () => {
     /** The form at its address, so leaving it goes through the router. */
     async function openAtItsAddress() {
       let finishSaving: () => void = () => undefined;
+      let rejectSaving: (error: Error) => void = () => undefined;
 
       const update = vi.fn<HttpRecipesAdapter['update']>(
-        ({ name }) => new Promise((resolve) => (finishSaving = () => resolve({ ...ORK_SKIN, name }))),
+        ({ name }) =>
+          new Promise((resolve, reject) => {
+            finishSaving = () => resolve({ ...ORK_SKIN, name });
+            rejectSaving = reject;
+          }),
       );
 
       TestBed.configureTestingModule({
@@ -461,6 +468,11 @@ describe('Recipe form', () => {
         finishSaving: async () => {
           finishSaving();
           await harness.fixture.whenStable();
+        },
+        /** Not stable while the form asks whether to leave. */
+        failSaving: async (error: Error) => {
+          rejectSaving(error);
+          await new Promise((resolve) => setTimeout(resolve));
         },
         /** Goes to another page with unsaved changes, until the form asks. */
         goTo: async (url: string) => {
@@ -520,6 +532,49 @@ describe('Recipe form', () => {
       await vi.waitFor(() => expect(text()).toContain('Dark ork skin'));
       expect(find('recipe-form-name')).toBeNull();
       expect(url()).toBe('/painting/recipes');
+    });
+
+    it('says on the next page that the recipe was not saved', async () => {
+      const { click, enterName, failSaving, goTo, url } = await openAtItsAddress();
+      await enterName('Dark ork skin');
+      await click('recipe-form-save');
+
+      await goTo('/painting/recipes');
+      await click('recipe-form-leave-confirm');
+      await failSaving(new HttpErrorResponse({ status: 0 }));
+
+      expect(url()).toBe('/painting/recipes');
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't save the recipe “Dark ork skin”.", reason: "Can't reach the server." },
+      ]);
+    });
+
+    it('says on the next page that the name of the recipe is taken', async () => {
+      const { click, enterName, failSaving, goTo } = await openAtItsAddress();
+      await enterName('Old metal');
+      await click('recipe-form-save');
+
+      // The server answers while the form still asks whether to leave.
+      await goTo('/painting/recipes');
+      await failSaving(new RecipeNameTakenError());
+      await click('recipe-form-leave-confirm');
+
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't save the recipe “Old metal”.", reason: 'You already have a recipe with this name.' },
+      ]);
+    });
+
+    it('says only in the form that the recipe was not saved when the user stays', async () => {
+      const { click, enterName, failSaving, find, goTo } = await openAtItsAddress();
+      await enterName('Dark ork skin');
+      await click('recipe-form-save');
+
+      await goTo('/painting/recipes');
+      await failSaving(new HttpErrorResponse({ status: 0 }));
+      await click('recipe-form-leave-stay');
+
+      expect(find('recipe-form-save-error')).not.toBeNull();
+      expect(TestBed.inject(SaveFailures).all()).toEqual([]);
     });
 
     it('leaves without a question when nothing was changed', async () => {

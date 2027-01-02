@@ -8,12 +8,11 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { Avatar } from '../../../../shared/ui/avatar/avatar';
 import { type Account, HttpAccountsAdapter } from '../../infrastructure/http-accounts-adapter';
 import { avatarUrl } from '../../models/avatar-url';
 import { ROLE_LABELS } from '../../models/role-labels';
-
-const CHANGE_FAILED = "Can't change this account right now. Try again in a moment.";
 
 /**
  * The accounts of the instance as cards that open, for administrators
@@ -132,8 +131,8 @@ export class UsersPage {
         hasFailed: false,
       });
       await this.confirmOwnSession();
-    } catch {
-      this.note.set({ id: account.id, text: CHANGE_FAILED, hasFailed: true });
+    } catch (error) {
+      this.sayChangeFailed(account, error);
     }
   }
 
@@ -164,6 +163,14 @@ export class UsersPage {
     }
   }
 
+  private sayChangeFailed(account: Account, cause: unknown): void {
+    this.note.set({
+      id: account.id,
+      text: `Can't change this account. ${saveFailureReason(cause)}`,
+      hasFailed: true,
+    });
+  }
+
   private async change(account: Account, changes: Parameters<HttpAccountsAdapter['update']>[1]): Promise<void> {
     this.note.set(undefined);
 
@@ -171,8 +178,8 @@ export class UsersPage {
       const updated = await this.accounts.update(account.id, changes);
       this.users.update((users) => users?.map((user) => (user.id === updated.id ? updated : user)));
       await this.confirmOwnSession();
-    } catch {
-      this.note.set({ id: account.id, text: CHANGE_FAILED, hasFailed: true });
+    } catch (error) {
+      this.sayChangeFailed(account, error);
     }
   }
 

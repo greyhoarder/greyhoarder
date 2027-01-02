@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { CurrentSession } from '../domains/auth/api';
 import type { SessionUser } from '../domains/auth/infrastructure/http-session-adapter';
+import { SaveFailures } from '../shared/save-failures/save-failures';
+import { SignIns } from '../shared/session/sign-ins';
 import { AppShell } from './app-shell';
 
 @Component({ template: '' })
@@ -68,6 +70,55 @@ describe('Shell', () => {
 
     expect(signOut).not.toHaveBeenCalled();
     expect(TestBed.inject(Router).url).toBe('/unsaved');
+  });
+
+  describe('when something was not saved', () => {
+    const RECIPE = { what: "Can't save the recipe “Old metal”.", reason: "Can't reach the server." };
+    const SCHEME = { what: "Can't save the scheme “Goffs”.", reason: 'You are signed out.' };
+
+    const shown = (): string[] =>
+      [...shell.querySelectorAll('[data-testid="shell-save-failed"] p')].map((bar) => bar.textContent?.trim() ?? '');
+
+    const dismissFirst = async (): Promise<void> => {
+      shell.querySelector<HTMLButtonElement>('[data-testid="shell-save-failed-dismiss"]')?.click();
+      await fixture.whenStable();
+    };
+
+    it('says what was not saved and why until the user dismisses it, also on the next page', async () => {
+      TestBed.inject(SaveFailures).record(RECIPE);
+
+      await TestBed.inject(Router).navigateByUrl('/settings');
+      await fixture.whenStable();
+      const onNextPage = shown();
+      await dismissFirst();
+
+      expect(onNextPage).toEqual(["Can't save the recipe “Old metal”.Can't reach the server."]);
+      expect(shown()).toEqual([]);
+    });
+
+    it('shows two failures one below the other and dismisses each on its own', async () => {
+      TestBed.inject(SaveFailures).record(RECIPE);
+      TestBed.inject(SaveFailures).record(SCHEME);
+      await fixture.whenStable();
+
+      const before = shown();
+      await dismissFirst();
+
+      expect(before).toEqual([expect.stringContaining('Old metal'), expect.stringContaining('Goffs')]);
+      expect(shown()).toEqual([expect.stringContaining('Goffs')]);
+    });
+
+    it('forgets the failures when the user signs out', async () => {
+      TestBed.inject(SaveFailures).record(RECIPE);
+      await fixture.whenStable();
+
+      shell.querySelector<HTMLButtonElement>('button[aria-label="Sign out"]')?.click();
+      await fixture.whenStable();
+      TestBed.inject(SignIns).record();
+      await fixture.whenStable();
+
+      expect(shown()).toEqual([]);
+    });
   });
 
   it('collapses the navigation to its icons and expands it again', async () => {

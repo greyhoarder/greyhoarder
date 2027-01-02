@@ -88,7 +88,7 @@ taking the full width.
 | Empty workbench | Nothing on your workbench. Put built minis here from the hoard. — link: Go to the hoard |
 | No results | No minis match "{search}". / No minis match the filter. |
 | Loading failed | Can't load your workbench right now. Try again in a moment. |
-| Saving failed | Can't save right now. Try again in a moment. |
+| Saving failed | Your change was not saved. {reason} |
 
 ## States
 

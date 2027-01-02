@@ -9,7 +9,7 @@ import type {
 } from '@greyhoarder/protocol/auth';
 import { firstValueFrom } from 'rxjs';
 import { UsernameTakenError } from '../util/username-taken.error';
-import { hasStatus } from './http-status';
+import { hasStatus } from '../../../shared/http/http-status';
 
 /** An account as an administrator sees it. */
 export type Account = AccountResponse;

@@ -28,6 +28,8 @@ import { HttpSchemesAdapter } from '../../infrastructure/http-schemes-adapter';
 import type { AreaWithRecipe } from '../../application/schemes/scheme-with-recipes';
 import type { AsksBeforeLeaving } from '../../../../shared/routing/ask-before-leaving';
 import { leftPage } from '../../../../shared/routing/left-page';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { BottomBar } from '../../../../shared/ui/bottom-bar/bottom-bar';
 import { SchemeDeletedError } from '../../util/scheme-deleted.error';
 import { SchemeNameTakenError } from '../../util/scheme-name-taken.error';
@@ -73,6 +75,7 @@ export class SchemeFormPage implements AsksBeforeLeaving {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly hasLeft = leftPage();
+  private readonly reportIfLeft = reportIfLeft();
 
   /** The scheme to change, from the address; undefined while putting together a new one. */
   readonly id = input<string>();
@@ -136,7 +139,8 @@ export class SchemeFormPage implements AsksBeforeLeaving {
     ]);
   });
   protected readonly isSaving = signal(false);
-  protected readonly hasSaveFailed = signal(false);
+  /** Why the server did not save it. */
+  protected readonly saveFailure = signal<string | undefined>(undefined);
   /** Tells screen readers where a moved area is now. */
   protected readonly movedText = signal('');
 
@@ -220,7 +224,7 @@ export class SchemeFormPage implements AsksBeforeLeaving {
 
   protected async save(): Promise<void> {
     this.isChecked.set(true);
-    this.hasSaveFailed.set(false);
+    this.saveFailure.set(undefined);
 
     if (this.isNameMissing() || this.areAreasMissing() || this.areaErrors().size > 0) {
       this.leadToWhatIsWrong();
@@ -241,12 +245,17 @@ export class SchemeFormPage implements AsksBeforeLeaving {
         await this.router.navigate(['/painting/schemes', saved.id]);
       }
     } catch (error) {
-      if (error instanceof SchemeNameTakenError) {
+      const isNameTaken = error instanceof SchemeNameTakenError;
+      const reason = isNameTaken ? error.message : saveFailureReason(error);
+
+      if (isNameTaken) {
         this.takenName.set(sentName);
         this.nameField()?.nativeElement.focus();
       } else {
-        this.hasSaveFailed.set(true);
+        this.saveFailure.set(reason);
       }
+
+      this.reportIfLeft({ what: `Can't save the scheme “${sentName.trim()}”.`, reason });
     } finally {
       this.isSaving.set(false);
     }

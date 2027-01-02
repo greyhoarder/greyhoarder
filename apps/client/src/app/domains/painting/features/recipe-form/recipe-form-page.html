@@ -173,9 +173,9 @@
   </section>
 
   <div appBottomBar>
-    @if (hasSaveFailed()) {
+    @if (saveFailure(); as reason) {
       <p class="w-full text-sm text-destructive" role="alert" data-testid="recipe-form-save-error">
-        Can't save the recipe right now. Try again in a moment.
+        Can't save the recipe. {{ reason }}
       </p>
     }
     <a hlmBtn variant="ghost" class="h-10 px-4 text-sm" data-testid="recipe-form-cancel" [routerLink]="back().link">

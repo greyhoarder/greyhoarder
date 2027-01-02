@@ -45,9 +45,9 @@
   <p class="w-full text-sm text-destructive" role="alert" data-testid="own-paint-error" [id]="id + '-error'">
     Give the paint a name.
   </p>
-} @else if (hasSaveFailed()) {
+} @else if (saveFailure(); as reason) {
   <p class="w-full text-sm text-destructive" role="alert" data-testid="own-paint-error">
-    Can't {{ paint() ? 'save' : 'create' }} the paint right now. Try again in a moment.
+    Can't {{ paint() ? 'save' : 'create' }} the paint. {{ reason }}
   </p>
 }
 @if (paint()) {

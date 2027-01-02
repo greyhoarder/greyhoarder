@@ -3,6 +3,8 @@ import { Router, RouterLink } from '@angular/router';
 import { DISPLAY_NAME_MAX_LENGTH, type Language, languages, shownName } from '@greyhoarder/domain/users';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { reportIfLeft } from '../../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../../shared/save-failures/save-failure-reason';
 import { ColorScheme, type Theme, themes } from '../../../../../shared/theme/color-scheme';
 import { Avatar } from '../../../../../shared/ui/avatar/avatar';
 import { HttpProfileAdapter } from '../../../infrastructure/http-profile-adapter';
@@ -14,7 +16,6 @@ import { CurrentSession } from '../current-session';
 
 const THEME_LABELS: Readonly<Record<Theme, string>> = { system: 'System', light: 'Light', dark: 'Dark' };
 const LANGUAGE_LABELS: Readonly<Record<Language, string>> = { en: 'English', de: 'Deutsch' };
-const SAVE_FAILED = "Can't save right now. Try again in a moment.";
 
 /** What a user sets for themselves; specified in docs/screens/profile.md. */
 @Component({
@@ -28,6 +29,7 @@ export class ProfilePage {
   private readonly profiles = inject(HttpProfileAdapter);
   private readonly sessions = inject(HttpSessionAdapter);
   private readonly squareImage = inject(SquareImage);
+  private readonly reportIfLeft = reportIfLeft();
   protected readonly colorScheme = inject(ColorScheme);
 
   protected readonly user = this.session.user;
@@ -106,8 +108,8 @@ export class ProfilePage {
     try {
       await this.sessions.signOutOthers();
       this.message.set('Other devices are signed out.');
-    } catch {
-      this.failure.set(SAVE_FAILED);
+    } catch (error) {
+      this.failure.set(`Can't sign out the other devices. ${saveFailureReason(error)}`);
     }
   }
 
@@ -125,8 +127,10 @@ export class ProfilePage {
 
     try {
       this.session.replace(await change());
-    } catch {
-      this.failure.set(SAVE_FAILED);
+    } catch (error) {
+      const reason = saveFailureReason(error);
+      this.failure.set(`Your change was not saved. ${reason}`);
+      this.reportIfLeft({ what: "Can't save your profile.", reason });
     }
 
     this.displayName.set(this.user()?.displayName ?? '');

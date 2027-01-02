@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -168,13 +169,13 @@ describe('Scheme form', () => {
   it("says that the scheme can't be saved when the server does not answer and keeps everything entered", async () => {
     const { areaNames, click, enter, name, navigate, textOf } = await openForm(
       { id: 'goffs' },
-      { update: () => Promise.reject(new Error('offline')) },
+      { update: () => Promise.reject(new HttpErrorResponse({ status: 0 })) },
     );
 
     await enter('scheme-form-name', 'Dark Goffs');
     await click('scheme-form-save');
 
-    expect(textOf('scheme-form-save-error')).toBe("Can't save the scheme right now. Try again in a moment.");
+    expect(textOf('scheme-form-save-error')).toBe("Can't save the scheme. Can't reach the server.");
     expect(name()).toBe('Dark Goffs');
     expect(areaNames()).toEqual(['Skin', 'Armour']);
     expect(navigate).not.toHaveBeenCalled();

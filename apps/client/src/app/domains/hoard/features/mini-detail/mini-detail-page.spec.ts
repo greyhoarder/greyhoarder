@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -9,6 +10,7 @@ import { HttpPartsAdapter } from '../../infrastructure/http-parts-adapter';
 import type { ChangedMinis } from '../../models/changed-minis';
 import { PhotoImage } from '../../util/photo-image';
 import { MiniDetailPage } from './mini-detail-page';
+import { SaveFailures } from '../../../../shared/save-failures/save-failures';
 
 const ORKS = 'warhammer-40000/orks';
 
@@ -254,13 +256,13 @@ describe('Mini page', () => {
       'm1',
       () => Promise.resolve(withPhoto),
       undefined,
-      () => Promise.reject(new Error('offline')),
+      () => Promise.reject(new HttpErrorResponse({ status: 0 })),
     );
     await fixture.whenStable();
 
     await choosePhoto(new File(['jpeg'], 'loota.jpg', { type: 'image/jpeg' }));
 
-    expect(textsInDocument('mini-photo-error')).toEqual(["Can't save the photo right now. Try again in a moment."]);
+    expect(textsInDocument('mini-photo-error')).toEqual(["Can't save the photo. Can't reach the server."]);
     expect(photoSource()).toBe('/api/hoard/minis/m1/photo?v=p1');
   });
 
@@ -336,13 +338,13 @@ describe('Mini page', () => {
     showMini(
       'm1',
       () => Promise.resolve(BUILT),
-      () => Promise.reject(new Error('offline')),
+      () => Promise.reject(new HttpErrorResponse({ status: 0 })),
     );
     await fixture.whenStable();
 
     await click(statusChip('primed'));
 
-    expect(textsOf('mini-save-error')).toEqual(["Can't save right now. Try again in a moment."]);
+    expect(textsOf('mini-save-error')).toEqual(["Your change was not saved. Can't reach the server."]);
     expect(statusChip('built')?.getAttribute('aria-checked')).toBe('true');
   });
 
@@ -575,6 +577,50 @@ describe('Mini page', () => {
     await click(all('mini-workbench')[0]);
 
     expect(all('mini-save-error')).toHaveLength(1);
+  });
+
+  it('says on the next page that the change to the mini was not saved', async () => {
+    let failSaving: () => void = () => undefined;
+    showMini(
+      'm1',
+      () => Promise.resolve(BUILT),
+      () => new Promise((_, reject) => (failSaving = () => reject(new HttpErrorResponse({ status: 0 })))),
+    );
+    await fixture.whenStable();
+    await click(statusChip('primed'));
+
+    // The router takes the page away.
+    fixture.destroy();
+    failSaving();
+
+    await vi.waitFor(() =>
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't save the changes to “Loota”.", reason: "Can't reach the server." },
+      ]),
+    );
+  });
+
+  it('says which mini was not saved when the user went on to another mini', async () => {
+    let failSaving: () => void = () => undefined;
+    showMini(
+      'm1',
+      () => Promise.resolve([...BUILT, mini('m5', { name: 'Burna Boy', status: 'built' })]),
+      () => new Promise((_, reject) => (failSaving = () => reject(new HttpErrorResponse({ status: 0 })))),
+    );
+    await fixture.whenStable();
+    await click(statusChip('primed'));
+
+    fixture.componentRef.setInput('id', 'm5');
+    await fixture.whenStable();
+    failSaving();
+
+    await vi.waitFor(() =>
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't save the changes to “Loota”.", reason: "Can't reach the server." },
+      ]),
+    );
+    await fixture.whenStable();
+    expect(all('mini-save-error')).toHaveLength(0);
   });
 
   it("shows a part the user added even when it can't be saved", async () => {

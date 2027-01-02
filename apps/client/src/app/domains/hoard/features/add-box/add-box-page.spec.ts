@@ -1,9 +1,11 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HttpKitsAdapter, type KitSearchResult, type VersionedCatalogKit } from '../../../catalog/api';
 import { HttpBoxesAdapter } from '../../infrastructure/http-boxes-adapter';
 import { HttpMinisAdapter } from '../../infrastructure/http-minis-adapter';
 import { AddBoxPage } from './add-box-page';
+import { SaveFailures } from '../../../../shared/save-failures/save-failures';
 
 /** Boyz with one slot of ten Boyz. */
 function boyzKit(): VersionedCatalogKit {
@@ -213,6 +215,25 @@ describe('Add box page', () => {
     const field = byTestId('add-box-search') as HTMLInputElement;
     expect(document.activeElement).toBe(field);
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'boyz'.length]);
+  });
+
+  it('says on the next page that the boxes were not added', async () => {
+    let failAdding: () => void = () => undefined;
+    addBoxes.mockImplementation(
+      () => new Promise((_, reject) => (failAdding = () => reject(new HttpErrorResponse({ status: 0 })))),
+    );
+    await openBoyz();
+    await click('add-box-submit');
+
+    // The router takes the page away.
+    fixture.destroy();
+    failAdding();
+
+    await vi.waitFor(() =>
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't add the boxes.", reason: "Can't reach the server." },
+      ]),
+    );
   });
 
   it("says that the sprues can't be added when the server does not answer, keeping the counted rows", async () => {

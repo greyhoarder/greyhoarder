@@ -88,7 +88,7 @@ Sections have no card of their own and are separated by space.
 | Some missing | {k} of the selected minis are no longer in your hoard and are left out. |
 | None found | None of these minis is in your hoard. |
 | Load failed | Can't load these minis right now. Try again in a moment. |
-| Apply failed | Can't change the minis right now. Try again in a moment. |
+| Apply failed | Can't change the minis. {reason} |
 
 ## States
 

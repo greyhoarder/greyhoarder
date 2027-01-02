@@ -4,6 +4,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideCircleCheck, lucideScanBarcode, lucideSearch, lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { reportIfLeft } from '../../../../shared/save-failures/report-if-left';
+import { saveFailureReason } from '../../../../shared/save-failures/save-failure-reason';
 import { HttpKitsAdapter } from '../../../catalog/api';
 import { boxKitName, isFromKit, type Kit, toKit } from '@greyhoarder/domain/hoard';
 import { BoxesStore } from '../../data/boxes-store';
@@ -31,6 +33,7 @@ export class AddBoxPage {
   private readonly boxesAdapter = inject(HttpBoxesAdapter);
   private readonly boxesStore = inject(BoxesStore);
   private readonly minisStore = inject(MinisStore);
+  private readonly reportIfLeft = reportIfLeft();
 
   /** Opened for sprues bought without their box, from the route's data. */
   readonly areSprues = input(false);
@@ -43,7 +46,8 @@ export class AddBoxPage {
   /** What was added last, for the status bar. */
   protected readonly added = signal<string | undefined>(undefined);
   protected readonly isAdding = signal(false);
-  protected readonly hasAddFailed = signal(false);
+  /** Why the server did not add the boxes. */
+  protected readonly addFailure = signal<string | undefined>(undefined);
 
   /** Idle while the search is empty; a newer search replaces the answer of an older one. */
   protected readonly matches = resource({
@@ -90,15 +94,17 @@ export class AddBoxPage {
     }
 
     this.added.set(undefined);
-    this.hasAddFailed.set(false);
+    this.addFailure.set(undefined);
     this.isAdding.set(true);
     let addedBoxes;
 
     try {
       addedBoxes = await this.boxesAdapter.add(kit.id, boxesToAdd, today());
-    } catch {
+    } catch (error) {
       // The open card keeps what the user chose, so they can try again.
-      this.hasAddFailed.set(true);
+      const reason = saveFailureReason(error);
+      this.addFailure.set(reason);
+      this.reportIfLeft({ what: "Can't add the boxes.", reason });
 
       return;
     } finally {

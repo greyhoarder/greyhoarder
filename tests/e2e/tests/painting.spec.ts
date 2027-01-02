@@ -95,6 +95,35 @@ test.describe('Painting', () => {
     await expect(page.getByTestId('recipe-form-name')).toHaveValue('Dark ork skin');
   });
 
+  test("says on the hoard that a recipe was not saved because the server can't be reached", async ({
+    page,
+    signedIn,
+  }) => {
+    let failSaving: () => void = () => undefined;
+    const userHasLeft = new Promise<void>((resolve) => (failSaving = resolve));
+    await page.route('**/api/painting/recipes', async (route) => {
+      if (route.request().method() === 'POST') {
+        await userHasLeft;
+        await route.abort();
+      } else {
+        await route.fallback();
+      }
+    });
+    await page.goto(`${signedIn.url}/painting/recipes/new`);
+    await page.getByTestId('recipe-form-name').fill('Old metal');
+    await page.getByTestId('paint-search').fill('Leadbelcher');
+    await page.getByTestId('paint-result').first().click();
+    await page.getByTestId('recipe-form-save').click();
+
+    await page.getByTestId('shell-nav-hoard').click();
+    await page.getByTestId('recipe-form-leave-confirm').click();
+    await expect(page).toHaveURL(/\/hoard/);
+    failSaving();
+
+    await expect(page.getByTestId('shell-save-failed')).toContainText('Old metal');
+    await expect(page.getByTestId('shell-save-failed')).toContainText("Can't reach the server.");
+  });
+
   test('moves a step of a recipe by dragging it', async ({ page, signedIn }) => {
     await page.goto(`${signedIn.url}/painting/recipes/new`);
     await page.getByTestId('recipe-form-name').fill('Old metal');

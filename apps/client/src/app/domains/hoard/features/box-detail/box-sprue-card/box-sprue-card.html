@@ -72,7 +72,7 @@
   >
     @if (editor.saveState() === 'failed') {
       <p class="text-sm text-destructive" role="alert" data-testid="mini-save-error">
-        Can't save right now. Try again in a moment.
+        Your change was not saved. {{ editor.failureReason() }}
       </p>
     }
     @switch (panel) {

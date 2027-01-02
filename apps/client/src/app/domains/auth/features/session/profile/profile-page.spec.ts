@@ -1,6 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { SaveFailures } from '../../../../../shared/save-failures/save-failures';
 import { ColorScheme } from '../../../../../shared/theme/color-scheme';
 import { HttpProfileAdapter } from '../../../infrastructure/http-profile-adapter';
 import { HttpSessionAdapter, type SessionUser } from '../../../infrastructure/http-session-adapter';
@@ -95,14 +97,33 @@ describe('Profile page', () => {
     expect(setAvatar).toHaveBeenCalledWith('jpeg');
   });
 
+  it('says on the next page that the profile was not saved', async () => {
+    let failSaving: () => void = () => undefined;
+    update.mockImplementation(
+      () => new Promise((_, reject) => (failSaving = () => reject(new HttpErrorResponse({ status: 0 })))),
+    );
+    const { fixture, typeName } = await render();
+    await typeName('Mira K.');
+
+    // The router takes the page away.
+    fixture.destroy();
+    failSaving();
+
+    await vi.waitFor(() =>
+      expect(TestBed.inject(SaveFailures).all()).toEqual([
+        { what: "Can't save your profile.", reason: "Can't reach the server." },
+      ]),
+    );
+  });
+
   it('shows the stored value when saving fails', async () => {
-    update.mockRejectedValue(new Error('offline'));
+    update.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     const { fixture, find, typeName } = await render();
 
     await typeName('Mira K.');
     await vi.waitFor(async () => {
       await fixture.whenStable();
-      expect(find('profile-error')?.textContent?.trim()).toBe("Can't save right now. Try again in a moment.");
+      expect(find('profile-error')?.textContent?.trim()).toBe("Your change was not saved. Can't reach the server.");
     });
 
     expect(find<HTMLInputElement>('profile-display-name')?.value).toBe('');
