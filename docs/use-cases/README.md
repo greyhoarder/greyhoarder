@@ -16,15 +16,15 @@ use case you build or change; how its screens look is in
 | `PROFILE` | [Edit your profile](edit-your-profile.md) | Draft |
 | `NOT-SAVED` | [Find out what was not saved](find-out-what-was-not-saved.md) | Approved |
 | `APPEARANCE` | [Choose the appearance](choose-appearance.md) | Draft |
-| `ADD-BOXES` | [Add boxes from the catalog](add-boxes.md) | Draft |
-| `ADD-SPRUES` | [Add sprues bought without their box](add-sprues.md) | Draft |
-| `ADD-MINIS` | [Add minis from the catalog](add-minis.md) | Draft |
+| `ADD-BOXES` | [Add boxes from the catalog](add-boxes.md) | Approved |
+| `ADD-SPRUES` | [Add sprues bought without their box](add-sprues.md) | Approved |
+| `ADD-MINIS` | [Add minis from the catalog](add-minis.md) | Approved |
 | `ADD-CUSTOM` | [Add custom minis](add-custom-minis.md) | Draft |
 | `BROWSE` | [Find what is in the hoard](find-in-the-hoard.md) | Draft |
 | `BUILD` | [Build minis as the catalog suggests](build-minis.md) | Draft |
 | `BUILD-CUSTOM` | [Build a custom mini from the sprue](build-custom-minis.md) | Draft |
 | `PROGRESS` | [Track hobby progress](track-progress.md) | Draft |
-| `EDIT-MINI` | [Edit a mini](edit-a-mini.md) | Draft |
+| `EDIT-MINI` | [Edit a mini](edit-a-mini.md) | Approved |
 | `EDIT-MANY` | [Edit several minis at once](edit-several-minis.md) | Draft |
 | `BOX-ARMIES` | [See the armies of a box](see-the-armies-of-a-box.md) | Draft |
 | `LEAVE` | [Let minis leave the hoard](leave-the-hoard.md) | Draft |

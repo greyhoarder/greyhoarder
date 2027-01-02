@@ -1,7 +1,7 @@
 # Use case: Add minis from the catalog
 
 - **ID:** ADD-MINIS
-- **Status:** Draft
+- **Status:** Approved
 - **Screens:** [Add minis](../screens/add-minis.md), [Hoard](../screens/hoard.md)
 - **Domain rules:** [hoard: Minis](../domains/hoard.md#minis),
   [hoard: Parts](../domains/hoard.md#parts),
@@ -112,5 +112,3 @@ user chose.
 ## Open questions
 
 - Whether added minis can be put on the workbench right away.
-- The app still offers On the sprue (ADD-MINIS-04 removed, ADD-MINIS-08
-  is new).

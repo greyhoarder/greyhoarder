@@ -1,7 +1,7 @@
 # Use case: Edit a mini
 
 - **ID:** EDIT-MINI
-- **Status:** Draft
+- **Status:** Approved
 - **Screens:** [Mini](../screens/mini.md), [Hoard](../screens/hoard.md)
 - **Domain rules:** [hoard: Minis](../domains/hoard.md#minis),
   [hoard: Factions](../domains/hoard.md#factions),

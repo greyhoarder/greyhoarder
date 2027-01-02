@@ -1,7 +1,7 @@
 # Use case: Add boxes from the catalog
 
 - **ID:** ADD-BOXES
-- **Status:** Draft
+- **Status:** Approved
 - **Screens:** [Add box](../screens/add-box.md), [Hoard](../screens/hoard.md)
 - **Domain rules:** [hoard: Boxes and kits](../domains/hoard.md#boxes-and-kits),
   [catalog: Using catalog kits](../domains/catalog.md#using-catalog-kits)

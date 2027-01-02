@@ -1,7 +1,7 @@
 # Use case: Add sprues bought without their box
 
 - **ID:** ADD-SPRUES
-- **Status:** Draft
+- **Status:** Approved
 - **Screens:** [Add box](../screens/add-box.md) for sprues,
   [Hoard](../screens/hoard.md)
 - **Domain rules:** [hoard: Boxes and kits](../domains/hoard.md#boxes-and-kits),
