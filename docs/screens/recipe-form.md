@@ -157,6 +157,10 @@ and "Save paint"; the list shows only this paint meanwhile.
   and drops what was not saved, without asking. Once "Save paint" was
   pressed, they stay until the server has answered, and when it does not
   save, they stay with the message.
+- An own paint reaches its step also when the step is folded or the search
+  emptied before the server has answered.
+- When the server does not save an own paint, its fields stay with the step
+  as they were sent: unfolded again, the step shows them with the message.
 - A changed own paint shows at once in the steps of this form that use it.
   A deleted one is no longer found; it stays in them only when a saved
   recipe uses it, otherwise they are without a paint again.
