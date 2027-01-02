@@ -114,7 +114,27 @@ test.describe('Workbench', () => {
     await putBoysOnWorkbench(page, signedIn.url, 1);
     await page.goto(`${signedIn.url}/workbench`);
 
-    await drag(page, page.getByTestId('workbench-card'), page.getByTestId('workbench-take-off'));
+    await untilSaved(page, () =>
+      drag(page, page.getByTestId('workbench-card'), page.getByTestId('workbench-take-off')),
+    );
+
+    await expect(page.getByTestId('workbench-empty')).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('workbench-empty')).toBeVisible();
+  });
+
+  test('takes a mini off the workbench after dragging it over an empty column', async ({ page, signedIn }) => {
+    await putBoysOnWorkbench(page, signedIn.url, 1);
+    await page.goto(`${signedIn.url}/workbench`);
+
+    await untilSaved(page, () =>
+      drag(
+        page,
+        page.getByTestId('workbench-card'),
+        column(page, 'primed').getByTestId('workbench-column-cards'),
+        page.getByTestId('workbench-take-off'),
+      ),
+    );
 
     await expect(page.getByTestId('workbench-empty')).toBeVisible();
   });
@@ -124,12 +144,15 @@ test.describe('Workbench', () => {
     await page.goto(`${signedIn.url}/workbench`);
     await page.getByTestId('workbench-card-toggle').click();
 
-    await drag(
-      page,
-      page.getByTestId('workbench-mini').first(),
-      column(page, 'primed').getByTestId('workbench-column-cards'),
+    await untilSaved(page, () =>
+      drag(
+        page,
+        page.getByTestId('workbench-mini').first(),
+        column(page, 'primed').getByTestId('workbench-column-cards'),
+      ),
     );
 
+    await page.reload();
     await expect(column(page, 'primed').getByTestId('workbench-card')).toHaveCount(1);
     await expect(column(page, 'built').getByTestId('workbench-card')).toHaveCount(1);
     await expect(column(page, 'built').getByTestId('workbench-card-count')).toHaveCount(0);

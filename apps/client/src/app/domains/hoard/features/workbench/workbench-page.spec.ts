@@ -264,6 +264,16 @@ describe('Workbench page', () => {
     expect(cardsIn('primed')).toEqual(['Burna Boy']);
   });
 
+  it('shows a mini dropped on Done there before the server has answered', async () => {
+    await showPage([NOB]);
+    change.mockReturnValueOnce(new Promise(() => undefined));
+
+    await drop('workbench-card', 0, 'done');
+
+    expect(cardsIn('done')).toEqual(['Nob']);
+    expect(cardsIn('primed')).toEqual([]);
+  });
+
   it('keeps showing a mini moved to Done until the workbench is left', async () => {
     await showPage([NOB]);
 
