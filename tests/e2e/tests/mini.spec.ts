@@ -47,16 +47,23 @@ async function addBuiltOrk(page: Page, url: string, name: string): Promise<strin
   return ((await added.json()) as { minis: { id: string }[] }).minis[0]?.id;
 }
 
+/**
+ * Does `change` and waits until the server has saved the mini. The page shows a change before
+ * it is saved; leaving it in between would abort the request.
+ */
+async function untilSaved(page: Page, change: () => Promise<void>): Promise<void> {
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && response.url().endsWith('/api/hoard/minis'),
+  );
+  await change();
+  expect((await saved).ok()).toBe(true);
+}
+
 /** On an open mini, creates a faction of the user's own with that name from "+ Faction"; done once it is saved. */
 async function createOwnFaction(page: Page, name: string): Promise<void> {
   await page.getByTestId('mini-add-faction').click();
   await page.getByTestId('mini-faction-search').fill(name);
-  // The page shows the faction before it is saved; leaving it in between would abort the request.
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === 'PATCH' && response.url().endsWith('/api/hoard/minis'),
-  );
-  await page.getByTestId('mini-faction-create').click();
-  expect((await saved).ok()).toBe(true);
+  await untilSaved(page, () => page.getByTestId('mini-faction-create').click());
   await expect(page.getByTestId('mini-faction').filter({ hasText: name })).toHaveCount(1);
 }
 
@@ -91,7 +98,7 @@ test.describe('Mini', () => {
     await page.getByTestId('mini-add-part').click();
     await expect(page.getByTestId('mini-add-part')).toHaveAttribute('aria-expanded', 'true');
     await page.getByTestId('mini-part-filter').fill('Grot Banner');
-    await page.getByTestId('mini-part-create').click();
+    await untilSaved(page, () => page.getByTestId('mini-part-create').click());
     await expect(page.getByTestId('mini-part').filter({ hasText: 'Grot Banner' })).toHaveCount(1);
     await page.reload();
 
@@ -126,7 +133,9 @@ test.describe('Mini', () => {
 
     await page.getByTestId('mini-add-faction').click();
     await page.getByTestId('mini-faction-search').fill('space');
-    await page.getByTestId('mini-faction-result').filter({ hasText: 'Space Marines' }).first().click();
+    await untilSaved(page, () =>
+      page.getByTestId('mini-faction-result').filter({ hasText: 'Space Marines' }).first().click(),
+    );
     await expect(page.getByTestId('mini-faction')).toHaveCount(2);
     await page.reload();
 
@@ -175,7 +184,7 @@ test.describe('Mini', () => {
     const loota = await add('Loota', ['Grot Banner']);
     const nob = await add('Nob', []);
     await page.goto(`${signedIn.url}/hoard/minis/${loota}`);
-    await page.getByTestId('mini-part-remove').click();
+    await untilSaved(page, () => page.getByTestId('mini-part-remove').click());
     await expect(page.getByTestId('mini-part')).toHaveCount(0);
     await page.goto(`${signedIn.url}/hoard/minis/${nob}`);
 

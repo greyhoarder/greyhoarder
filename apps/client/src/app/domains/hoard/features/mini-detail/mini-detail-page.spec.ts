@@ -250,7 +250,7 @@ describe('Mini page', () => {
     expect(setPhoto).not.toHaveBeenCalled();
   });
 
-  it("says that the photo can't be saved right now and keeps the one it had", async () => {
+  it('says why the photo was not saved and keeps the one it had', async () => {
     const withPhoto = BUILT.map((built) => ({ ...built, photo: PHOTO }));
     showMini(
       'm1',
