@@ -21,7 +21,8 @@ changing the minis alike to it.
 - Status and workbench: [PROGRESS](track-progress.md).
 - Editing several minis at once: [EDIT-MANY](edit-several-minis.md).
 - Leaving the hoard and coming back: [LEAVE](leave-the-hoard.md).
-- Photos and changing the origin box (later).
+- Photos: [PHOTOS](add-photos.md).
+- Changing the origin box (later).
 
 ## Requirements
 
@@ -134,5 +135,3 @@ The system SHALL keep what the user entered when saving fails.
 - "Counts as" is in the data model, but the screen has no field for it.
 - Whether renaming a built mini to a suggestion should preselect that
   name's parts, as building does.
-- The app shows the stored parts and factions again after a failed
-  change of them yet (EDIT-MINI-11 is new).
