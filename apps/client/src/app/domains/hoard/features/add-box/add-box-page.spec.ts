@@ -150,7 +150,7 @@ describe('Add box page', () => {
     expect(byTestId('add-box-submit')).not.toBeNull();
   });
 
-  it('says "Add sprues" and how to search for sprues when opened for sprues', async () => {
+  it('says how to search for sprues when opened for sprues', async () => {
     await openForSprues();
 
     expect(page().querySelector('h1')?.textContent?.trim()).toBe('Add sprues');

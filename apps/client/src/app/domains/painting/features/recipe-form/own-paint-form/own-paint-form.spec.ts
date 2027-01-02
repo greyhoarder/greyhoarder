@@ -22,7 +22,7 @@ describe('Own paint form', () => {
     };
   }
 
-  it('says "Give the paint a name." when an own paint has no name', async () => {
+  it('says that the name is missing when an own paint has none', async () => {
     const { find, submit, submitted } = await createPaint('  ');
 
     await submit();

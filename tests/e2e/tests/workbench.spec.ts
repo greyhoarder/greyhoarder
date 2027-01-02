@@ -79,7 +79,7 @@ test.describe('Workbench', () => {
     await expect(page.getByTestId('workbench-empty')).toBeVisible();
   });
 
-  test('takes a mini off the workbench by dragging it to "Take off the workbench"', async ({ page, signedIn }) => {
+  test('takes a mini off the workbench by dragging it to the place for that', async ({ page, signedIn }) => {
     await putBoysOnWorkbench(page, signedIn.url, 1);
     await page.goto(`${signedIn.url}/workbench`);
 

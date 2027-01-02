@@ -396,7 +396,7 @@ describe('Box page', () => {
     expect(navigate).toHaveBeenCalledWith(['/hoard/minis', 'm4'], { queryParams: { from: 'box' } });
   });
 
-  it('opens the first card on the sprue with "Take from the sprue"', async () => {
+  it('opens the first card on the sprue when the user takes minis from the sprue', async () => {
     showBox(BOYZ.id);
     await fixture.whenStable();
 
@@ -441,7 +441,7 @@ describe('Box page', () => {
     expect(textOf('box-selection-count')).toBe('2 minis selected');
   });
 
-  it('opens the selected minis of the box for editing with "Edit"', async () => {
+  it('opens the selected minis of the box for editing', async () => {
     showBox(BOYZ.id);
     await fixture.whenStable();
     await click(all('box-group-toggle')[0]);
@@ -454,7 +454,7 @@ describe('Box page', () => {
     expect(navigate).toHaveBeenCalledWith(['/hoard/minis/edit'], { queryParams: { ids: 'm3,m4', box: BOYZ.id } });
   });
 
-  it('says "Changed 2 minis." after minis of the box were edited', async () => {
+  it('says how many minis of the box were changed after they were edited', async () => {
     showBox(BOYZ.id);
     await fixture.whenStable();
 
@@ -508,7 +508,7 @@ describe('Box page', () => {
     expect(textOf('box-number')).toBe('#1');
   });
 
-  it('marks an edited box as "Edited"', async () => {
+  it('marks an edited box', async () => {
     showBox(EDITED.id);
 
     await fixture.whenStable();
@@ -539,7 +539,7 @@ describe('Box page', () => {
     expect(armyHeadings()).toEqual(['Orks · 2 minis', 'Freebooterz · 1 mini']);
   });
 
-  it('lists minis without a faction last under "No faction"', async () => {
+  it('lists minis without a faction last under a heading of their own', async () => {
     showBox(BOYZ.id, async () => [mini('m1', 'built', { factionIds: [] }), mini('m2', 'built')]);
 
     await fixture.whenStable();

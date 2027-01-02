@@ -84,7 +84,7 @@ describe('Activity section', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/hoard/minis', '/hoard/boxes/b1']);
   });
 
-  it('shows no activity at first and one more entry with each "Show more activity"', async () => {
+  it('shows no activity at first and one more entry each time the user asks for more', async () => {
     const { all, click } = await render([], ['A', 'B', 'C', 'D', 'E'].map(month));
     const first = all('dashboard-activity-entry').length;
 

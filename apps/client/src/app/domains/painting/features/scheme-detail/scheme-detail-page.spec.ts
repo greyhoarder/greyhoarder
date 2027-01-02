@@ -71,7 +71,7 @@ describe('Scheme page', () => {
     expect(paints.filter((paint) => paint.includes('Agrax Earthshade'))).toHaveLength(1);
   });
 
-  it('says "This scheme does not exist." when the user has no scheme at this address', async () => {
+  it('says that the scheme does not exist when the user has none at this address', async () => {
     const { find } = await showScheme('someone-elses');
 
     expect(find('scheme-missing')?.textContent.trim()).toBe('This scheme does not exist.');

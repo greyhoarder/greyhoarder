@@ -155,7 +155,7 @@ describe('Workbench page', () => {
     expect(counts()).toEqual(['1', '1', '0', '0']);
   });
 
-  it('says "1 mini from 1 box" for a single mini on the workbench', async () => {
+  it('says how many minis from how many boxes are on the workbench', async () => {
     await showPage([DREAD]);
     const one = textOf('workbench-summary');
 
@@ -176,7 +176,7 @@ describe('Workbench page', () => {
     expect(byTestId('workbench-search')).toHaveLength(0);
   });
 
-  it('says "Drag finished minis here. They leave the workbench." in an empty Done column', async () => {
+  it('says what to drag into an empty Done column', async () => {
     await showPage([DREAD]);
 
     const empty = (status: HobbyStatus) =>
@@ -238,7 +238,7 @@ describe('Workbench page', () => {
     expect(cardsIn('painted')).toEqual(['Nob']);
   });
 
-  it('takes a mini dropped on "Take off the workbench" off the workbench', async () => {
+  it('takes a mini off the workbench when it is dropped on the place for that', async () => {
     await showPage([DREAD, NOB]);
 
     await drop('workbench-card', 1, 'off');
@@ -248,7 +248,7 @@ describe('Workbench page', () => {
     expect(cardsIn('built')).toEqual(['Deff Dread']);
   });
 
-  it('shows "Take off the workbench" only while a card is dragged', async () => {
+  it('shows the place that takes minis off the workbench only while a card is dragged', async () => {
     await showPage([DREAD]);
     const zone = byTestId('workbench-take-off')[0];
     const card = fixture.debugElement.query(By.css('[data-testid="workbench-card"]'));
@@ -297,7 +297,7 @@ describe('Workbench page', () => {
     expect(cardsIn('primed')).toEqual(['Intercessor']);
   });
 
-  it('says \'No minis match "grot".\' when the search finds nothing, and resets it', async () => {
+  it('says that no mini matches when the search finds none, and resets the search', async () => {
     await showPage([DREAD]);
 
     await search('grot');
@@ -321,7 +321,7 @@ describe('Workbench page', () => {
     expect(cardsIn('built')).toEqual(['Deff Dread']);
   });
 
-  it('says "Can\'t load your workbench right now. Try again in a moment." when loading fails', async () => {
+  it("says that the workbench can't be loaded when loading it fails", async () => {
     await showPage([DREAD], () => Promise.reject(new Error('offline')));
 
     expect(textOf('workbench-error')).toBe("Can't load your workbench right now. Try again in a moment.");

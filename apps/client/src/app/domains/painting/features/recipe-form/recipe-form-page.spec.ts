@@ -111,7 +111,7 @@ describe('Recipe form', () => {
     await vi.waitFor(() => expect(textOf('recipe-form-save')).toBe('Save recipe'));
   });
 
-  it('says "Give the recipe a name." when the name is missing', async () => {
+  it('says that the name is missing when the recipe is saved without one', async () => {
     const { adapter, click, enterName, textOf } = await openForm({ id: 'ork-skin' });
 
     await enterName('  ');
@@ -121,7 +121,7 @@ describe('Recipe form', () => {
     expect(adapter.update).not.toHaveBeenCalled();
   });
 
-  it('says "Add at least one step." when the recipe has no steps', async () => {
+  it('says that a step is missing when the recipe is saved without one', async () => {
     const oneStep = { ...ORK_SKIN, steps: ORK_SKIN.steps.slice(0, 1) };
     const { adapter, click, textOf } = await openForm({ id: 'ork-skin', recipe: oneStep });
 
@@ -196,7 +196,7 @@ describe('Recipe form', () => {
     expect(textOf('recipe-form-moved')).toBe('Wash is now step 1.');
   });
 
-  it('starts a copy with everything of the recipe as "Ork skin copy"', async () => {
+  it('starts a copy with everything of the recipe under a name that marks it as a copy', async () => {
     const { adapter, click, nameField } = await openForm({ copyOf: 'ork-skin' });
 
     const name = nameField().value;

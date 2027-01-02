@@ -128,7 +128,7 @@ test.describe('Mini', () => {
     await expect(page.getByTestId('mini-faction')).toHaveText(['Orks', 'Space Marines']);
   });
 
-  test('offers only the user\'s own parts under "Your parts"', async ({ page, signedIn }) => {
+  test("offers only the user's own parts under their own heading", async ({ page, signedIn }) => {
     const add = (name: string, parts: readonly string[]) =>
       page.request.post(`${signedIn.url}/api/hoard/minis`, {
         data: {

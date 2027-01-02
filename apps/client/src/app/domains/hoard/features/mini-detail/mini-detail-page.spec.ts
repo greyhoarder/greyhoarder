@@ -240,7 +240,7 @@ describe('Mini page', () => {
     expect(photoSource()).toBe('/api/hoard/minis/m1/photo?v=p1');
   });
 
-  it('says "Choose an image." for a file that is no JPEG, PNG or WebP image', async () => {
+  it('says that an image is needed for a file that is no JPEG, PNG or WebP image', async () => {
     showMini('m1', () => Promise.resolve(BUILT));
     await fixture.whenStable();
 

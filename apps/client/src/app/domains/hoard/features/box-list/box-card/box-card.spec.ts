@@ -61,7 +61,7 @@ describe('Box card', () => {
     expect(card.querySelector('[data-testid="box-kind"]')?.getAttribute('data-kind')).toBe('sprues');
   });
 
-  it('marks an edited box as "Edited"', async () => {
+  it('marks an edited box', async () => {
     const card = await render({ ...BOYZ, isEdited: true });
 
     expect(card.querySelector('[data-testid="hoard-box-edited"]')?.textContent?.trim()).toBe('Edited');

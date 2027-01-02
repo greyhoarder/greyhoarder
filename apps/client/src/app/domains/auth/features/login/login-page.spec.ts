@@ -87,7 +87,7 @@ describe('Login page', () => {
     expect(document.activeElement).toBe(field('password'));
   });
 
-  it('shows the typed password when "Show password" is pressed and hides it again with "Hide password"', async () => {
+  it('shows the typed password and hides it again when the user asks for it', async () => {
     await type('password', 'secret');
 
     await click(buttonNamed('Show password'));
@@ -108,7 +108,7 @@ describe('Login page', () => {
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
-  it('says "Username or password is incorrect." when the server refuses the credentials', async () => {
+  it('says that the credentials are wrong when the server refuses them', async () => {
     signIn.mockRejectedValue(new InvalidCredentialsError());
     await type('username', 'lucas');
     await type('password', 'wrong');

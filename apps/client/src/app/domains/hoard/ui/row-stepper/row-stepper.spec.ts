@@ -36,7 +36,7 @@ describe('Row stepper', () => {
     expect((find('row-less') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('tells screen readers which row its buttons count, e.g. "One more: Boy"', () => {
+  it('tells screen readers which row its buttons count', () => {
     const { find } = render(7);
 
     expect([find('row-less').getAttribute('aria-label'), find('row-more').getAttribute('aria-label')]).toEqual([

@@ -26,14 +26,14 @@ describe('Photo tile', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('shows "Add photo" without a photo', async () => {
+  it('offers to add a photo when there is none', async () => {
     await render();
 
     expect(find('mini-photo-add')?.textContent?.trim()).toBe('Add photo');
     expect(find('mini-photo-view')).toBeNull();
   });
 
-  it('shows the photo with "View" and "Change"', async () => {
+  it('offers to view and to change the photo', async () => {
     await render({ photoUrl: '/api/hoard/minis/m1/photo?v=p1' });
 
     expect(find('mini-photo')?.querySelector('img')?.getAttribute('src')).toBe('/api/hoard/minis/m1/photo?v=p1');
@@ -41,7 +41,7 @@ describe('Photo tile', () => {
     expect(find('mini-photo-change')?.textContent?.trim()).toBe('Change');
   });
 
-  it('shows "View" and "Change" after a long press on the photo', async () => {
+  it('offers to view and to change the photo after a long press on it', async () => {
     await render({ photoUrl: '/api/hoard/minis/m1/photo?v=p1' });
     vi.useFakeTimers();
 

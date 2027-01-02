@@ -54,7 +54,7 @@ describe('Selection bar', () => {
     expect(deleteChosen).toHaveBeenCalledOnce();
   });
 
-  it('ends the selection with "Reset"', async () => {
+  it('ends the selection when the user resets it', async () => {
     const { fixture, find } = await render();
     const finished = vi.fn();
     fixture.componentInstance.finished.subscribe(finished);

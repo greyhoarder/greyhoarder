@@ -123,7 +123,7 @@ describe('Paint picker', () => {
     expect(contrasts?.paints[0]).toContain('Militarum Green · no known color');
   });
 
-  it('says "No paints match "xyz"." when nothing is found', async () => {
+  it('says that no paint matches when the search finds none', async () => {
     const { all } = await searchFor('xyz');
 
     expect(all('paint-none-found')[0]?.textContent.trim()).toBe('No paints match "xyz".');

@@ -74,7 +74,7 @@ describe('Photo picker', () => {
     expect(find('mini-photo-preview')).not.toBeNull();
   });
 
-  it('offers "Save photo" only once there is a preview', async () => {
+  it('offers to save the image only once there is a preview', async () => {
     await render();
     const before = find<HTMLButtonElement>('mini-photo-save')?.disabled;
 
@@ -84,7 +84,7 @@ describe('Photo picker', () => {
     expect(find<HTMLButtonElement>('mini-photo-save')?.disabled).toBe(false);
   });
 
-  it('saves the previewed image with "Save photo"', async () => {
+  it('saves the previewed image', async () => {
     await render();
     const saved = vi.fn();
     fixture.componentInstance.saved.subscribe(saved);
@@ -95,7 +95,7 @@ describe('Photo picker', () => {
     expect(saved).toHaveBeenCalledWith(IMAGE);
   });
 
-  it('says "There is no image to paste." when the clipboard holds none', async () => {
+  it('says that there is no image to paste when the clipboard holds none', async () => {
     await render();
     Object.defineProperty(navigator, 'clipboard', {
       value: { read: vi.fn(async () => [{ types: ['text/plain'], getType: vi.fn() }]) },
@@ -111,7 +111,7 @@ describe('Photo picker', () => {
     expect(find('mini-photo-preview')).toBeNull();
   });
 
-  it('says "Press Ctrl+V or ⌘V to paste." where the browser does not let the page read the clipboard', async () => {
+  it('says which keys paste where the browser does not let the page read the clipboard', async () => {
     await render();
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
 
@@ -122,7 +122,7 @@ describe('Photo picker', () => {
     expect(find('mini-photo-error')?.textContent?.trim()).toBe('Press Ctrl+V or ⌘V to paste.');
   });
 
-  it('says "Shows on all your boxes of this kit." for a photo that the boxes of a kit share', async () => {
+  it('says that the photo will show on all boxes of the kit when they share it', async () => {
     await render();
     const ownText = find('mini-photo-shared')?.textContent;
 

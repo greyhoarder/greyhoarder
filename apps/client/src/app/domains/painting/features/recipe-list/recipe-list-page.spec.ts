@@ -62,7 +62,7 @@ describe('Recipes page', () => {
     expect(names()).toEqual([expected]);
   });
 
-  it('says "No recipes match." when nothing matches the search', async () => {
+  it('says that no recipe matches when the search finds none', async () => {
     const { find, search } = await showRecipes(() => Promise.resolve([ORK_SKIN, OLD_METAL]));
 
     await search('xyz');

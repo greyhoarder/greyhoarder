@@ -168,7 +168,7 @@ describe('Dashboard page', () => {
     expect(all('dashboard-hoard-loading')).toHaveLength(1);
   });
 
-  it('says "Can\'t load your hoard right now. Try again in a moment." when the hoard does not load', async () => {
+  it("says that the hoard can't be loaded when loading it fails", async () => {
     showDashboard(throwError(() => new Error('offline')));
 
     await fixture.whenStable();
@@ -176,7 +176,7 @@ describe('Dashboard page', () => {
     expect(textsOf('dashboard-hoard-error')).toEqual(["Can't load your hoard right now. Try again in a moment."]);
   });
 
-  it('says "No minis yet. Add a box and its minis appear here." when the hoard is empty', async () => {
+  it('says that there are no minis yet when the hoard is empty', async () => {
     showDashboard(of({ minis: [], factionNames: {}, systemNames: {}, partOf: {} }));
 
     await fixture.whenStable();

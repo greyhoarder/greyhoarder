@@ -81,7 +81,7 @@ describe('Filter chip', () => {
     expect(wordsOf(chip)).toBe('Status 3 selected');
   });
 
-  it('clears its values with "Clear filter"', async () => {
+  it('clears its values when the user clears the filter', async () => {
     await select(['built']);
     await open();
 

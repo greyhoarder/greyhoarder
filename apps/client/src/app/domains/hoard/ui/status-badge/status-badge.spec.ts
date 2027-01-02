@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StatusBadge } from './status-badge';
 
 describe('Status badge', () => {
-  it('names the status in words, e.g. "On the sprue" for minis still on the sprue', async () => {
+  it('names the status in words', async () => {
     const fixture = TestBed.createComponent(StatusBadge);
     fixture.componentRef.setInput('status', 'sprue');
 

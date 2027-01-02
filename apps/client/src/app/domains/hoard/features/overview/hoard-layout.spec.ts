@@ -108,7 +108,7 @@ describe('Hoard layout', () => {
     expect(textOf('hoard-error')).toBe("Can't load your hoard right now. Try again in a moment.");
   });
 
-  it('says "Changed 5 minis." after minis were edited, until dismissed', async () => {
+  it('says how many minis were changed after they were edited, until dismissed', async () => {
     await showHoard({ boxes: BOXES, minis: MINIS });
     TestBed.inject(MinisChangedNotice).tell({ count: 5 });
     await fixture.whenStable();
@@ -158,7 +158,7 @@ describe('Hoard layout', () => {
     expect(menuItems(menu)).toEqual(['hoard-add-sprues', 'hoard-add-minis', 'hoard-add-custom']);
   });
 
-  it('leads to adding sprues from "Add sprues"', async () => {
+  it('leads to adding sprues', async () => {
     await showHoard({ boxes: BOXES, minis: MINIS });
     const menu = await openAddMenu();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

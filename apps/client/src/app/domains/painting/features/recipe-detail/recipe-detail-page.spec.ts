@@ -82,7 +82,7 @@ describe('Recipe page', () => {
     expect(second).toContain('let it dry fully');
   });
 
-  it('says "This recipe does not exist." when the user has no recipe at this address', async () => {
+  it('says that the recipe does not exist when the user has none at this address', async () => {
     const { find } = await showRecipe('someone-elses');
 
     expect(find('recipe-missing')?.textContent.trim()).toBe('This recipe does not exist.');

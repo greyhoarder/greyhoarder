@@ -36,7 +36,7 @@ describe('Delete box dialog', () => {
     expect(description()).toBe("This can't be undone.");
   });
 
-  it('deletes the box with its minis with "Delete with minis"', async () => {
+  it('deletes the box with all its minis when the user chooses that', async () => {
     const { fixture, find } = await render();
     const confirmed = vi.fn();
     fixture.componentInstance.confirmed.subscribe(confirmed);
@@ -47,7 +47,7 @@ describe('Delete box dialog', () => {
     expect(confirmed).toHaveBeenCalledOnce();
   });
 
-  it('keeps the built minis with "Keep built minis"', async () => {
+  it('keeps the built minis when the user chooses that', async () => {
     const { fixture, find } = await render();
     const confirmed = vi.fn();
     const keptBuiltMinis = vi.fn();
@@ -61,7 +61,7 @@ describe('Delete box dialog', () => {
     expect(confirmed).not.toHaveBeenCalled();
   });
 
-  it('offers only "Delete box" for a box without minis past the sprue', async () => {
+  it('offers only to delete the box when none of its minis is past the sprue', async () => {
     const { find } = await render({ builtMiniCount: 0, sprueMiniCount: 8 });
 
     expect(find('box-delete-box-keep-minis')).toBeNull();
@@ -83,7 +83,7 @@ describe('Delete box dialog', () => {
     );
   });
 
-  it('offers only "Delete boxes" for several boxes without minis past the sprue', async () => {
+  it('offers only to delete the boxes when none of their minis is past the sprue', async () => {
     const { find } = await render({ names: ['Boyz', 'Nobz'], builtMiniCount: 0, sprueMiniCount: 8 });
 
     expect(find('box-delete-box-keep-minis')).toBeNull();

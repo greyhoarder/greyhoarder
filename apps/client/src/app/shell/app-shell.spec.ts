@@ -54,7 +54,7 @@ describe('Shell', () => {
     expect(text).toContain('Admin');
   });
 
-  it('signs out and leads to the login when "Sign out" is pressed', async () => {
+  it('signs out and leads to the login', async () => {
     shell.querySelector<HTMLButtonElement>('button[aria-label="Sign out"]')?.click();
     await fixture.whenStable();
 

@@ -216,19 +216,19 @@ describe('Box form', () => {
     ]);
   });
 
-  it('names the box after its kit and year, e.g. "Boyz (2026)"', async () => {
+  it('names the box after its kit and year', async () => {
     await openForm(BOYZ);
 
     expect(byTestId<HTMLInputElement>('add-box-name')?.value).toBe('Boyz (2026)');
   });
 
-  it('names sprues after their kit, e.g. "Boyz sprues (2026)"', async () => {
+  it('names sprues after their kit and year', async () => {
     await openForm(BOYZ, { areSprues: true });
 
     expect(byTestId<HTMLInputElement>('add-box-name')?.value).toBe('Boyz sprues (2026)');
   });
 
-  it('says "Give the box a name." and adds nothing while the name is empty', async () => {
+  it('says that the name is missing and adds nothing while the box has none', async () => {
     await openForm(BOYZ);
 
     await typeName('');
@@ -256,7 +256,7 @@ describe('Box form', () => {
     expect(allText('add-box-slot-count')).toEqual(['9', '1', '0']);
   });
 
-  it('says "of 10" after a row that differs from the kit', async () => {
+  it('says how many the kit has after a row that differs from it', async () => {
     await openForm({
       ...BOYZ,
       variants: [{ name: 'Boyz', slots: [{ count: 10, names: ['Boy'], parts: [], factionIds: [] }], minis: 10 }],
@@ -279,7 +279,7 @@ describe('Box form', () => {
     );
   });
 
-  it('sets every row back to the kit with "Reset to the kit"', async () => {
+  it('sets every row back to the kit when the user resets them', async () => {
     await openForm(BOYZ);
     await click('add-box-slot-more', 0);
     await click('add-box-slot-less', 2);

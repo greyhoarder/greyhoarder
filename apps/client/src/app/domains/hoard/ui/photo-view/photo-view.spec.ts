@@ -41,7 +41,7 @@ describe('Photo view', () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
-  it('says "Shown on all your boxes of this kit." for a photo that the boxes of a kit share', async () => {
+  it('says that the photo shows on all boxes of the kit when they share it', async () => {
     const { fixture, find } = await render();
     const ownText = find('mini-photo-shared')?.textContent;
 

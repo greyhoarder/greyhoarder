@@ -16,7 +16,7 @@ const mini = (id: string, overrides: Partial<Mini> = {}): Mini => ({
 });
 
 describe('Selected minis', () => {
-  it('names how the status of the minis is mixed, e.g. "Mixed: 3 built, 2 primed"', () => {
+  it('names how the status of the minis is mixed', () => {
     const minis = [mini('1', { status: 'primed' }), mini('2'), mini('3', { status: 'primed' }), mini('4'), mini('5')];
 
     const line = mixedStatus(minis);
@@ -66,7 +66,7 @@ describe('Selected minis', () => {
     expect(count).toBe(2);
   });
 
-  it('sums up the changes, e.g. "Status and 1 part change on 5 minis."', () => {
+  it('sums up the changes and on how many minis', () => {
     const changes = { status: 'painted' as const, addParts: [{ name: 'Stikkbomb', isSwappable: false }] };
 
     const summary = changesSummary(changes, 5);

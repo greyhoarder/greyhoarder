@@ -123,7 +123,7 @@ describe('Edit minis page', () => {
     await fixture.whenStable();
   }
 
-  it('says how many minis are edited and which, e.g. "Boy ×3, Nob ×2"', async () => {
+  it('says how many minis are edited and which', async () => {
     await showPage(ALL);
 
     const header = { title: textOf('edit-minis-title'), names: textOf('edit-minis-names') };
@@ -140,7 +140,7 @@ describe('Edit minis page', () => {
     expect(textOf('edit-minis-status-mixed')).toBe('Mixed: 3 built, 2 primed');
   });
 
-  it('shows "2 of 5" for a faction some of the minis carry', async () => {
+  it('shows how many of the minis carry a faction that only some have', async () => {
     await showPage(ALL);
 
     const share = factionChip('Blood Axes')?.querySelector('[data-testid="edit-minis-faction-share"]');
@@ -157,7 +157,7 @@ describe('Edit minis page', () => {
     expect(all('edit-minis-add-part')).toHaveLength(0);
   });
 
-  it('keeps "Apply" disabled while nothing changed', async () => {
+  it('offers to apply only once something changed', async () => {
     await showPage(ALL);
 
     const apply = all('edit-minis-apply')[0] as HTMLButtonElement | undefined;
@@ -175,7 +175,7 @@ describe('Edit minis page', () => {
     expect(change).toHaveBeenCalledWith(['m1', 'm2', 'm3', 'm4', 'm5'], { status: 'painted' });
   });
 
-  it('marks a faction to be removed and takes it back with "Undo"', async () => {
+  it('marks a faction to be removed and takes that back when the user undoes it', async () => {
     await showPage(ALL);
     await click(removeButtonOf('Blood Axes') ?? undefined);
     const marked = removeButtonOf('Blood Axes')?.getAttribute('aria-label');

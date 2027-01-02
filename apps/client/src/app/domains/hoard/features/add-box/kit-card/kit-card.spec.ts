@@ -33,7 +33,7 @@ const TWO_ARMIES: Kit = {
 };
 
 describe('Kit card', () => {
-  it('marks a kit that is not yet checked against a box as "Not checked"', async () => {
+  it('marks a kit that is not yet checked against a box', async () => {
     const fixture = TestBed.createComponent(KitCard);
     fixture.componentRef.setInput('factionNames', new Map([['warhammer-40000/orks', 'Orks']]));
     fixture.componentRef.setInput('kit', {
@@ -55,7 +55,7 @@ describe('Kit card', () => {
     );
   });
 
-  it('shows every name of an either-or kit, e.g. "Lootas or Burna Boyz"', async () => {
+  it('shows every name of an either-or kit', async () => {
     const fixture = TestBed.createComponent(KitCard);
     fixture.componentRef.setInput('factionNames', new Map([['warhammer-40000/orks', 'Orks']]));
     fixture.componentRef.setInput('kit', {

@@ -117,7 +117,7 @@ describe('Scheme form', () => {
     expect(navigate).toHaveBeenCalledWith(['/painting/schemes', 'goffs']);
   });
 
-  it('says "Give the scheme a name." when it is saved without a name', async () => {
+  it('says that the name is missing when the scheme is saved without one', async () => {
     const { adapter, click, enter, textOf } = await openForm({ id: 'goffs' });
 
     await enter('scheme-form-name', '  ');
@@ -127,7 +127,7 @@ describe('Scheme form', () => {
     expect(adapter.update).not.toHaveBeenCalled();
   });
 
-  it('says "Add at least one area." when it is saved without areas', async () => {
+  it('says that an area is missing when the scheme is saved without one', async () => {
     const { adapter, click, textOf } = await openForm({ id: 'goffs' });
 
     await click('scheme-form-area-remove');

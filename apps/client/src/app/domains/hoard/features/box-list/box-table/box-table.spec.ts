@@ -63,7 +63,7 @@ describe('Box table', () => {
     expect(kinds.map((kind) => kind.getAttribute('data-kind'))).toEqual(['sprues', 'box']);
   });
 
-  it('marks an edited box as "Edited"', async () => {
+  it('marks an edited box', async () => {
     const fixture = TestBed.createComponent(BoxTable);
     fixture.componentRef.setInput('boxes', [{ ...BOXES[0], isEdited: true }, BOXES[1]]);
 

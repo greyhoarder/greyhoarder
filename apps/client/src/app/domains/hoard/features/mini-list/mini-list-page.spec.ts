@@ -350,7 +350,7 @@ describe('Minis page', () => {
     expect(inDocument('hoard-empty-boxes-dialog')?.textContent).toContain('Boyz');
   });
 
-  it('opens the selected minis for editing with "Edit"', async () => {
+  it('opens the selected minis for editing', async () => {
     await showTable();
     await click(byTestId('hoard-row-check')[0]);
     await click(byTestId('hoard-row-check')[1]);
